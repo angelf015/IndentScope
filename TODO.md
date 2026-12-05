@@ -192,6 +192,16 @@ Seguimiento de la revisión de la versión **1.4.0**.
 - [!] Activar/verificar el escaneo de secretos de GitHub (requiere permisos de administración del repositorio).
 - [x] No incluir secretos en logs de CI ni en artefactos; el workflow de release solo los expone como variables de entorno.
 
+### P2.8 — Estabilidad de CI en Windows
+
+**Estado:** corregido; pendiente de confirmar en GitHub Actions · **Versión:** 1.4.1 (toolchain)
+
+- [x] Actualizar IntelliJ Platform Gradle Plugin de 2.19.0 a 2.20.1.
+- [x] Verificar que el fix cubre el `ClosedFileSystemException` al indexar `plugins\java`
+  (JetBrains/intellij-platform-gradle-plugin#2192).
+- [x] Repetir `clean build buildPlugin verifyPluginStructure ktlintCheck`: 171 tests, 0 fallos.
+- [ ] Confirmar los tres sistemas en GitHub Actions después del push.
+
 ---
 
 ## P3 — Producto, comunidad y proceso
