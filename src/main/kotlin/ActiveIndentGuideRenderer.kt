@@ -153,35 +153,37 @@ internal class ActiveIndentGuideRenderer(
         return if (point.x < 0 || point.y < 0) null else point
     }
 
-    /**
-     * Soft-wrapped continuation lines that start to the left of the guide would have
-     * text behind the vertical stroke. Those visual rows are excluded from the path.
-     */
-    private fun softWrapCrossovers(editor: Editor, anchorLine: Int, endLine: Int): List<SoftWrapCrossover> {
-        val document = editor.document
-        val start = document.getLineStartOffset(anchorLine)
-        val end = document.getLineEndOffset(endLine)
-        if (end <= start) return emptyList()
-
-        val model = editor.softWrapModel
-        if (!model.isSoftWrappingEnabled) return emptyList()
-
-        return model.getSoftWrapsForRange(start, end).mapNotNull { wrap ->
-            if (!model.isVisible(wrap)) {
-                null
-            } else {
-                val visualLine = editor.offsetToVisualLine(wrap.start, false)
-                SoftWrapCrossover(
-                    topY = editor.visualLineToY(visualLine),
-                    lineHeight = editor.lineHeight,
-                    indentPixels = wrap.indentInPixels,
-                )
-            }
-        }
-    }
-
     private companion object {
         private const val MIN_STROKE_WIDTH = 0.5f
+    }
+}
+
+/**
+ * Soft-wrapped continuation lines that start at or to the left of the guide would
+ * have text behind the vertical stroke. Those visual rows are excluded from the path.
+ * The exact boundary matters: the stroke is centered on the guide and is wider than
+ * one pixel, so a continuation that starts at the same x coordinate is also covered.
+ */
+internal fun softWrapCrossovers(editor: Editor, anchorLine: Int, endLine: Int): List<SoftWrapCrossover> {
+    val document = editor.document
+    val start = document.getLineStartOffset(anchorLine)
+    val end = document.getLineEndOffset(endLine)
+    if (end <= start) return emptyList()
+
+    val model = editor.softWrapModel
+    if (!model.isSoftWrappingEnabled) return emptyList()
+
+    return model.getSoftWrapsForRange(start, end).mapNotNull { wrap ->
+        if (!model.isVisible(wrap)) {
+            null
+        } else {
+            val visualLine = editor.offsetToVisualLine(wrap.start, false)
+            SoftWrapCrossover(
+                topY = editor.visualLineToY(visualLine),
+                lineHeight = editor.lineHeight,
+                indentPixels = wrap.indentInPixels,
+            )
+        }
     }
 }
 

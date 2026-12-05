@@ -30,7 +30,8 @@
         can also be changed in <b>Settings → Editor → Color Scheme → IndentScope</b>. Enclosing-scope
         guides are optional and dim each parent level, scope changes can fade over 150 ms, and global
         settings can be overridden in <b>Settings → Tools → IndentScope (Project)</b> with inheritance
-        enabled by default. The interface is available in English and Spanish.
+        enabled by default. If the guide is hidden, <b>Tools → Why Is the IndentScope Guide Not Shown?</b>
+        lists the setting or editor state that is preventing it. The interface is available in English and Spanish.
         <br><br>
         <b>Español:</b> resalta con un corchete redondeado la guía de indentación del ámbito actual,
         desde la línea que lo abre hasta su cierre <code>}</code>, <code>)</code> o <code>]</code>.
@@ -40,7 +41,8 @@
         <b>Ajustes → Herramientas → IndentScope</b>. Las guías de ámbitos contenedores son opcionales y
         atenúan cada nivel padre, los cambios de ámbito pueden fundirse en 150 ms y la configuración global
         se puede sustituir en <b>Ajustes → Herramientas → IndentScope (proyecto)</b>, con la herencia
-        activada por defecto. Interfaz disponible en inglés y español.
+        activada por defecto. Si la guía no aparece, <b>Herramientas → ¿Por qué no se muestra la guía de
+        IndentScope?</b> indica el ajuste o estado del editor que lo impide. Interfaz disponible en inglés y español.
         <br><br>
         <b>Documentation:</b>
         <a href="https://github.com/angelf015/IndentScope#readme">English</a> ·
@@ -83,6 +85,12 @@
             <keyboard-shortcut keymap="Mac OS X" first-keystroke="meta alt G"/>
             <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="meta alt G"/>
             <add-to-group group-id="ViewAppearanceGroup" anchor="last"/>
+        </action>
+        <action id="IndentScope.DiagnoseGuide"
+                class="com.access.ExplainIndentScopeGuideAction"
+                text="%action.diagnose.text"
+                description="%action.diagnose.description">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
         </action>
     </actions>
 

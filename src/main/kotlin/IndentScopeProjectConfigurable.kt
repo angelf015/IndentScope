@@ -26,6 +26,9 @@ class IndentScopeProjectConfigurable(
     private var panel: DialogPanel? = null
     private var colorPanel: ColorPanel? = null
     private val draft = IndentScopeProjectSettings.State()
+    private var baselineCustomColorRgb = draft.overrides.customColorRgb
+    private var forceModified = false
+    private var updatingDraft = false
     private val projectSettings: IndentScopeProjectSettings
         get() = IndentScopeProjectSettings.getInstance(project)
 
@@ -34,7 +37,7 @@ class IndentScopeProjectConfigurable(
     override fun getDisplayName(): String = IndentScopeBundle.message("settings.projectDisplayName")
 
     override fun createComponent(): JComponent {
-        copyIntoDraft(projectSettings.getState())
+        copyIntoDraft(projectSettings.stateForEditing())
 
         val colorChooser = ColorPanel().apply {
             selectedColor = Color(draft.overrides.customColorRgb)
@@ -50,6 +53,12 @@ class IndentScopeProjectConfigurable(
                 row {
                     useGlobal = checkBox(IndentScopeBundle.message("settings.useGlobalSettings"))
                         .bindSelected(draft::useGlobalSettings)
+                        .onChanged { checkbox ->
+                            // Turning inheritance off must start from the values the
+                            // user is currently seeing, never from a hidden override
+                            // left over from an earlier session.
+                            if (!checkbox.isSelected) seedOverrideFromGlobal()
+                        }
                 }
                 row {
                     button(IndentScopeBundle.message("settings.copyGlobalSettings")) {
@@ -57,7 +66,16 @@ class IndentScopeProjectConfigurable(
                     }
                 }
                 row {
+                    button(IndentScopeBundle.message("settings.resetToGlobal")) {
+                        resetToGlobal()
+                    }
+                }
+                row {
                     comment(IndentScopeBundle.message("settings.projectHint"))
+                }
+                row {
+                    comment(IndentScopeBundle.message("settings.projectInheritedHint"))
+                        .visibleIf(useGlobal.selected)
                 }
             }
             panel {
@@ -71,14 +89,15 @@ class IndentScopeProjectConfigurable(
 
     override fun isModified(): Boolean {
         val current = panel ?: return false
-        if (current.isModified()) return true
-        return draft.overrides.customColorRgb != projectSettings.getState().overrides.customColorRgb
+        if (forceModified || current.isModified()) return true
+        return draft.overrides.customColorRgb != baselineCustomColorRgb
     }
 
     override fun apply() {
         val current = panel ?: return
         current.apply()
         colorPanel?.selectedColor?.let { draft.overrides.customColorRgb = it.rgb }
+        forceModified = false
 
         if (!draft.useGlobalSettings &&
             !draft.overrides.showBraceScopes &&
@@ -88,17 +107,25 @@ class IndentScopeProjectConfigurable(
             throw ConfigurationException(IndentScopeBundle.message("settings.error.noScopeTypes"))
         }
 
+        // An inherited project must never keep a hidden stale override: store the
+        // global snapshot that the controls were showing instead.
+        val overrides = if (draft.useGlobalSettings) {
+            IndentScopeSettings.getInstance().getState().copy()
+        } else {
+            draft.overrides.copy()
+        }
         projectSettings.apply(
             IndentScopeProjectSettings.State(
                 useGlobalSettings = draft.useGlobalSettings,
-                overrides = draft.overrides.copy(),
+                overrides = overrides,
             ),
         )
     }
 
     override fun reset() {
-        copyIntoDraft(projectSettings.getState())
+        copyIntoDraft(projectSettings.stateForEditing())
         colorPanel?.selectedColor = Color(draft.overrides.customColorRgb)
+        forceModified = false
         panel?.reset()
     }
 
@@ -107,15 +134,53 @@ class IndentScopeProjectConfigurable(
         colorPanel = null
     }
 
+    /**
+     * Switching from inheritance to override copies the current global values into
+     * the draft. The controls already show those values while inherited, so the user
+     * sees exactly what will be stored as the project's starting point.
+     */
+    private fun seedOverrideFromGlobal() {
+        if (updatingDraft) return
+        updatingDraft = true
+        try {
+            // The checkbox binding is applied on Apply/reset, so keep the model in
+            // sync here; otherwise panel.reset() would re-check the checkbox.
+            draft.useGlobalSettings = false
+            draft.overrides.copyFrom(IndentScopeSettings.getInstance().getState())
+            colorPanel?.selectedColor = Color(draft.overrides.customColorRgb)
+            panel?.reset()
+            forceModified = true
+        } finally {
+            updatingDraft = false
+        }
+    }
+
     private fun copyGlobalSettings() {
-        draft.useGlobalSettings = false
-        draft.overrides.copyFrom(IndentScopeSettings.getInstance().getState())
-        colorPanel?.selectedColor = Color(draft.overrides.customColorRgb)
-        panel?.reset()
+        seedOverrideFromGlobal()
+    }
+
+    /**
+     * Returns to inheritance and clears any visible project-specific values. The
+     * hidden override is replaced by the current global snapshot so a later switch
+     * back to override starts from the values shown while inheriting.
+     */
+    private fun resetToGlobal() {
+        if (updatingDraft) return
+        updatingDraft = true
+        try {
+            draft.useGlobalSettings = true
+            draft.overrides.copyFrom(IndentScopeSettings.getInstance().getState())
+            colorPanel?.selectedColor = Color(draft.overrides.customColorRgb)
+            panel?.reset()
+            forceModified = true
+        } finally {
+            updatingDraft = false
+        }
     }
 
     private fun copyIntoDraft(source: IndentScopeProjectSettings.State) {
         draft.useGlobalSettings = source.useGlobalSettings
         draft.overrides.copyFrom(source.overrides)
+        baselineCustomColorRgb = draft.overrides.customColorRgb
     }
 }

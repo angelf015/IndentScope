@@ -21,6 +21,13 @@ internal class TextBracketIndex(
     /** Marks characters that are real code, excluding strings and comments. */
     private val code = BitSet(chars.length)
 
+    /**
+     * Marks characters outside comments, including strings. Scope detection uses it
+     * to distinguish a comment-only line (neutral, like a blank line) from a line
+     * whose indentation belongs to real code.
+     */
+    private val significant = BitSet(chars.length)
+
     /** Maps an opener offset to its closer offset and vice versa. */
     private val pairs = HashMap<Int, Int>()
 
@@ -77,6 +84,21 @@ internal class TextBracketIndex(
         return null
     }
 
+    /**
+     * Whether the range contains a non-whitespace character outside a comment.
+     * Strings count as content: a line that only contains a string literal is a
+     * real statement, while a line that only contains `// ...` or `/* ... */` is
+     * neutral for scope detection.
+     */
+    fun hasCode(start: Int, end: Int): Boolean {
+        var offset = significant.nextSetBit(start)
+        while (offset in start until end) {
+            if (!chars[offset].isWhitespace()) return true
+            offset = significant.nextSetBit(offset + 1)
+        }
+        return false
+    }
+
     private fun build() {
         var i = 0
         var lineComment: String? = null
@@ -110,7 +132,9 @@ internal class TextBracketIndex(
 
             val currentString = string
             if (currentString != null) {
+                significant.set(i)
                 if (currentString.escape && ch == '\\') {
+                    significant.set(i + 1)
                     i += 2
                     continue
                 }
@@ -143,32 +167,39 @@ internal class TextBracketIndex(
                 continue
             }
             if (syntax.verbatimStrings && ch == '@' && i + 1 < length && chars[i + 1] == '"') {
+                significant.set(i)
+                significant.set(i + 1)
                 string = StringState("\"", escape = false, doubledDelimiter = true)
                 i += 2
                 continue
             }
             if (syntax.backtickStrings && ch == '`') {
+                significant.set(i)
                 string = StringState("`", escape = syntax.backtickEscapes, doubledDelimiter = false)
                 i++
                 continue
             }
             if (syntax.tripleQuotedStrings && matchesAt(i, length, "\"\"\"")) {
+                significant.set(i, i + 3)
                 string = StringState("\"\"\"", escape = syntax.tripleQuoteEscapes, doubledDelimiter = false)
                 i += 3
                 continue
             }
             if (syntax.tripleQuotedStrings && matchesAt(i, length, "'''")) {
+                significant.set(i, i + 3)
                 string = StringState("'''", escape = syntax.tripleQuoteEscapes, doubledDelimiter = false)
                 i += 3
                 continue
             }
             if (ch == '"' || ch == '\'') {
+                significant.set(i)
                 string = StringState(ch.toString(), escape = true, doubledDelimiter = syntax.doubledQuoteEscapes)
                 i++
                 continue
             }
 
             code.set(i)
+            significant.set(i)
             when (ch) {
                 '(', '[', '{' -> openers.addLast(i)
                 ')', ']', '}' -> {

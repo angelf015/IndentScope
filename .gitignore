@@ -8,16 +8,28 @@ build/
 
 # IntelliJ IDEA / other IDEs
 .idea/
+.openidea/
 *.iml
 *.ipr
 *.iws
 out/
+bin/
 
 # Local configuration and logs
 local.properties
 *.log
 *.hprof
 captures/
+
+# Secrets and signing material (never commit certificates or private keys)
+*.pem
+*.jks
+*.p12
+*.pfx
+*.keystore
+*.key
+*.crt
+certificate/
 
 # macOS
 .DS_Store

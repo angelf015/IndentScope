@@ -78,6 +78,8 @@ personalizada está activa.
 - Configuración opcional por proyecto con herencia de la configuración global.
 - Color de la guía adaptado al tema y personalizable por esquema de colores.
 - Widget en la barra de estado para activar o desactivar la guía rápidamente.
+- Diagnóstico integrado en **Herramientas → ¿Por qué no se muestra la guía de IndentScope?** que enumera las
+  comprobaciones de ajustes, tipo de editor, ámbito, pliegues y herencia del proyecto.
 - Interfaz en inglés y español.
 
 ## Instalación
@@ -92,9 +94,10 @@ También puedes abrir directamente la [página de Marketplace](https://plugins.j
 
 Desde un ZIP descargado:
 
-1. Descarga `IndentScope-1.4.0.zip` desde la
+1. Descarga `IndentScope-<version>-signed.zip` desde la
    [página de versiones de Marketplace](https://plugins.jetbrains.com/plugin/35438-indentscope/versions) o desde la
-   [página de versiones de GitHub](https://github.com/angelf015/IndentScope/releases) cuando haya una release publicada.
+   [última release de GitHub](https://github.com/angelf015/IndentScope/releases/latest), y comprueba su SHA-256 cuando la
+   release publique uno.
 2. Abre **Ajustes → Plugins**, pulsa el icono de engranaje → **Instalar plugin desde el disco...** y selecciona el ZIP.
 3. Reinicia el IDE cuando se solicite. El reinicio es necesario para que el plugin se active.
 
@@ -151,10 +154,12 @@ de editor auxiliares son independientes y están desactivados por defecto.
 Abre **Ajustes → Herramientas → IndentScope (proyecto)** para configurar un proyecto concreto:
 
 - **Usar la configuración global de IndentScope** está activado por defecto, así que el proyecto sigue el panel global.
-- Desactívalo para habilitar una configuración propia completa. Los controles permanecen deshabilitados mientras el
-  proyecto hereda.
-- **Copiar configuración global** rellena la configuración propia con los valores globales actuales, un punto de partida
-  cómodo.
+- Mientras el proyecto hereda, los controles muestran los valores globales actuales. Esa instantánea todavía no se guarda
+  como configuración propia.
+- Desactiva la herencia para habilitar una configuración propia completa. La configuración empieza por los valores que
+  estabas viendo, así que una configuración antigua y oculta nunca sustituye en silencio a los ajustes globales actuales.
+- **Copiar configuración global** actualiza la configuración propia con los valores globales actuales. **Restablecer a
+  la global** vuelve a la herencia y descarta los valores propios visibles.
 - La configuración propia se guarda en `.idea/indentScopeProject.xml` y se puede incluir en el control de versiones para
   compartirla con el equipo. Los archivos fuera de un proyecto siguen usando la configuración global.
 - En un proyecto con configuración propia, la acción y el widget de la barra de estado cambian solo ese proyecto. Un
@@ -174,8 +179,8 @@ defecto y se asienta de inmediato cuando cambian el documento o los ajustes.
 - **Pliegues contraídos:** cuando la línea que abre el ámbito o su línea de cierre queda oculta por un pliegue
   contraído, la guía se oculta. Un pliegue dentro del cuerpo mantiene la guía exterior, y al desplegarlo se restaura de
   inmediato.
-- **Ajuste de línea:** el trazo vertical omite las filas de continuación cuyo texto empieza a su izquierda, por lo que no
-  pinta sobre el contenido ajustado. La primera y la última fila conservan los brazos redondeados.
+- **Ajuste de línea:** el trazo vertical omite las filas de continuación cuyo texto empieza en la guía o a su izquierda,
+  por lo que nunca pinta sobre el contenido ajustado. La primera y la última fila conservan los brazos redondeados.
 - **Firmas de varias líneas:** cuando el último parámetro y la llave de apertura comparten una fila de continuación, la
   guía empieza en la línea de declaración, por lo que el trazo nunca cruza el parámetro ni el texto del cuerpo.
 - **Varios cursores:** el cursor primario define el ámbito actual. Añadir o quitar cursores actualiza la guía.
@@ -230,8 +235,20 @@ Comandos útiles durante la configuración:
 ## Requisitos
 
 - IntelliJ Platform 2025.2+ (build 252+), incluidas 2025.3 y 2026.x.
-- Verificado con IntelliJ IDEA 2025.2.6.3, 2025.3.6.1, 2026.1.5, 2026.2.3 y Android Studio 2026.2.1.8.
-- El plugin no depende de ningún plugin de lenguaje concreto.
+- El plugin no depende de ningún plugin de lenguaje concreto. Solo usa API de IntelliJ Platform, por lo que no está atado
+  a IntelliJ IDEA.
+
+| IDE | Estado |
+| --- | --- |
+| IntelliJ IDEA 2025.2.6.3 (IC-252) | Verificado con `verifyPlugin` y la suite de plataforma. |
+| IntelliJ IDEA 2025.3.6.1 (IU-253) | Verificado con `verifyPlugin`. |
+| IntelliJ IDEA 2026.1.5 (IU-261) | Verificado con `verifyPlugin`. |
+| IntelliJ IDEA 2026.2.3 (IU-262) | Verificado con `verifyPlugin`. |
+| Android Studio 2026.2.1.8 | Verificado de forma opcional con `verifyPlugin -PverifyAndroidStudio`. |
+| PyCharm, WebStorm, Rider, GoLand, PhpStorm | No probados individualmente. Comparten las mismas API de plataforma, así que se espera que funcionen; cualquier incompatibilidad se puede reportar en el issue tracker. |
+
+El verificador incluye siempre la compilación más antigua admitida (2025.2) y el objetivo más reciente. Ejecuta la misma
+matriz antes de cada release.
 
 ## Limitaciones conocidas
 
@@ -251,6 +268,27 @@ Comandos útiles durante la configuración:
   IDE.
 - Los archivos generados muy grandes pueden superar los límites de seguridad del análisis y quedarse sin guía.
 
+## Solución de problemas
+
+Si la guía no aparece:
+
+1. Abre **Herramientas → ¿Por qué no se muestra la guía de IndentScope?**. El diagnóstico enumera todas las
+   comprobaciones que pueden ocultar la guía y señala el ajuste o estado del editor que hay que cambiar.
+2. Comprueba el widget de la barra de estado o **Ver → Apariencia → Guía de IndentScope**; puede estar desactivada para el
+   proyecto actual.
+3. Los ámbitos de columna 0 son opcionales. Activa **Mostrar la guía para ámbitos que empiezan en la columna 0**.
+4. Asegúrate de que el tipo de ámbito actual está activado en **Ajustes → Herramientas → IndentScope → Tipos de ámbito**.
+   Al menos un tipo debe permanecer activo.
+5. En un proyecto con configuración propia, abre **Ajustes → Herramientas → IndentScope (proyecto)** y confirma que **Usar
+   la configuración global de IndentScope** no está ocultando otra configuración del proyecto.
+6. Un pliegue contraído que contiene la línea de apertura o la de cierre oculta la guía por diseño; despliega el pliegue.
+7. Los archivos generados muy grandes pueden superar el límite de seguridad del análisis y no mostrar guía de forma
+   intencionada.
+
+Al reportar un problema, incluye las versiones del IDE y del plugin, el sistema operativo, un ejemplo de código mínimo,
+los pasos para reproducirlo y el log del IDE. El formulario de incidencias está en
+[github.com/angelf015/IndentScope/issues](https://github.com/angelf015/IndentScope/issues).
+
 ## Compilación
 
 Requisitos: JDK 21. El wrapper de Gradle descarga el resto y la compilación declara explícitamente un toolchain de JDK 21.
@@ -259,10 +297,12 @@ Requisitos: JDK 21. El wrapper de Gradle descarga el resto y la compilación dec
 ./gradlew build buildPlugin verifyPluginStructure
 ```
 
-La tarea `build` también ejecuta ktlint a través del ciclo de vida `check`. El ZIP instalable se genera en:
+La tarea `build` también ejecuta ktlint a través del ciclo de vida `check`. El ZIP instalable se genera como
+`build/distributions/IndentScope-<version>.zip`; la firma añade el sufijo `-signed`, y ese archivo firmado es el artefacto
+de release:
 
 ```
-build/distributions/IndentScope-1.4.0.zip
+build/distributions/IndentScope-<version>-signed.zip
 ```
 
 Instálalo desde **Ajustes → Plugins → Instalar plugin desde el disco**.
@@ -296,7 +336,8 @@ Para generar el informe de cobertura:
 ```
 
 El informe HTML se escribe en `build/reports/kover/html/index.html`. `koverVerify` hace fallar la compilación si la
-cobertura de líneas baja del 80 %.
+cobertura de líneas baja del 80 % o la de ramas del 50 %. La cobertura actual es del **92,4 % de líneas** y el
+**68,6 % de ramas**.
 
 ## Pruebas
 
@@ -304,22 +345,33 @@ cobertura de líneas baja del 80 %.
 ./gradlew test
 ```
 
-Las pruebas de plataforma cubren el interruptor global, la restauración de las guías nativas, la persistencia, los
-paréntesis y corchetes de varias líneas, los ámbitos sin llaves que no deben tomar prestado el cierre de un bloque
-exterior, los ámbitos de Python de nivel superior, los bloques vacíos y de una sola línea, la indentación mixta, las
-cadenas y comentarios con contenido similar a corchetes, las comillas invertidas, las comillas triples, los comentarios
-anidados, las declaraciones de estilo Allman, la persistencia y migración de ajustes, el filtrado por tipo de ámbito
-con repliegue hacia fuera, el panel de ajustes, la página de colores, el widget de la barra de estado, los ámbitos plegados, los
-pliegues dentro del cuerpo, los cursores múltiples, el filtrado de editores auxiliares, los cambios externos de guías
-nativas, los editores reales con ajuste de línea, el ciclo de vida de controladores y servicios, el registro de editores
-en segundo plano, el registro concurrente, la guía opcional de columna 0 con su geometría vertical y una comprobación a
-nivel de píxel de que evita ambas líneas de borde, la herencia y el override completo de la configuración por proyecto,
-las cadenas de ámbitos contenedores con su atenuación y la transición animada. Un conjunto de pruebas puras independiente
-cubre el detector de ámbitos, la visibilidad de pliegues, el filtrado por tipo de editor y la segmentación de rutas con
-ajuste de línea sin arrancar el IDE, y un conjunto de pruebas de rendimiento verifica la reutilización del índice y la
-resolución de la guía en archivos de 80 000 a 100 000 líneas. Una prueba de paquetes de recursos comprueba los recursos
-en inglés y español. El conjunto tiene actualmente **116 pruebas** (81 de plataforma/integración, 30 puras, 3 de
-rendimiento y 2 de paquetes de recursos).
+Las pruebas de plataforma están divididas por responsabilidad: renderer y geometría de columna 0, detección de ámbitos,
+ajustes y persistencia por proyecto, barra de estado/acción, y ciclo de vida del controlador/servicio. Cubren el
+interruptor global, la restauración de las guías nativas, la persistencia, los paréntesis y corchetes de varias líneas,
+los ámbitos sin llaves que no deben tomar prestado el cierre de un bloque exterior, los ámbitos de Python de nivel
+superior, los bloques vacíos y de una sola línea, la indentación mixta, las cadenas y comentarios con contenido similar a
+corchetes, las comillas invertidas, las comillas triples, los comentarios anidados, las declaraciones de estilo Allman,
+la persistencia y migración de ajustes, el filtrado por tipo de ámbito con repliegue hacia fuera, el panel de ajustes, la
+página de colores, el widget de la barra de estado, los ámbitos plegados, los pliegues dentro del cuerpo, los cursores
+múltiples, el filtrado de editores auxiliares, los cambios externos de guías nativas, los editores reales con ajuste de
+línea, el ciclo de vida de controladores y servicios, el registro de editores en segundo plano, el registro concurrente,
+la guía opcional de columna 0 con su geometría vertical y una comprobación a nivel de píxel de que evita ambas líneas de
+borde, la herencia, el sembrado y el restablecimiento de la configuración por proyecto, las cadenas de ámbitos
+contenedores con su atenuación y la transición animada.
+
+Las pruebas puras cubren el detector de ámbitos, la visibilidad de pliegues, el filtrado por tipo de editor, la
+segmentación de rutas con ajuste de línea y la geometría de la guía sin arrancar el IDE. Una prueba de recursos comprueba
+la paridad de claves, los marcadores y la ausencia de valores vacíos en inglés y español. El conjunto tiene actualmente
+**171 pruebas** (95 de plataforma/integración, 71 puras y 5 de recursos). Los benchmarks de archivos grandes viven en un
+source set separado, `performanceTest`, con **3 pruebas**:
+
+```bash
+./gradlew performanceTest
+```
+
+Resuelven fixtures de 100 000 líneas en Kotlin y Python bajo un límite de 3 s; el resultado base actual es de unos
+**150 ms para Kotlin y 70 ms para Python** en un Mac de desarrollo. Mantenerlos fuera de `./gradlew test` deja la suite
+normal rápida y determinista.
 
 ## CI y calidad
 
@@ -349,6 +401,8 @@ src/main/kotlin/
 ├── TextBracketIndex.kt                        Índice léxico y de corchetes en una pasada
 ├── ScopeDetector.kt                           Resolución pura de ámbitos, mapa de líneas y modelo de guía
 ├── GuideRobustness.kt                         Ayudas de visibilidad para pliegues, editores y ajuste de línea
+├── GuideDiagnostics.kt                         Comprobaciones puras del diálogo «por qué no se ve la guía»
+├── ExplainIndentScopeGuideAction.kt            Acción de Herramientas y diálogo de diagnóstico
 ├── IndentScopeService.kt                      Servicio de aplicación: controladores y refresco
 ├── IndentScopeSettings.kt                     Ajustes persistidos, normalización y migración heredada
 ├── IndentScopeConfigurable.kt                 Panel Ajustes → Herramientas → IndentScope
@@ -374,10 +428,21 @@ docs/images/
 └── lambda-scope.png                           Lambda multilínea
 
 src/test/kotlin/com/access/
-├── IndentScopeToggleTest.kt                   Pruebas de plataforma e integración
+├── IndentScopePlatformTestBase.kt             Fixture y aserciones compartidas de plataforma
+├── IndentScopeRendererTest.kt                 Renderer, columna 0 y ajuste de línea
+├── IndentScopeDetectionTest.kt                Detección de ámbitos en varios lenguajes
+├── IndentScopeSettingsTest.kt                 Ajustes, herencia por proyecto y persistencia
+├── IndentScopeStatusBarTest.kt                Widget de barra de estado y acción
+├── IndentScopeControllerTest.kt               Ciclo de vida y robustez del controlador/servicio
+├── IndentScopeDiagnosticsTest.kt              Acción, contexto de editor y formato del diagnóstico
+├── IndentScopeGuideGeometryTest.kt            Geometría pura de la guía
+├── IndentScopeColorsTest.kt                   Pruebas puras de resolución de color
+├── GuideDiagnosticsTest.kt                    Pruebas puras de las comprobaciones del diagnóstico
 ├── ScopeDetectorTest.kt                       Pruebas puras del detector y la visibilidad
-├── ScopePerformanceTest.kt                    Pruebas de reutilización del índice y archivos grandes
 └── IndentScopeBundleTest.kt                   Pruebas de recursos en inglés y español
+
+src/performanceTest/kotlin/com/access/
+└── ScopePerformanceTest.kt                    Benchmarks de índice y archivos grandes
 ```
 
 ## Soporte y enlaces

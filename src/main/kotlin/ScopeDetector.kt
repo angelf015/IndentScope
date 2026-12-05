@@ -210,9 +210,11 @@ internal class ScopeDetector(
     }
 
     /**
-     * Indentation of [line] in visual columns, or -1 when the line is blank. Blank and
-     * indentation are resolved in the same pass because scope detection walks many
-     * lines on every update.
+     * Indentation of [line] in visual columns, or -1 when the line is neutral. A line
+     * is neutral when it is blank or contains only a comment: comments do not open,
+     * continue or close an indentation scope, so they must be skipped exactly like
+     * blank lines. Otherwise a column-0 comment would become the anchor of the next
+     * indented body and the guide would start below the real opener.
      */
     private fun leadingIndentOrBlank(line: Int): Int {
         var offset = lines.lineStartOffset(line)
@@ -223,7 +225,7 @@ internal class ScopeDetector(
             when (chars[offset]) {
                 ' ' -> columns += 1
                 '\t' -> columns += tabSize - columns % tabSize
-                else -> return columns
+                else -> return if (brackets.hasCode(line)) columns else -1
             }
             offset++
         }

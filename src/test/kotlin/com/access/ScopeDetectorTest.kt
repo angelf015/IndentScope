@@ -125,6 +125,106 @@ class ScopeDetectorTest {
     }
 
     @Test
+    fun columnZeroCommentDoesNotBecomeTheScopeOpenerInKotlin() {
+        val text = "fun main() {\n" +
+            "// comment\n" +
+            "    doWork()\n" +
+            "}\n"
+
+        for (caretLine in listOf(1, 2)) {
+            val guide = detect(text = text, caretLine = caretLine, fileName = "Example.kt")
+
+            assertNotNull("The comment must be transparent for scope detection", guide)
+            assertEquals("Comment on caret line $caretLine", 0, guide!!.anchorLine)
+            assertEquals("Comment on caret line $caretLine", 3, guide.endLine)
+            assertTrue("The top-level function starts at column 0", guide.columnZero)
+        }
+    }
+
+    @Test
+    fun columnZeroBlockCommentDoesNotBecomeTheScopeOpenerInJava() {
+        val text = "class Example {\n" +
+            "    void work() {\n" +
+            "/* first line\n" +
+            "   second line */\n" +
+            "        doWork();\n" +
+            "    }\n" +
+            "}\n"
+
+        for (caretLine in listOf(2, 3)) {
+            val guide = detect(text = text, caretLine = caretLine, fileName = "Example.java")
+
+            assertNotNull("A block comment must be transparent for scope detection", guide)
+            assertEquals("Comment on caret line $caretLine", 1, guide!!.anchorLine)
+            assertEquals("Comment on caret line $caretLine", 5, guide.endLine)
+        }
+    }
+
+    @Test
+    fun columnZeroCommentAtTheEndOfTheBodyDoesNotShortenTheGuide() {
+        val text = "fun main() {\n" +
+            "    doWork()\n" +
+            "// trailing comment\n" +
+            "}\n"
+
+        val guide = detect(text = text, caretLine = 1, fileName = "Example.kt")
+
+        assertNotNull(guide)
+        assertEquals(0, guide!!.anchorLine)
+        assertEquals("The closing brace still ends the scope", 3, guide.endLine)
+        assertTrue(guide.endsAtClosingLine)
+    }
+
+    @Test
+    fun pythonCommentBetweenStatementsIsTransparent() {
+        val text = "def greet():\n" +
+            "    print(\"hi\")\n" +
+            "# between statements\n" +
+            "    return 1\n"
+
+        for (caretLine in listOf(1, 2, 3)) {
+            val guide = detect(text = text, caretLine = caretLine, fileName = "Example.py")
+
+            assertNotNull("The function scope must survive the comment", guide)
+            assertEquals("Comment on caret line $caretLine", 0, guide!!.anchorLine)
+            assertEquals("Comment on caret line $caretLine", 3, guide.endLine)
+        }
+    }
+
+    @Test
+    fun pythonCommentBeforeFirstStatementIsTransparent() {
+        val text = "def greet():\n" +
+            "# before the body\n" +
+            "    print(\"hi\")\n" +
+            "    return 1\n"
+
+        for (caretLine in listOf(1, 2)) {
+            val guide = detect(text = text, caretLine = caretLine, fileName = "Example.py")
+
+            assertNotNull(guide)
+            assertEquals("The guide must start at the def line", 0, guide!!.anchorLine)
+            assertEquals(3, guide.endLine)
+        }
+    }
+
+    @Test
+    fun pythonCommentAfterLastStatementIsTransparent() {
+        val text = "def greet():\n" +
+            "    print(\"hi\")\n" +
+            "    return 1\n" +
+            "# trailing comment\n"
+
+        for (caretLine in listOf(2, 3)) {
+            val guide = detect(text = text, caretLine = caretLine, fileName = "Example.py")
+
+            assertNotNull(guide)
+            assertEquals(0, guide!!.anchorLine)
+            assertEquals("The guide ends at the last real body line", 2, guide.endLine)
+            assertFalse(guide.endsAtClosingLine)
+        }
+    }
+
+    @Test
     fun anchorsAllmanBlockAtDeclaration() {
         val guide = detect(
             text = "fun main()\n{\n    doWork()\n}\n",
@@ -401,17 +501,34 @@ class ScopeDetectorTest {
     }
 
     @Test
-    fun softWrapCrossoverOnlyCoversRowsLeftOfGuide() {
+    fun softWrapCrossoverCoversRowsAtOrLeftOfGuide() {
         val ranges = softWrapBreakRanges(
             guideX = 20f,
             wraps = listOf(
                 SoftWrapCrossover(topY = 100, lineHeight = 16, indentPixels = 8),
                 SoftWrapCrossover(topY = 116, lineHeight = 16, indentPixels = 20),
                 SoftWrapCrossover(topY = 132, lineHeight = 16, indentPixels = 4),
+                SoftWrapCrossover(topY = 148, lineHeight = 16, indentPixels = 21),
             ),
         )
 
-        assertEquals(listOf(100 until 116, 132 until 148), ranges)
+        assertEquals(
+            "Text starting exactly at the guide would sit under the 1.5 px stroke",
+            listOf(100 until 116, 116 until 132, 132 until 148),
+            ranges,
+        )
+    }
+
+    @Test
+    fun softWrapCrossoverBoundaryIsIndependentFromTheStrokeWidth() {
+        val wraps = listOf(SoftWrapCrossover(topY = 40, lineHeight = 10, indentPixels = 20))
+        val ranges = softWrapBreakRanges(guideX = 20f, wraps = wraps)
+
+        assertEquals(
+            "The renderer must reserve the guide column before drawing the stroke",
+            listOf(40 until 50),
+            ranges,
+        )
     }
 
     @Test
@@ -478,6 +595,88 @@ class ScopeDetectorTest {
             iterator.next()
         }
         return count
+    }
+
+    @Test
+    fun syntaxMatrixIgnoresBracketsInCommonLanguages() {
+        data class Case(val fileName: String, val text: String, val caretLine: Int, val anchor: Int, val end: Int)
+
+        val cLikeBody = "function run() {\n" +
+            "    const text = \"}\";\n" +
+            "    // }\n" +
+            "    work()\n" +
+            "}\n"
+        val cases = listOf(
+            Case("Example.js", cLikeBody, caretLine = 3, anchor = 0, end = 4),
+            Case("Example.ts", cLikeBody, caretLine = 2, anchor = 0, end = 4),
+            Case(
+                "Example.go",
+                "func run() {\n    text := \"}\"\n    // }\n    work()\n}\n",
+                caretLine = 3,
+                anchor = 0,
+                end = 4,
+            ),
+            Case(
+                "Example.rs",
+                "fn run() {\n    let text = \"}\";\n    // }\n    work();\n}\n",
+                caretLine = 2,
+                anchor = 0,
+                end = 4,
+            ),
+            Case(
+                "Example.cs",
+                "class Example {\n    void Run() {\n        var text = @\"}\";\n        // }\n        Work();\n    }\n}\n",
+                caretLine = 4,
+                anchor = 1,
+                end = 5,
+            ),
+            Case(
+                "Example.sql",
+                "SELECT *\nFROM (\n    SELECT ')' AS value\n    -- )\n) AS t\n",
+                caretLine = 2,
+                anchor = 1,
+                end = 4,
+            ),
+        )
+
+        cases.forEach { case ->
+            val guide = detect(case.text, case.caretLine, case.fileName)
+            assertNotNull("${case.fileName} should resolve a scope", guide)
+            assertEquals("${case.fileName} anchor", case.anchor, guide!!.anchorLine)
+            assertEquals("${case.fileName} end", case.end, guide.endLine)
+        }
+    }
+
+    @Test
+    fun crLfWithColumnZeroCommentsKeepsTheScope() {
+        val text = "fun main() {\r\n" +
+            "// first comment\r\n" +
+            "    doWork()\r\n" +
+            "// trailing comment\r\n" +
+            "}\r\n"
+
+        for (caretLine in listOf(1, 2, 3)) {
+            val guide = detect(text, caretLine)
+            assertNotNull("CRLF comment line $caretLine", guide)
+            assertEquals("CRLF comment line $caretLine", 0, guide!!.anchorLine)
+            assertEquals("CRLF comment line $caretLine", 4, guide.endLine)
+        }
+    }
+
+    @Test
+    fun tabsAndMixedIndentationWithCommentsKeepTheScope() {
+        val text = "fun main() {\n" +
+            "\t// tab-indented comment\n" +
+            "    val first = 1\n" +
+            "\tval second = 2\n" +
+            "\t\t// deeply indented comment\n" +
+            "    doWork()\n" +
+            "}\n"
+
+        val guide = detect(text, caretLine = 4, tabSize = 4)
+        assertNotNull(guide)
+        assertEquals(0, guide!!.anchorLine)
+        assertEquals(6, guide.endLine)
     }
 
     private fun detect(

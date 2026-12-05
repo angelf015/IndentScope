@@ -1,6 +1,7 @@
 package com.access
 
 import com.intellij.openapi.editor.EditorKind
+import com.intellij.openapi.editor.ex.EditorEx
 
 /**
  * Logical line range of a collapsed fold region. [startLine] stays visible because
@@ -13,6 +14,24 @@ internal data class FoldedLineRange(
 
 internal fun isLineHiddenByFold(line: Int, folds: List<FoldedLineRange>): Boolean =
     folds.any { line > it.startLine && line <= it.endLine }
+
+/**
+ * Collapsed folds in [editor]. The start line stays visible because the editor
+ * paints the placeholder there; only the following lines inside the region are
+ * hidden.
+ */
+internal fun collapsedFoldRanges(editor: EditorEx): List<FoldedLineRange> {
+    val document = editor.document
+    return editor.foldingModel.allFoldRegions.mapNotNull { region ->
+        if (!region.isValid || region.isExpanded) {
+            null
+        } else {
+            val start = document.getLineNumber(region.startOffset.coerceIn(0, document.textLength))
+            val end = document.getLineNumber(region.endOffset.coerceIn(0, document.textLength))
+            FoldedLineRange(start, end)
+        }
+    }
+}
 
 /**
  * A fold that hides the opener or the closing line leaves no meaningful vertical
@@ -42,8 +61,9 @@ internal fun isEditorKindEnabled(
 
 /**
  * Vertical band that must be left blank because a soft-wrapped continuation line
- * starts to the left of the guide. Drawing the vertical line through it would paint
- * over the wrapped text.
+ * starts at or to the left of the guide. Drawing the vertical line through it would
+ * paint over the wrapped text; the stroke is centered on the guide and is wider than
+ * one pixel, so sharing the exact x coordinate is not safe either.
  */
 internal data class SoftWrapCrossover(
     val topY: Int,
@@ -55,6 +75,6 @@ internal fun softWrapBreakRanges(
     guideX: Float,
     wraps: List<SoftWrapCrossover>,
 ): List<IntRange> = wraps
-    .filter { it.indentPixels < guideX }
+    .filter { it.indentPixels <= guideX }
     .map { it.topY until it.topY + it.lineHeight }
     .sortedBy { it.first }

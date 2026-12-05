@@ -1,6 +1,7 @@
 package com.access
 
 import com.intellij.openapi.Disposable
+import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.editor.event.CaretEvent
 import com.intellij.openapi.editor.event.CaretListener
 import com.intellij.openapi.editor.event.DocumentEvent
@@ -239,13 +240,42 @@ internal class CurrentScopeIndentGuideController(
     }
 
     private fun updateHighlight() {
+        try {
+            refreshHighlight()
+        } catch (e: Exception) {
+            recoverFromUpdateFailure(e)
+        }
+    }
+
+    /**
+     * Restores a safe state after the custom guide fails to update. The plugin must
+     * never leave the editor without both guides, so the custom highlighters are
+     * cleared and the native indent guides are restored when they had been hidden.
+     */
+    internal fun recoverFromUpdateFailure(error: Exception) {
+        LOG.warn("IndentScope: failed to update the current scope guide; restoring native guides", error)
+        if (editor.isDisposed) return
+
+        try {
+            clearHighlights()
+        } catch (cleanupError: Exception) {
+            LOG.warn("IndentScope: failed to clear the custom guide after an update error", cleanupError)
+        }
+        try {
+            restoreNativeGuides()
+        } catch (restoreError: Exception) {
+            LOG.warn("IndentScope: failed to restore the native indent guides", restoreError)
+        }
+    }
+
+    private fun refreshHighlight() {
         if (!shouldDrawGuide()) {
             clearHighlights()
             return
         }
 
         val state = settings.stateFor(project)
-        val folds = collapsedFoldRanges()
+        val folds = collapsedFoldRanges(editor)
         val guides = getCurrentGuides(state)
             .mapNotNull { guide ->
                 val visible = guide.visibleWithFolds(folds) ?: return@mapNotNull null
@@ -430,24 +460,6 @@ internal class CurrentScopeIndentGuideController(
         return analysis
     }
 
-    /**
-     * Collapsed folds never hide the line where their placeholder is painted, but
-     * every following line inside the region is not visible. The guide is hidden
-     * when either end of the scope falls into such a hidden portion.
-     */
-    private fun collapsedFoldRanges(): List<FoldedLineRange> {
-        val document = editor.document
-        return editor.foldingModel.allFoldRegions.mapNotNull { region ->
-            if (!region.isValid || region.isExpanded) {
-                null
-            } else {
-                val start = document.getLineNumber(region.startOffset.coerceIn(0, document.textLength))
-                val end = document.getLineNumber(region.endOffset.coerceIn(0, document.textLength))
-                FoldedLineRange(start, end)
-            }
-        }
-    }
-
     private fun clearHighlights() {
         animationAlarm.cancelRequest(animationTick)
         // Avoid touching the markup model of an editor that the platform has already
@@ -472,6 +484,7 @@ internal class CurrentScopeIndentGuideController(
     )
 
     private companion object {
+        private val LOG = Logger.getInstance(CurrentScopeIndentGuideController::class.java)
         private const val UPDATE_DELAY_MS = 20
         private const val ANIMATION_FRAME_MS = 16
         private const val SCOPE_FADE_DURATION_MS = 150.0

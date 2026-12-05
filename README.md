@@ -75,6 +75,8 @@ innermost enabled scope that contains the caret, and native indent guides stay h
 - Optional per-project settings with inheritance from the global configuration.
 - Theme-aware guide color, also customizable per color scheme.
 - Status-bar widget for a quick on/off toggle.
+- Built-in diagnostic under **Tools → Why Is the IndentScope Guide Not Shown?** that lists the settings, editor type,
+  scope, fold and project-inheritance checks behind the current state.
 - English and Spanish UI.
 
 ## Installation
@@ -89,9 +91,10 @@ You can also open the [Marketplace page](https://plugins.jetbrains.com/plugin/35
 
 From a downloaded ZIP:
 
-1. Download `IndentScope-1.4.0.zip` from the
+1. Download `IndentScope-<version>-signed.zip` from the
    [Marketplace versions page](https://plugins.jetbrains.com/plugin/35438-indentscope/versions) or from the
-   [GitHub releases page](https://github.com/angelf015/IndentScope/releases) once a release is published.
+   [latest GitHub release](https://github.com/angelf015/IndentScope/releases/latest), and verify its SHA-256 when the
+   release publishes one.
 2. Open **Settings → Plugins**, click the gear icon → **Install Plugin from Disk...**, and select the ZIP.
 3. Restart the IDE when prompted. The restart is required for the plugin to activate.
 
@@ -148,8 +151,12 @@ independent and off by default.
 Open **Settings → Tools → IndentScope (Project)** to configure a single project:
 
 - **Use global IndentScope settings** is on by default, so the project follows the global panel.
-- Turn it off to enable a full project override. The controls stay disabled while the project inherits.
-- **Copy global settings** fills the override with the current global values, which is a convenient starting point.
+- While the project inherits, the controls show the current global values. That snapshot is not stored as a project
+  override yet.
+- Turn inheritance off to enable a full project override. The override starts from the values you were seeing, so a stale
+  override left by an earlier session can never silently replace the current global settings.
+- **Copy global settings** refreshes the override with the current global values. **Reset to global** returns to
+  inheritance and discards the visible project-specific values.
 - The override is stored in `.idea/indentScopeProject.xml` and can be committed with the project to share it with the
   team. Files outside a project keep using the global settings.
 - In a project with an override, the action and the status-bar widget change only that project. A project that inherits
@@ -168,8 +175,8 @@ immediately when the document or the settings change.
 
 - **Collapsed folds:** when the line that opens the scope or its closing line is hidden by a collapsed fold, the guide
   hides. A fold inside the body keeps the outer guide, and expanding the fold restores it immediately.
-- **Soft wrap:** the vertical stroke skips continuation rows whose text starts to its left, so it does not paint over
-  wrapped content. The first and last rows keep the rounded arms.
+- **Soft wrap:** the vertical stroke skips continuation rows whose text starts at or to the left of the guide, so it never
+  paints over wrapped content. The first and last rows keep the rounded arms.
 - **Multi-line signatures:** when the last parameter and the opening brace share a continuation row, the guide starts
   on the declaration line, so the stroke never crosses the parameter or body text.
 - **Multiple carets:** the primary caret defines the current scope. Adding or removing carets refreshes the guide.
@@ -224,8 +231,20 @@ Useful commands while configuring:
 ## Requirements
 
 - IntelliJ Platform 2025.2+ (build 252+), including 2025.3 and 2026.x.
-- Verified with IntelliJ IDEA 2025.2.6.3, 2025.3.6.1, 2026.1.5, 2026.2.3 and Android Studio 2026.2.1.8.
-- The plugin does not depend on a specific language plugin.
+- The plugin does not depend on a specific language plugin. It uses only IntelliJ Platform APIs, so it is not tied to
+  IntelliJ IDEA.
+
+| IDE | Status |
+| --- | --- |
+| IntelliJ IDEA 2025.2.6.3 (IC-252) | Verified with `verifyPlugin` and the platform test suite. |
+| IntelliJ IDEA 2025.3.6.1 (IU-253) | Verified with `verifyPlugin`. |
+| IntelliJ IDEA 2026.1.5 (IU-261) | Verified with `verifyPlugin`. |
+| IntelliJ IDEA 2026.2.3 (IU-262) | Verified with `verifyPlugin`. |
+| Android Studio 2026.2.1.8 | Verified opt-in with `verifyPlugin -PverifyAndroidStudio`. |
+| PyCharm, WebStorm, Rider, GoLand, PhpStorm | Not individually tested. They share the same platform APIs, so the plugin is expected to work; report any incompatibility in the issue tracker. |
+
+The verifier always includes the oldest supported build (2025.2) and the newest target. Run the same matrix before each
+release.
 
 ## Known limitations
 
@@ -242,6 +261,26 @@ Useful commands while configuring:
 - The plugin declares `require-restart="true"`, so installing, updating or uninstalling it requires an IDE restart.
 - Very large generated files may exceed the scan safety limits and skip a guide.
 
+## Troubleshooting
+
+If the guide does not appear:
+
+1. Open **Tools → Why Is the IndentScope Guide Not Shown?**. The diagnostic lists every check that can hide the guide
+   and points at the setting or editor state that must be changed.
+2. Check the status-bar widget or **View → Appearance → IndentScope Guide**; the plugin may be disabled for the current
+   project.
+3. Column-0 scopes are opt-in. Enable **Show the guide for scopes that start at column 0**.
+4. Make sure the current scope type is enabled under **Settings → Tools → IndentScope → Scope types**. At least one type
+   must stay on.
+5. In a project with an override, open **Settings → Tools → IndentScope (Project)** and confirm that **Use global
+   IndentScope settings** is not hiding a different project configuration.
+6. A collapsed fold that contains the opener or the closing line hides the guide by design; expand the fold.
+7. Very large generated files can exceed the scan safety limit and intentionally show no guide.
+
+When reporting a problem, include the IDE and plugin versions, the operating system, a minimal code sample, the steps to
+reproduce it and the IDE log. The issue form is at
+[github.com/angelf015/IndentScope/issues](https://github.com/angelf015/IndentScope/issues).
+
 ## Build
 
 Requirements: JDK 21. The Gradle wrapper downloads the rest, and the build declares a JDK 21 toolchain explicitly.
@@ -250,10 +289,12 @@ Requirements: JDK 21. The Gradle wrapper downloads the rest, and the build decla
 ./gradlew build buildPlugin verifyPluginStructure
 ```
 
-The `build` task also runs ktlint through the `check` lifecycle. The installable ZIP is generated at:
+The `build` task also runs ktlint through the `check` lifecycle. The installable ZIP is generated as
+`build/distributions/IndentScope-<version>.zip`; signing adds the `-signed` suffix, and that signed file is the release
+artifact:
 
 ```
-build/distributions/IndentScope-1.4.0.zip
+build/distributions/IndentScope-<version>-signed.zip
 ```
 
 Install it from **Settings → Plugins → Install Plugin from Disk**.
@@ -287,7 +328,7 @@ To generate the coverage report:
 ```
 
 The HTML report is written to `build/reports/kover/html/index.html`. `koverVerify` fails the build if line coverage drops
-below 80 %.
+below 80 % or branch coverage below 50 %. Current coverage is **92.4 % of lines** and **68.6 % of branches**.
 
 ## Tests
 
@@ -295,18 +336,29 @@ below 80 %.
 ./gradlew test
 ```
 
-The platform tests cover the global toggle, native-guide restoration, persistence, multi-line parentheses and brackets,
-unbraced scopes that must not borrow an outer block's closing brace, top-level Python scopes, empty and single-line
-blocks, mixed indentation, strings/comments with bracket-like content, backticks, triple quotes, nested comments,
-Allman-style declarations, settings persistence and migration, scope-type filtering with outward fallback, the settings
-panel, the color settings page, the status-bar widget, folded scopes, folds inside the body, multiple carets, auxiliary
-editor filtering, external indent-guide changes, real soft-wrapped editors, controller/service disposal, background
-editor registration, concurrent registration, the opt-in column-0 guide with its vertical geometry and a pixel-level
-check that it avoids both boundary lines, project settings inheritance and full overrides, enclosing-scope chains with
-their fading, and the animated transition. A separate pure test suite covers the scope detector, fold visibility,
-editor-kind filtering and soft-wrap path segmentation without starting the IDE, and a performance suite verifies index
-reuse and guide resolution in files with 80 000–100 000 lines. A bundle test checks the English and Spanish resources.
-The suite currently has **120 tests** (82 platform/integration, 33 pure, 3 performance and 2 bundle tests).
+The platform tests are split by responsibility: renderer and column-0 geometry, scope detection, settings and project
+persistence, status bar/action, and the controller/service lifecycle. They cover the global toggle, native-guide
+restoration, persistence, multi-line parentheses and brackets, unbraced scopes that must not borrow an outer block's
+closing brace, top-level Python scopes, empty and single-line blocks, mixed indentation, strings/comments with bracket-like
+content, backticks, triple quotes, nested comments, Allman-style declarations, settings persistence and migration,
+scope-type filtering with outward fallback, the settings panel, the color settings page, the status-bar widget, folded
+scopes, folds inside the body, multiple carets, auxiliary editor filtering, external indent-guide changes, real
+soft-wrapped editors, controller/service disposal, background editor registration, concurrent registration, the opt-in
+column-0 guide with its vertical geometry and a pixel-level check that it avoids both boundary lines, project settings
+inheritance, seeding, reset and full overrides, enclosing-scope chains with their fading, and the animated transition.
+
+Pure tests cover the scope detector, fold visibility, editor-kind filtering, soft-wrap path segmentation and guide
+geometry without starting the IDE. A bundle test checks English/Spanish key parity, placeholders and non-blank values.
+The suite currently has **171 tests** (95 platform/integration, 71 pure and 5 resource tests). Large-file benchmarks live
+in a separate `performanceTest` source set with **3 tests**:
+
+```bash
+./gradlew performanceTest
+```
+
+They resolve 100 000-line Kotlin and Python fixtures under a 3 s ceiling; the current baseline is about **150 ms for the
+Kotlin fixture and 70 ms for the Python fixture** on a development Mac. Keeping them out of `./gradlew test` keeps the
+regular suite fast and deterministic.
 
 ## CI and quality
 
@@ -336,6 +388,8 @@ src/main/kotlin/
 ├── TextBracketIndex.kt                        One-pass lexical and bracket index for the fallback
 ├── ScopeDetector.kt                           Pure scope resolution, line map and guide model
 ├── GuideRobustness.kt                         Fold, editor-kind and soft-wrap visibility helpers
+├── GuideDiagnostics.kt                         Pure checks behind the “why is the guide hidden” dialog
+├── ExplainIndentScopeGuideAction.kt            Tools action and formatted diagnostic dialog
 ├── IndentScopeService.kt                      Application service: per-editor controllers and refresh
 ├── IndentScopeSettings.kt                     Persisted settings, normalization and legacy migration
 ├── IndentScopeConfigurable.kt                 Settings → Tools → IndentScope panel
@@ -361,10 +415,21 @@ docs/images/
 └── lambda-scope.png                           Multi-line lambda
 
 src/test/kotlin/com/access/
-├── IndentScopeToggleTest.kt                   Platform and integration regression tests
+├── IndentScopePlatformTestBase.kt             Shared platform fixture and assertions
+├── IndentScopeRendererTest.kt                 Renderer, column 0 and soft-wrap tests
+├── IndentScopeDetectionTest.kt                Scope detection scenarios across languages
+├── IndentScopeSettingsTest.kt                 Settings, project inheritance and persistence
+├── IndentScopeStatusBarTest.kt                Status-bar widget and action tests
+├── IndentScopeControllerTest.kt               Controller/service lifecycle and robustness
+├── IndentScopeDiagnosticsTest.kt              Diagnostic action, editor context and formatting
+├── IndentScopeGuideGeometryTest.kt            Pure path geometry tests
+├── IndentScopeColorsTest.kt                   Pure color-resolution tests
+├── GuideDiagnosticsTest.kt                    Pure diagnostic-check tests
 ├── ScopeDetectorTest.kt                       Pure detector and visibility tests
-├── ScopePerformanceTest.kt                    Index-reuse and large-file tests
 └── IndentScopeBundleTest.kt                   English/Spanish resource tests
+
+src/performanceTest/kotlin/com/access/
+└── ScopePerformanceTest.kt                    Index-reuse and large-file benchmarks
 ```
 
 ## Support and links

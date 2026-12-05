@@ -53,6 +53,24 @@ class IndentScopeProjectSettings : PersistentStateComponent<IndentScopeProjectSe
         if (myState.useGlobalSettings) IndentScopeSettings.getInstance().getState() else myState.overrides
 
     /**
+     * Snapshot used by the project configurable. An inherited project displays the
+     * current global values instead of a potentially stale hidden override, so
+     * unchecking inheritance starts from what the user actually sees.
+     */
+    fun stateForEditing(): State =
+        if (myState.useGlobalSettings) {
+            State(
+                useGlobalSettings = true,
+                overrides = IndentScopeSettings.getInstance().getState().copy(),
+            )
+        } else {
+            State(
+                useGlobalSettings = false,
+                overrides = myState.overrides.copy(),
+            )
+        }
+
+    /**
      * Updates the project override. The public toggle entry point is
      * [IndentScopeSettings.setEnabled], which also handles inheritance.
      */

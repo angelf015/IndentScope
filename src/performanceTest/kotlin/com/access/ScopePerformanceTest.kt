@@ -6,10 +6,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Regression tests for the document snapshot caches introduced in step 4.
- * The assertions intentionally avoid fragile micro-benchmarks: they verify that
- * repeated queries reuse the index and that very large files stay within a
- * generous time budget.
+ * Large-file benchmarks and cache regression tests.
+ *
+ * These run in the dedicated `performanceTest` source set, not in `./gradlew test`.
+ * The 3 s ceiling is intentionally generous: the baseline on a development Mac is
+ * well below 1 s for 100 000 lines, and CI machines get extra margin without making
+ * the assertion meaningless.
  */
 class ScopePerformanceTest {
 
@@ -48,7 +50,7 @@ class ScopePerformanceTest {
         )
     }
 
-    @Test(timeout = 15_000)
+    @Test(timeout = 20_000)
     fun largeTextFileGuideIsResolvedCorrectly() {
         val bodyLines = 100_000
         val text = buildString {
@@ -67,13 +69,13 @@ class ScopePerformanceTest {
         assertEquals(bodyLines + 1, guide.endLine)
         assertTrue(
             "Resolving a 100 000-line block took ${elapsedMs}ms",
-            elapsedMs < 5_000,
+            elapsedMs < MAX_LARGE_FILE_MS,
         )
     }
 
-    @Test(timeout = 15_000)
+    @Test(timeout = 20_000)
     fun largeIndentationOnlyScopeIsBoundedAndCorrect() {
-        val bodyLines = 80_000
+        val bodyLines = 100_000
         val text = buildString {
             append("def main():\n")
             repeat(bodyLines) { append("    work()\n") }
@@ -93,8 +95,8 @@ class ScopePerformanceTest {
         assertEquals(0, guide!!.anchorLine)
         assertEquals(bodyLines, guide.endLine)
         assertTrue(
-            "Resolving an 80 000-line indentation scope took ${elapsedMs}ms",
-            elapsedMs < 5_000,
+            "Resolving a 100 000-line indentation scope took ${elapsedMs}ms",
+            elapsedMs < MAX_LARGE_FILE_MS,
         )
     }
 
@@ -122,5 +124,9 @@ class ScopePerformanceTest {
         }
 
         override fun subSequence(startIndex: Int, endIndex: Int): CharSequence = text.subSequence(startIndex, endIndex)
+    }
+
+    private companion object {
+        private const val MAX_LARGE_FILE_MS = 3_000L
     }
 }

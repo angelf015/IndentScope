@@ -1,0 +1,87 @@
+name: Bug report
+description: Report a reproducible problem with IndentScope.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Please include enough detail to reproduce it.
+        Security issues must be reported privately; see SECURITY.md.
+
+  - type: input
+    id: plugin-version
+    attributes:
+      label: IndentScope version
+      description: Settings → Plugins → Installed, or the Marketplace version.
+      placeholder: "1.4.0"
+    validations:
+      required: true
+
+  - type: input
+    id: ide-version
+    attributes:
+      label: IDE and version
+      description: The exact IDE name and build number.
+      placeholder: "IntelliJ IDEA 2026.2.3 (IU-262.10968.63)"
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "macOS 15.6, Windows 11, Ubuntu 24.04..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: A short, deterministic sequence.
+      placeholder: |
+        1. Open a Kotlin file with a multi-line function.
+        2. Place the caret inside the body.
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include screenshots or a short recording for visual problems.
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample
+    attributes:
+      label: Minimal code sample
+      description: The smallest file that shows the problem. Remove private data.
+      render: text
+
+  - type: textarea
+    id: log
+    attributes:
+      label: IDE log
+      description: Attach or paste the relevant part of Help → Show Log in Explorer/Finder.
+      render: text
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I am using the latest published IndentScope version.
+        - label: I searched existing issues for the same problem.
+        - label: This report does not contain secrets or private code.

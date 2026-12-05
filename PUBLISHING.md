@@ -3,9 +3,9 @@
 Guía para publicar IndentScope en GitHub y en JetBrains Marketplace. Todos los comandos se ejecutan desde la raíz del
 repositorio.
 
-> La versión **1.3.0** ya fue publicada y aprobada en JetBrains Marketplace. Esta guía está preparada para la **1.4.0**:
+> La versión **1.4.0** ya fue publicada y aprobada en JetBrains Marketplace. Esta guía está preparada para la **1.4.1**:
 > revisa que el número coincida con `gradle.properties` antes de usarla y no reutilices artefactos de versiones
-> anteriores.
+> anteriores. Sustituye `<version>` por el número real en los comandos y rutas.
 
 > El plugin está publicado en JetBrains Marketplace como **IndentScope** (ID `35438`, XML ID
 > `com.access.IndentScope`) con licencia Apache 2.0. Las siguientes versiones se suben como **actualización**, no como
@@ -92,7 +92,7 @@ El IDE elige la variante oscura automáticamente. Ambos archivos deben viajar de
 compilar:
 
 ```bash
-unzip -l build/libs/IndentScope-1.4.0.jar | grep pluginIcon
+unzip -l build/libs/IndentScope-<version>.jar | grep pluginIcon
 ```
 
 Marketplace usa `pluginIcon.svg` como icono principal de la ficha.
@@ -124,8 +124,9 @@ and preview editors. Enclosing-scope guides are optional and dim each parent lev
 Customize scope types, stroke width, corner radius, native-guide behavior, auxiliary editor types and the guide color in
 Settings → Tools → IndentScope. Global settings can be overridden per project with inheritance enabled by default. The
 color is theme-aware and can also be changed in
-Settings → Editor → Color Scheme → IndentScope. The status bar includes a quick toggle, and the UI is available in
-English and Spanish.
+Settings → Editor → Color Scheme → IndentScope. If the guide is hidden, Tools → Why Is the IndentScope Guide Not
+Shown? lists the setting or editor state that is preventing it. The status bar includes a quick toggle, and the UI is
+available in English and Spanish.
 
 Toggle it with Ctrl+Alt+G (Cmd+Option+G on macOS), from View → Appearance → IndentScope Guide, through the status-bar
 widget, or with the stable IndentScope.ToggleGuide action ID in IdeaVim.
@@ -158,8 +159,9 @@ opcionales y atenúan cada nivel padre, y los cambios de ámbito pueden fundirse
 Configura los tipos de ámbito, el grosor, el radio, el comportamiento de las guías nativas, los tipos de editor
 auxiliares y el color de la guía en Ajustes → Herramientas → IndentScope. La configuración global se puede sustituir por
 proyecto, con la herencia activada por defecto. El color se adapta al tema y también se puede cambiar en
-Ajustes → Editor → Esquema de colores → IndentScope. La barra de estado incluye un interruptor rápido y la interfaz está
-disponible en inglés y español.
+Ajustes → Editor → Esquema de colores → IndentScope. Si la guía no aparece, Herramientas → ¿Por qué no se muestra la
+guía de IndentScope? indica el ajuste o estado del editor que lo impide. La barra de estado incluye un interruptor
+rápido y la interfaz está disponible en inglés y español.
 
 Actívala o desactívala con Ctrl+Alt+G (Cmd+Option+G en macOS), desde Ver → Apariencia → Guía de IndentScope, mediante el
 widget de la barra de estado o con el ID de acción estable IndentScope.ToggleGuide en IdeaVim.
@@ -181,8 +183,9 @@ Requiere JDK 21 (el build declara el toolchain explícitamente).
 ./gradlew verifyPlugin
 ```
 
-El build ejecuta **120 tests** (82 de plataforma/integración, 33 puros, 3 de rendimiento y 2 de bundles) y ktlint.
-Resultado esperado de `verifyPlugin`:
+El build ejecuta **171 tests** (95 de plataforma/integración, 71 puros y 5 de recursos) y ktlint. Los benchmarks de
+archivos grandes viven en `performanceTest` (3 pruebas) y se ejecutan aparte con `./gradlew performanceTest`. Resultado
+esperado de `verifyPlugin`:
 
 ```
 IC-252.28539.97 (IntelliJ IDEA 2025.2.6.3): Compatible
@@ -201,11 +204,12 @@ Para incluir Android Studio (descarga un instalador de ~1,5 GB):
 ./gradlew verifyPlugin -PverifyAndroidStudio
 ```
 
-El informe de cobertura queda en `build/reports/kover/html/index.html`. La cobertura de líneas actual es del **88,7 %**
-y `koverVerify` falla el build si baja del 80 %.
+El informe de cobertura queda en `build/reports/kover/html/index.html`. La cobertura actual es del **92,4 % de líneas** y
+el **68,6 % de ramas**; `koverVerify` falla el build si baja del 80 % de líneas o del 50 % de ramas.
 
-> Pueden aparecer 3 avisos de API obsoleta: la creación de `TextAttributesKey` con atributos por defecto y el puente
-> generado por Kotlin para `StatusBarWidget.getPresentation()`. Son avisos, no incompatibilidades.
+> Pueden aparecer 2 avisos de API obsoleta, ambos del puente que genera el compilador de Kotlin para
+> `StatusBarWidget.getPresentation(PlatformType)`. La API aún no permite eliminarlo sin añadir una clase Java; son avisos,
+> no incompatibilidades.
 
 > Esa última línea evalúa el código del plugin y no tiene en cuenta `require-restart="true"`. El IDE sí lee el atributo
 > (`PluginDescriptor.isRequireRestart`) y fuerza el reinicio al instalar, actualizar o desinstalar.
@@ -213,11 +217,18 @@ y `koverVerify` falla el build si baja del 80 %.
 El ZIP se genera en:
 
 ```
-build/distributions/IndentScope-1.4.0.zip
+build/distributions/IndentScope-<version>.zip
 ```
 
-> `buildPlugin` sobrescribe ese archivo. Si conservas el ZIP de una versión ya publicada, copia el artefacto y su hash
-> antes de volver a compilar. No subas dos artefactos con la misma versión.
+Al firmarlo se añade el sufijo `-signed`. Ese es el artefacto principal de la release:
+
+```
+build/distributions/IndentScope-<version>-signed.zip
+```
+
+> `buildPlugin` sobrescribe esos archivos. Si conservas el ZIP de una versión ya publicada, copia el artefacto y su hash
+> antes de volver a compilar. No subas dos artefactos con la misma versión. Publica siempre el ZIP firmado junto a un
+> archivo `.sha256`; el ZIP sin firmar es solo un respaldo local.
 
 Antes de subirlo, pruébalo con **Settings → Plugins → Install Plugin from Disk** en una instancia limpia de IntelliJ IDEA
 2025.2.6.3 o 2026.2.3. Comprueba también que el JAR incluye los dos iconos y que `docs/images/` **no** se empaqueta.
@@ -227,7 +238,7 @@ Antes de subirlo, pruébalo con **Settings → Plugins → Install Plugin from D
 La versión se define en `gradle.properties` y debe coincidir con la sección superior de `CHANGELOG.md`:
 
 ```properties
-version=1.4.0
+version=<version>
 ```
 
 El changelog se inserta automáticamente en `plugin.xml` como `<change-notes>` durante `patchPluginXml`. No publiques dos
@@ -237,25 +248,26 @@ artefactos con la misma versión: JetBrains Marketplace rechaza la segunda subid
 
 La firma evita el aviso de plugin no firmado al instalar. Es opcional para plugins gratuitos, pero recomendable.
 
-Genera el certificado fuera del repositorio y no lo subas nunca a Git:
+Genera el certificado fuera del repositorio o en `certificate/` (ignorado por Git) y no lo subas nunca a Git:
 
 ```bash
-mkdir -p ~/keystores/IndentScope
-chmod 700 ~/keystores/IndentScope
-cd ~/keystores/IndentScope
+mkdir -p certificate
+chmod 700 certificate
 
-openssl genpkey -aes-256-cbc -algorithm RSA -out private_encrypted.pem -pkeyopt rsa_keygen_bits:4096
-chmod 600 private_encrypted.pem
-openssl req -key private_encrypted.pem -new -x509 -sha256 -days 3650 \
-  -out chain.crt -subj "/CN=IndentScope/O=NeoPlus"
+openssl genpkey -aes-256-cbc -algorithm RSA \
+  -out certificate/private_encrypted.pem -pkeyopt rsa_keygen_bits:4096
+chmod 600 certificate/private_encrypted.pem
+openssl req -key certificate/private_encrypted.pem -new -x509 -sha256 -days 3650 \
+  -out certificate/chain.crt -subj "/CN=IndentScope/O=NeoPlus"
 ```
 
 La clave permanece cifrada; no hace falta descifrarla en disco. El plugin Gradle lee estas variables de entorno
-automáticamente:
+automáticamente. El proyecto declara `zipSigner()` en `build.gradle.kts`, que aporta el CLI de firma que usan
+`signPlugin` y `verifyPluginSignature`:
 
 ```bash
-export CERTIFICATE_CHAIN="$(cat ~/keystores/IndentScope/chain.crt)"
-export PRIVATE_KEY="$(cat ~/keystores/IndentScope/private_encrypted.pem)"
+export CERTIFICATE_CHAIN="$(cat certificate/chain.crt)"
+export PRIVATE_KEY="$(cat certificate/private_encrypted.pem)"
 export PRIVATE_KEY_PASSWORD="$KEYJET"
 ```
 
@@ -265,7 +277,6 @@ repositorio ni en `gradle.properties`.
 Firma y verifica:
 
 ```bash
-cd /Users/arch/workspace/java/IndentScope
 ./gradlew signPlugin
 ./gradlew verifyPluginSignature
 ```
@@ -273,11 +284,11 @@ cd /Users/arch/workspace/java/IndentScope
 Cuando `signPlugin` está configurado, el ZIP firmado se genera junto al original con el sufijo `-signed`:
 
 ```
-build/distributions/IndentScope-1.4.0-signed.zip
+build/distributions/IndentScope-<version>-signed.zip
 ```
 
-Ese es el archivo que debes subir al Marketplace. Si no quieres firmar todavía, sube el ZIP sin firmar; el Marketplace lo
-acepta y los usuarios verán un aviso al instalar.
+Ese es el archivo que sube el workflow a Marketplace o el que debes subir a mano. Si no quieres firmar todavía, sube el
+ZIP sin firmar; el Marketplace lo acepta y los usuarios verán un aviso al instalar.
 
 ## 7. Publicar en GitHub
 
@@ -288,25 +299,34 @@ git status
 git diff
 
 # Añade solo los archivos de la release; no incluyas capturas locales como newIssue.png.
-git add CHANGELOG.md PUBLISHING.md README.md README.es.md TODO.md gradle.properties
-git commit -m "Release 1.4.0: performance, project settings and visual polish"
+git add CHANGELOG.md CONTRIBUTING.md CODE_OF_CONDUCT.md PUBLISHING.md README.md README.es.md ROADMAP.md SECURITY.md \
+  TODO.md gradle.properties .github docs src build.gradle.kts settings.gradle.kts gradle
+git commit -m "Release <version>: <resumen>"
 git push origin main
 ```
 
 Crea la etiqueta y súbela:
 
 ```bash
-git tag -a v1.4.0 -m "IndentScope 1.4.0"
-git push origin v1.4.0
+git tag -a v<version> -m "IndentScope <version>"
+git push origin v<version>
 ```
 
-Después, en GitHub:
+La etiqueta dispara `.github/workflows/release.yml`. El workflow:
+
+1. Comprueba que la etiqueta coincide con `gradle.properties`.
+2. Ejecuta build, tests, ktlint, cobertura y `verifyPlugin`.
+3. Firma, verifica la firma y sube el plugin a JetBrains Marketplace con `publishPlugin`.
+4. Publica el ZIP firmado y su `.sha256` en la release de GitHub.
+
+Necesita un **Environment** llamado `release` con revisores y los secretos `CERTIFICATE_CHAIN`, `PRIVATE_KEY`,
+`PRIVATE_KEY_PASSWORD` y `PUBLISH_TOKEN`. Si prefieres publicar la release de GitHub a mano:
 
 1. Abre **Releases → Draft a new release**.
-2. Selecciona la etiqueta `v1.4.0`.
-3. Título: `IndentScope 1.4.0`.
-4. Pega la sección `[1.4.0]` de `CHANGELOG.md` como notas.
-5. Adjunta el ZIP de `build/distributions/`.
+2. Selecciona la etiqueta `v<version>`.
+3. Título: `IndentScope <version>`.
+4. Pega la sección `[<version>]` de `CHANGELOG.md` como notas.
+5. Adjunta `IndentScope-<version>-signed.zip` y su `.sha256`.
 6. Publica la release.
 
 El workflow `.github/workflows/build.yml` compila, ejecuta los tests, ktlint y la cobertura en Ubuntu, macOS y Windows,
@@ -316,16 +336,28 @@ programado incluye Android Studio.
 
 ## 8. Publicar en JetBrains Marketplace
 
-La subida de una versión se hace manualmente:
+El workflow de release sube la versión automáticamente con `./gradlew publishPlugin`. Para ello necesita un token
+permanente de Marketplace guardado como secreto `PUBLISH_TOKEN` en el environment `release`:
+
+1. Inicia sesión en [JetBrains Marketplace](https://plugins.jetbrains.com/author/me) con tu JetBrains Account.
+2. Abre **My Tokens** (`https://plugins.jetbrains.com/author/me/tokens`) y genera un token permanente.
+3. Guárdalo como secreto `PUBLISH_TOKEN` del environment `release` en GitHub.
+4. El workflow lo exporta automáticamente; `publishPlugin` lo lee de `PUBLISH_TOKEN` y sube el ZIP firmado al canal
+   estable (`default`).
+
+La versión queda pendiente de revisión en Marketplace. No reutilices una etiqueta ni un número de versión: Marketplace
+rechaza una segunda subida de la misma versión.
+
+Si prefieres subirla a mano:
 
 1. Inicia sesión en [JetBrains Marketplace](https://plugins.jetbrains.com/author/me) con tu JetBrains Account.
 2. Abre la página del plugin **IndentScope** y pulsa **Upload new version**.
 3. Rellena el formulario de la versión:
-   - **Version**: `1.4.0`
+   - **Version**: `<version>`
    - **Since build**: `252`
    - **Until build**: vacío (compatible con todas las versiones posteriores)
    - **Channel**: vacío (canal estable)
-   - **Change notes**: copia la sección `[1.4.0]` de `CHANGELOG.md`
+   - **Change notes**: copia la sección `[<version>]` de `CHANGELOG.md`
 4. Sube el ZIP firmado (o el ZIP sin firmar si aún no firmas).
 5. Envía la versión a revisión.
 
@@ -353,16 +385,18 @@ Cuando la versión esté aprobada:
 
 - [ ] Actualizar `version` en `gradle.properties` y la sección superior de `CHANGELOG.md`.
 - [ ] Ejecutar `./gradlew clean build buildPlugin verifyPluginStructure ktlintCheck`.
-- [ ] Ejecutar `./gradlew koverHtmlReport koverVerify` y comprobar que la cobertura no baja del 80 %.
+- [ ] Ejecutar `./gradlew koverHtmlReport koverVerify` y comprobar líneas y ramas.
+- [ ] Ejecutar `./gradlew performanceTest` y anotar el resultado base.
 - [ ] Ejecutar `./gradlew verifyPlugin` y, en releases, `./gradlew verifyPlugin -PverifyAndroidStudio`.
 - [ ] Inspeccionar el ZIP: versión, change notes, `pluginIcon.svg`, `pluginIcon_dark.svg` y ausencia de `docs/images/`.
 - [ ] Comprobar que el repositorio no incluye un `.idea/indentScopeProject.xml` con ajustes locales del proyecto.
-- [ ] Firmar con `./gradlew signPlugin` si usas certificado.
+- [ ] Firmar con `./gradlew signPlugin` y verificar con `./gradlew verifyPluginSignature`.
+- [ ] Publicar `IndentScope-<version>-signed.zip` junto a su `.sha256`.
 - [ ] Actualizar capturas, GIF y README si cambió la interfaz.
-- [ ] Crear commit, tag y release en GitHub.
-- [ ] Subir el ZIP desde la página del plugin en Marketplace (**Upload new version**).
+- [ ] Crear commit y tag `v<version>`; el workflow crea la release de GitHub.
+- [ ] Configurar `PUBLISH_TOKEN` en el environment `release`; el workflow sube el ZIP firmado a Marketplace.
 - [ ] Revisar descripción, media, tags y enlaces de la ficha.
 - [ ] Comprobar la página publicada y los topics del repositorio.
 
-La primera subida ya está hecha y las siguientes también pueden automatizarse con `publishPlugin` y un token de
-Marketplace, pero este repositorio está preparado para que las subidas las hagas tú manualmente.
+La primera subida ya está hecha. Las siguientes se automatizan con `publishPlugin` y un token de Marketplace: el
+workflow de release firma, verifica, sube a Marketplace y publica el ZIP y su hash en GitHub.

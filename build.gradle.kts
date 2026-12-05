@@ -1,5 +1,7 @@
+import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.jetbrains.intellij.platform.gradle.tasks.PublishPluginTask
 
 plugins {
     id("org.jetbrains.kotlin.jvm")
@@ -48,6 +50,26 @@ intellijPlatform {
     }
 }
 
+// The release workflow runs these tasks in one Gradle invocation. Verify the
+// signature before uploading, and keep signPlugin in the same build so
+// publishPlugin selects the signed archive instead of the unsigned one.
+tasks.named("verifyPluginSignature") {
+    mustRunAfter("signPlugin")
+}
+// The changelog is maintained by hand and rendered by patchPluginXml. Keep
+// publishPlugin from rewriting the version headers in CHANGELOG.md.
+tasks.named("patchChangelog") {
+    enabled = false
+}
+tasks.named<PublishPluginTask>("publishPlugin") {
+    mustRunAfter("verifyPluginSignature")
+    // Publish the signed archive explicitly. The plugin's default selection
+    // depends on signPlugin.didWork, which is false when the task is up-to-date.
+    archiveFiles.setFrom(
+        layout.buildDirectory.file("distributions/${project.name}-${project.version}-signed.zip"),
+    )
+}
+
 ktlint {
     // Keep ktlint aligned with IntelliJ IDEA's formatting instead of forcing the
     // stricter official style on the existing code base.
@@ -64,13 +86,43 @@ kover {
             rule("Minimum line coverage") {
                 minBound(80)
             }
+            // Branch coverage is tracked separately so a small refactor that adds
+            // conditions cannot silently pass on line coverage alone.
+            rule("Minimum branch coverage") {
+                minBound(50, CoverageUnit.BRANCH)
+            }
         }
     }
+}
+
+// Large-file benchmarks live in their own source set so `./gradlew test` stays fast
+// and deterministic. Run them explicitly with `./gradlew performanceTest`.
+val performanceTestSourceSet = sourceSets.create("performanceTest") {
+    compileClasspath += sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().output
+}
+
+configurations["performanceTestImplementation"]
+    .extendsFrom(configurations.implementation.get())
+configurations["performanceTestRuntimeOnly"]
+    .extendsFrom(configurations.runtimeOnly.get())
+
+kotlin.target.compilations.getByName("performanceTest")
+    .associateWith(kotlin.target.compilations.getByName("main"))
+
+val performanceTest = tasks.register<Test>("performanceTest") {
+    description = "Runs the large-file detector benchmarks."
+    group = "verification"
+    testClassesDirs = performanceTestSourceSet.output.classesDirs
+    classpath = performanceTestSourceSet.runtimeClasspath
+    shouldRunAfter(tasks.test)
 }
 
 // Read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin.html
 dependencies {
     testImplementation(libs.junit)
+    "performanceTestImplementation"(kotlin("stdlib"))
+    "performanceTestImplementation"(libs.junit)
 
     // IntelliJ Platform Gradle Plugin Dependencies Extension - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html
     intellijPlatform {
@@ -78,6 +130,8 @@ dependencies {
         // Compile against the oldest supported platform to avoid using newer APIs.
         intellijIdeaCommunity("2025.2.6.3")
         testFramework(TestFrameworkType.Platform)
+        // Marketplace ZIP Signer used by signPlugin and verifyPluginSignature.
+        zipSigner()
 
         // Add plugin dependencies for compilation here, for example:
         // bundledPlugin("com.intellij.java")

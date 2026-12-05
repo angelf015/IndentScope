@@ -1,0 +1,44 @@
+name: Feature request
+description: Suggest an improvement for IndentScope.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion. Explain the problem first, then the proposed behavior.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard or missing today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the expected UI, setting or visual result.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing settings, workarounds or other tools.
+
+  - type: input
+    id: ide-version
+    attributes:
+      label: IDE and version
+      placeholder: "IntelliJ IDEA 2026.2.3"
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Mockups, screenshots, language or theme details.

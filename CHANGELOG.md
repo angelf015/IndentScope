@@ -2,6 +2,27 @@
 
 # IndentScope Changelog
 
+## [Unreleased]
+
+## [1.4.1] - 2026-12-04
+
+### Added
+
+- **Tools → Why Is the IndentScope Guide Not Shown?** diagnostic with per-check explanations for settings, editor type,
+  scope detection, collapsed folds and project inheritance.
+- **Reset to global** in the project settings and seeding of project overrides from the visible global values.
+- Regression tests for comment-only lines, soft-wrap boundaries, colors, status bar, configurables, actions and
+  diagnostics.
+- Branch coverage gate (50 %) in addition to the 80 % line gate.
+
+### Fixed
+
+- Comment-only lines no longer break scope detection, including column-0 comments in braced and indentation-based
+  languages.
+- Soft-wrapped continuation rows that start exactly at the guide column are no longer painted under the stroke.
+- A failed highlight update restores native indent guides instead of leaving the editor without any guide.
+- Project overrides can no longer hide stale values when inheritance is enabled.
+
 ## [1.4.0] - 2026-10-27
 
 ### Added

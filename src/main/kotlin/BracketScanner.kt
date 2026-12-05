@@ -40,6 +40,12 @@ internal interface BracketResolver {
 
     fun firstCodeChar(line: Int): Char?
 
+    /**
+     * Whether the line contains real content outside comments. Comment-only lines
+     * are neutral for scope detection, exactly like blank lines.
+     */
+    fun hasCode(line: Int): Boolean
+
     fun findBlockOpenerAfter(closeOffset: Int): Int?
 
     fun codeConstructStart(offset: Int): Int? = null
@@ -80,6 +86,13 @@ internal class BracketScanner(
 
     override fun firstCodeChar(line: Int): Char? =
         if (usePlatformMatcher) platformFirstCodeChar(line) else textScanner.firstCodeChar(line)
+
+    /**
+     * Comment classification is shared by every file type. The text index already
+     * understands the common line/block comment syntaxes, and using one source of
+     * truth avoids paying for a PSI lookup on every line of the detection walk.
+     */
+    override fun hasCode(line: Int): Boolean = textScanner.hasCode(line)
 
     override fun findBlockOpenerAfter(closeOffset: Int): Int? =
         if (usePlatformMatcher) platformFindBlockOpenerAfter(closeOffset) else textScanner.findBlockOpenerAfter(closeOffset)
@@ -242,6 +255,11 @@ internal class TextBracketScanner(
         start = lines.lineStartOffset(line),
         end = lines.lineEndOffset(line),
     )?.let { chars[it] }
+
+    override fun hasCode(line: Int): Boolean = index.hasCode(
+        start = lines.lineStartOffset(line),
+        end = lines.lineEndOffset(line),
+    )
 }
 
 /**

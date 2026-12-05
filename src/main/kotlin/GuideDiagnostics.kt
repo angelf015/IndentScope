@@ -1,0 +1,263 @@
+package com.access
+
+import com.intellij.openapi.editor.ex.EditorEx
+import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.project.Project
+import java.awt.KeyboardFocusManager
+import javax.swing.SwingUtilities
+
+/**
+ * Why the custom guide is or is not visible in one editor. The checks mirror the
+ * controller and are kept pure so the diagnostic can be tested without opening a
+ * dialog or depending on the platform message bundle.
+ */
+internal enum class GuideDiagnosticCheck {
+    PLUGIN_ENABLED,
+    EDITOR_OPEN,
+    EDITOR_MODE,
+    EDITOR_TYPE,
+    CONTROLLER_REGISTERED,
+    ACTIVE_EDITOR,
+    SCOPE_TYPES,
+    SCOPE_FOUND,
+    COLUMN_ZERO,
+    FOLD_VISIBLE,
+}
+
+internal enum class GuideSettingsSource {
+    GLOBAL,
+    PROJECT_INHERITED,
+    PROJECT_OVERRIDE,
+}
+
+internal data class GuideDiagnosticContext(
+    val caretLine: Int,
+    val enabled: Boolean,
+    val disposed: Boolean,
+    val oneLineMode: Boolean,
+    val editorKindEnabled: Boolean,
+    val controllerRegistered: Boolean,
+    val onlyActiveEditor: Boolean,
+    val activeEditor: Boolean,
+    val allowedOpeners: Set<Char>,
+    val showColumnZeroGuide: Boolean,
+    val guides: List<ScopeGuide>,
+    val folds: List<FoldedLineRange>,
+    val settingsSource: GuideSettingsSource,
+    val nativeGuidesVisible: Boolean,
+)
+
+internal data class GuideDiagnosticLine(
+    val check: GuideDiagnosticCheck,
+    val passed: Boolean,
+    val messageKey: String,
+    val params: List<Any> = emptyList(),
+)
+
+internal data class GuideDiagnosis(
+    val visible: Boolean,
+    val caretLine: Int,
+    val guide: ScopeGuide?,
+    val settingsSource: GuideSettingsSource,
+    val nativeGuidesHidden: Boolean,
+    val lines: List<GuideDiagnosticLine>,
+)
+
+internal object GuideDiagnostics {
+
+    fun analyze(context: GuideDiagnosticContext): GuideDiagnosis {
+        val guides = context.guides
+        val foldVisibleGuides = guides.filter { it.visibleWithFolds(context.folds) != null }
+        val visibleGuide = foldVisibleGuides.firstOrNull { context.showColumnZeroGuide || !it.columnZero }
+
+        val activeEditorOk = !context.onlyActiveEditor || context.activeEditor
+        val scopeTypesOk = context.allowedOpeners.isNotEmpty()
+        val scopeFound = guides.isNotEmpty()
+        val columnZeroOk = context.showColumnZeroGuide ||
+            guides.isEmpty() ||
+            foldVisibleGuides.any { !it.columnZero }
+        val foldOk = guides.isEmpty() || foldVisibleGuides.isNotEmpty()
+
+        val visible = context.enabled &&
+            !context.disposed &&
+            !context.oneLineMode &&
+            context.editorKindEnabled &&
+            context.controllerRegistered &&
+            activeEditorOk &&
+            scopeTypesOk &&
+            visibleGuide != null
+
+        val lines = buildList {
+            add(
+                line(
+                    GuideDiagnosticCheck.PLUGIN_ENABLED,
+                    context.enabled,
+                    "diagnostics.check.plugin",
+                ),
+            )
+            add(
+                line(
+                    GuideDiagnosticCheck.EDITOR_OPEN,
+                    !context.disposed,
+                    "diagnostics.check.editorOpen",
+                ),
+            )
+            add(
+                line(
+                    GuideDiagnosticCheck.EDITOR_MODE,
+                    !context.oneLineMode,
+                    "diagnostics.check.editorMode",
+                ),
+            )
+            add(
+                line(
+                    GuideDiagnosticCheck.EDITOR_TYPE,
+                    context.editorKindEnabled,
+                    "diagnostics.check.editorType",
+                ),
+            )
+            add(
+                line(
+                    GuideDiagnosticCheck.CONTROLLER_REGISTERED,
+                    context.controllerRegistered,
+                    "diagnostics.check.controller",
+                ),
+            )
+            add(
+                line(
+                    GuideDiagnosticCheck.ACTIVE_EDITOR,
+                    activeEditorOk,
+                    "diagnostics.check.activeEditor",
+                ),
+            )
+            add(
+                line(
+                    GuideDiagnosticCheck.SCOPE_TYPES,
+                    scopeTypesOk,
+                    "diagnostics.check.scopeTypes",
+                ),
+            )
+            add(
+                line(
+                    GuideDiagnosticCheck.SCOPE_FOUND,
+                    scopeFound,
+                    "diagnostics.check.scope",
+                    if (scopeFound) {
+                        val guide = visibleGuide ?: guides.first()
+                        listOf(guide.anchorLine + 1, guide.endLine + 1)
+                    } else {
+                        emptyList()
+                    },
+                ),
+            )
+            add(
+                line(
+                    GuideDiagnosticCheck.COLUMN_ZERO,
+                    columnZeroOk,
+                    "diagnostics.check.columnZero",
+                ),
+            )
+            add(
+                line(
+                    GuideDiagnosticCheck.FOLD_VISIBLE,
+                    foldOk,
+                    "diagnostics.check.fold",
+                ),
+            )
+        }
+
+        return GuideDiagnosis(
+            visible = visible,
+            caretLine = context.caretLine,
+            guide = visibleGuide,
+            settingsSource = context.settingsSource,
+            nativeGuidesHidden = !context.nativeGuidesVisible,
+            lines = lines,
+        )
+    }
+
+    /**
+     * Collects the same inputs that [CurrentScopeIndentGuideController] uses to
+     * decide whether to paint a guide in [editor].
+     */
+    fun diagnose(editor: EditorEx): GuideDiagnosis {
+        val settings = IndentScopeSettings.getInstance()
+        val project = editor.project
+        val state = settings.stateFor(project)
+        val openers = settings.allowedOpeners(project)
+        val disposed = editor.isDisposed
+        val caretLine = if (disposed) 0 else editor.caretModel.primaryCaret.logicalPosition.line
+        val guides = if (disposed) {
+            emptyList()
+        } else {
+            val tabSize = editor.settings.getTabSize(project).coerceAtLeast(1)
+            val limit = if (state.showEnclosingScopes) state.maxEnclosingScopes else 1
+            ScopeAnalysis.create(editor, tabSize, openers).detector.findGuides(caretLine, limit)
+        }
+        val folds = if (disposed) emptyList() else collapsedFoldRanges(editor)
+        val controllerRegistered = try {
+            IndentScopeService.getInstance().hasController(editor)
+        } catch (e: Exception) {
+            false
+        }
+
+        return analyze(
+            GuideDiagnosticContext(
+                caretLine = caretLine,
+                enabled = state.enabled,
+                disposed = disposed,
+                oneLineMode = !disposed && editor.isOneLineMode,
+                editorKindEnabled = !disposed && settings.shouldShowInEditor(editor.editorKind, project),
+                controllerRegistered = controllerRegistered,
+                onlyActiveEditor = state.showOnlyInActiveEditor,
+                activeEditor = isActiveEditor(editor),
+                allowedOpeners = openers,
+                showColumnZeroGuide = state.showColumnZeroGuide,
+                guides = guides,
+                folds = folds,
+                settingsSource = settingsSource(project),
+                nativeGuidesVisible = !disposed && editor.settings.isIndentGuidesShown,
+            ),
+        )
+    }
+
+    private fun line(
+        check: GuideDiagnosticCheck,
+        passed: Boolean,
+        keyPrefix: String,
+        params: List<Any> = emptyList(),
+    ): GuideDiagnosticLine = GuideDiagnosticLine(
+        check = check,
+        passed = passed,
+        messageKey = if (passed) "$keyPrefix.pass" else "$keyPrefix.fail",
+        params = params,
+    )
+
+    private fun settingsSource(project: Project?): GuideSettingsSource {
+        if (project == null || project.isDisposed) return GuideSettingsSource.GLOBAL
+        return try {
+            if (IndentScopeProjectSettings.getInstance(project).getState().useGlobalSettings) {
+                GuideSettingsSource.PROJECT_INHERITED
+            } else {
+                GuideSettingsSource.PROJECT_OVERRIDE
+            }
+        } catch (e: Exception) {
+            GuideSettingsSource.GLOBAL
+        }
+    }
+
+    /**
+     * The action is opened from a menu, so the keyboard focus can already be outside
+     * the editor. Fall back to the selected text editor when the focus owner is not
+     * a descendant of the editor component.
+     */
+    private fun isActiveEditor(editor: EditorEx): Boolean {
+        if (editor.isDisposed) return false
+        val focusOwner = KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner
+        if (focusOwner != null && SwingUtilities.isDescendingFrom(focusOwner, editor.contentComponent)) {
+            return true
+        }
+        val project = editor.project ?: return false
+        return FileEditorManager.getInstance(project).selectedTextEditor === editor
+    }
+}
