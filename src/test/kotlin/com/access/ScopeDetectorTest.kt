@@ -586,6 +586,20 @@ class ScopeDetectorTest {
         assertSame("A fully opaque guide keeps the original color", color, applyGuideAlpha(color, 1f))
     }
 
+    @Test
+    fun guideOpacityCombinesWithDepthAndFade() {
+        assertEquals(1f, guideAlpha(100, 0, 1f))
+        assertEquals(0.4f, guideAlpha(40, 0, 1f), 0.001f)
+        assertEquals(0.3f, guideAlpha(40, 1, 1f), 0.001f)
+        assertEquals(0.2f, guideAlpha(40, 0, 0.5f), 0.001f)
+        assertEquals(
+            "An out-of-range opacity is clamped before it reaches the renderer",
+            1f,
+            guideAlpha(150, 0, 1f),
+            0.001f,
+        )
+    }
+
     private fun moveToCount(path: java.awt.geom.Path2D): Int {
         val iterator = path.getPathIterator(null)
         val coordinates = DoubleArray(6)

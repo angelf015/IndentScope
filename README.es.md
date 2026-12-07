@@ -75,11 +75,13 @@ personalizada está activa.
   edición de archivos grandes.
 - Los editores de consola, de diferencias y de vista previa son superficies opcionales.
 - Panel de ajustes en **Ajustes → Herramientas → IndentScope** para el comportamiento y la apariencia.
+- Preajustes de apariencia (Predeterminado, Compacto, Alto contraste) y opacidad ajustable de la guía.
 - Configuración opcional por proyecto con herencia de la configuración global.
 - Color de la guía adaptado al tema y personalizable por esquema de colores.
 - Widget en la barra de estado para activar o desactivar la guía rápidamente.
 - Diagnóstico integrado en **Herramientas → ¿Por qué no se muestra la guía de IndentScope?** que enumera las
-  comprobaciones de ajustes, tipo de editor, ámbito, pliegues y herencia del proyecto.
+  comprobaciones de ajustes, tipo de editor, ámbito, pliegues y herencia del proyecto, con un informe copiable para
+  las incidencias.
 - Interfaz en inglés y español.
 
 ## Instalación
@@ -137,8 +139,10 @@ Abre **Ajustes → Herramientas → IndentScope** para personalizar el plugin:
 | Bloques `{ }` | Activado | Habilita guías para ámbitos delimitados por llaves, incluidos los bloques de Python basados solo en indentación. |
 | Paréntesis `( )` | Activado | Habilita guías para paréntesis de varias líneas. |
 | Corchetes `[ ]` | Activado | Habilita guías para corchetes de varias líneas. |
+| Preajustes | Predeterminado / Compacto / Alto contraste | Combinaciones rápidas de grosor, radio y opacidad. **Predeterminado** restaura además el color del tema. |
 | Grosor del trazo | 1,5 px | Grosor de la guía, de 1,0 a 4,0 px en pasos de 0,5 px. |
 | Radio de las esquinas | 4 px | Redondeo de las esquinas superior e inferior, de 0 a 12 px. |
+| Opacidad | 100 % | Opacidad de la guía del 20 % al 100 %. Los ámbitos contenedores siguen atenuándose respecto a la guía actual. |
 | Usar un color personalizado para la guía | Desactivado | Sustituye el color del tema por un color elegido en el panel de ajustes. |
 | Animar los cambios de ámbito | Desactivado | Añade un fundido breve de 150 ms cuando cambia el ámbito actual. |
 | Editores de consola | Desactivado | Dibuja la guía en los editores de salida de consola. |
@@ -148,6 +152,11 @@ Abre **Ajustes → Herramientas → IndentScope** para personalizar el plugin:
 Si se desactiva un tipo de ámbito, la guía se repliega hacia fuera hasta el ámbito habilitado más cercano en lugar de
 desaparecer. Al menos un tipo de ámbito debe permanecer activo. Los editores principales se incluyen siempre; los tipos
 de editor auxiliares son independientes y están desactivados por defecto.
+
+Los **preajustes** cambian solo el grosor, el radio y la opacidad, así que alternar entre ellos nunca sustituye un color
+personalizado. **Predeterminado** también vuelve al color del tema y es la forma más rápida de recuperar el aspecto
+aprobado. **Alto contraste** es el preajuste de accesibilidad: la guía usa un solo tono y distingue los niveles por
+posición y opacidad, por lo que el grosor y el contraste importan más que el tono.
 
 ### Configuración del proyecto
 
@@ -169,7 +178,8 @@ Abre **Ajustes → Herramientas → IndentScope (proyecto)** para configurar un 
 
 Activa **Mostrar ámbitos contenedores** para dibujar la cadena de ámbitos padres además del actual. Cada nivel padre es
 más tenue que el anterior (100 %, 75 %, 50 % y después 25 %), de modo que la guía más interna sigue siendo el foco.
-**Número máximo de guías** limita la cadena de 1 a 10; el valor predeterminado es 3.
+**Número máximo de guías** limita la cadena de 1 a 10; el valor predeterminado es 3. La **opacidad** configurada
+multiplica esta atenuación, así que un 50 % mantiene el mismo fundido relativo y aclara toda la guía.
 
 **Animar los cambios de ámbito** añade un fundido de 150 ms entre la guía anterior y la nueva. Está desactivado por
 defecto y se asienta de inmediato cuando cambian el documento o los ajustes.
@@ -273,7 +283,8 @@ matriz antes de cada release.
 Si la guía no aparece:
 
 1. Abre **Herramientas → ¿Por qué no se muestra la guía de IndentScope?**. El diagnóstico enumera todas las
-   comprobaciones que pueden ocultar la guía y señala el ajuste o estado del editor que hay que cambiar.
+   comprobaciones que pueden ocultar la guía y señala el ajuste o estado del editor que hay que cambiar. Usa **Copiar**
+   para poner en el portapapeles el informe con las versiones del IDE y del plugin y los ajustes relevantes del editor.
 2. Comprueba el widget de la barra de estado o **Ver → Apariencia → Guía de IndentScope**; puede estar desactivada para el
    proyecto actual.
 3. Los ámbitos de columna 0 son opcionales. Activa **Mostrar la guía para ámbitos que empiezan en la columna 0**.
@@ -336,8 +347,8 @@ Para generar el informe de cobertura:
 ```
 
 El informe HTML se escribe en `build/reports/kover/html/index.html`. `koverVerify` hace fallar la compilación si la
-cobertura de líneas baja del 80 % o la de ramas del 50 %. La cobertura actual es del **92,4 % de líneas** y el
-**68,6 % de ramas**.
+cobertura de líneas baja del 80 % o la de ramas del 50 %. La cobertura actual es del **91,5 % de líneas** y el
+**67,7 % de ramas**.
 
 ## Pruebas
 
@@ -357,12 +368,13 @@ múltiples, el filtrado de editores auxiliares, los cambios externos de guías n
 línea, el ciclo de vida de controladores y servicios, el registro de editores en segundo plano, el registro concurrente,
 la guía opcional de columna 0 con su geometría vertical y una comprobación a nivel de píxel de que evita ambas líneas de
 borde, la herencia, el sembrado y el restablecimiento de la configuración por proyecto, las cadenas de ámbitos
-contenedores con su atenuación y la transición animada.
+contenedores con su atenuación, la transición animada, los preajustes de apariencia con la composición de opacidad y el
+entorno y el informe del diagnóstico.
 
 Las pruebas puras cubren el detector de ámbitos, la visibilidad de pliegues, el filtrado por tipo de editor, la
 segmentación de rutas con ajuste de línea y la geometría de la guía sin arrancar el IDE. Una prueba de recursos comprueba
 la paridad de claves, los marcadores y la ausencia de valores vacíos en inglés y español. El conjunto tiene actualmente
-**171 pruebas** (95 de plataforma/integración, 71 puras y 5 de recursos). Los benchmarks de archivos grandes viven en un
+**177 pruebas** (100 de plataforma/integración, 72 puras y 5 de recursos). Los benchmarks de archivos grandes viven en un
 source set separado, `performanceTest`, con **3 pruebas**:
 
 ```bash

@@ -361,7 +361,11 @@ internal class CurrentScopeIndentGuideController(
         columnZero = guide.columnZero,
         endsAtClosingLine = guide.endsAtClosingLine,
         customColor = if (state.customColorEnabled) java.awt.Color(state.customColorRgb) else null,
-        alpha = scopeGuideAlpha(depth) * progress.coerceIn(0f, 1f),
+        alpha = guideAlpha(
+            opacityPercent = state.opacityPercent,
+            depth = depth,
+            progress = progress,
+        ),
     )
 
     /**

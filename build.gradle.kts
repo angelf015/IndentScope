@@ -2,6 +2,7 @@ import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.intellij.platform.gradle.tasks.PublishPluginTask
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 
 plugins {
     id("org.jetbrains.kotlin.jvm")
@@ -11,10 +12,43 @@ plugins {
     id("org.jetbrains.kotlinx.kover")
 }
 
+// The plugin version is needed by the diagnostic report. Reading it through
+// PluginManager is flagged as internal API in newer IDEs, so generate a small
+// constant from the Gradle version instead.
+val generatePluginVersion by tasks.registering {
+    val pluginVersion = project.version.toString()
+    val outputDir = layout.buildDirectory.dir("generated/indentscope/kotlin")
+    inputs.property("pluginVersion", pluginVersion)
+    outputs.dir(outputDir)
+    doLast {
+        val sourceFile = outputDir.get().file("com/access/IndentScopeVersion.kt").asFile
+        sourceFile.parentFile.mkdirs()
+        sourceFile.writeText(
+            """
+            package com.access
+
+            internal const val INDENTSCOPE_VERSION = "$pluginVersion"
+            """.trimIndent() + "\n",
+        )
+    }
+}
+
 kotlin {
     // Declare the toolchain explicitly so local builds and CI use the same JDK
     // even when the Gradle daemon runs on a newer one.
     jvmToolchain(21)
+
+    sourceSets.main {
+        kotlin.srcDir(generatePluginVersion)
+    }
+
+    compilerOptions {
+        // IntelliJ Platform interfaces expose JVM default methods. Compiling with
+        // the same mode prevents Kotlin from adding compatibility bridges for
+        // inherited default methods such as StatusBarWidget.getPresentation(PlatformType),
+        // which the plugin verifier reports as deprecated API usage.
+        jvmDefault.set(JvmDefaultMode.NO_COMPATIBILITY)
+    }
 }
 
 intellijPlatform {

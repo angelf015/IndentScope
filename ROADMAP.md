@@ -21,9 +21,12 @@ the issue tracker.
 - Verify the compatibility matrix before each release and document which IDEs are tested individually.
 - Add release automation for signed builds and GitHub releases.
 - Add a visible **Tools → Why Is the IndentScope Guide Not Shown?** diagnostic that lists the setting, editor type,
-  scope, fold and project-inheritance checks behind the current state.
-- Evaluate product work: high-contrast mode, color-blind-safe presets, per-language profiles and stroke/radius/opacity
-  presets.
+  scope, fold and project-inheritance checks behind the current state, with a copyable report that includes the IDE and
+  plugin versions, file type, language, editor kind, soft wrap and tab size.
+- Ship appearance presets (Default, Compact, High contrast) and an opacity setting. Presets change stroke width, corner
+  radius and opacity; Default also restores the theme color.
+- Defer per-language profiles until there is a demand signal: they require a separate override model for each language
+  and a larger settings UI.
 - Measure demand before expanding the language matrix. The column-0 guide stays opt-in. Demand is tracked from
   `language-request` issues and Marketplace reviews; expand when there are at least five independent requests or a
   clear recurring pattern.
@@ -37,6 +40,11 @@ the issue tracker.
 
 ## Decisions
 
+- 1.5.0 ships appearance presets and a copyable diagnostic report. Per-language profiles are deferred until there is a
+  demand signal; the guide is a single visual aid and the settings model is already shared by the global and project
+  scopes.
+- Color-blind-safe presets are not a separate feature. The guide uses a single hue and distinguishes levels by position
+  and opacity, so the High contrast preset covers the accessibility need and contrast is the real requirement.
 - `TODO.md` is internal release tracking. It is not part of the Marketplace description and does not replace this
   roadmap.
 - The 1.4.x line is limited to fixes and documentation. New product behavior waits for 1.5.0.

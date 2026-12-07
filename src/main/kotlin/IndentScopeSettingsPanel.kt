@@ -8,14 +8,18 @@ import com.intellij.ui.dsl.builder.bindIntValue
 import com.intellij.ui.dsl.builder.bindSelected
 import com.intellij.ui.dsl.builder.bindValue
 import com.intellij.ui.dsl.builder.selected
+import java.awt.Color
 
 /**
  * Shared rows of the application and project settings panels. Keeping them in one
  * place guarantees that both scopes expose exactly the same options and defaults.
+ * [onPresetApplied] lets the owning configurable refresh its bound controls after a
+ * preset changes the draft programmatically.
  */
 internal fun Panel.indentScopeSettingsGroups(
     draft: IndentScopeSettings.State,
     colorChooser: ColorPanel,
+    onPresetApplied: () -> Unit = {},
 ) {
     group(IndentScopeBundle.message("settings.group.general")) {
         row {
@@ -78,6 +82,20 @@ internal fun Panel.indentScopeSettingsGroups(
         }
     }
     group(IndentScopeBundle.message("settings.group.appearance")) {
+        row(IndentScopeBundle.message("settings.presets")) {
+            button(IndentScopeBundle.message("settings.preset.default")) {
+                applyPreset(IndentScopeAppearancePreset.DEFAULT, draft, colorChooser, onPresetApplied)
+            }
+            button(IndentScopeBundle.message("settings.preset.compact")) {
+                applyPreset(IndentScopeAppearancePreset.COMPACT, draft, colorChooser, onPresetApplied)
+            }
+            button(IndentScopeBundle.message("settings.preset.highContrast")) {
+                applyPreset(IndentScopeAppearancePreset.HIGH_CONTRAST, draft, colorChooser, onPresetApplied)
+            }
+        }
+        row {
+            comment(IndentScopeBundle.message("settings.presetsHint"))
+        }
         row(IndentScopeBundle.message("settings.strokeWidth")) {
             spinner(IndentScopeSettings.MIN_STROKE_WIDTH..IndentScopeSettings.MAX_STROKE_WIDTH, 0.5)
                 .bindValue(draft::strokeWidth)
@@ -87,6 +105,11 @@ internal fun Panel.indentScopeSettingsGroups(
             spinner(IndentScopeSettings.MIN_CORNER_RADIUS..IndentScopeSettings.MAX_CORNER_RADIUS)
                 .bindIntValue(draft::cornerRadius)
                 .comment(IndentScopeBundle.message("settings.pixels"))
+        }
+        row(IndentScopeBundle.message("settings.opacity")) {
+            spinner(IndentScopeSettings.MIN_OPACITY_PERCENT..IndentScopeSettings.MAX_OPACITY_PERCENT, 5)
+                .bindIntValue(draft::opacityPercent)
+                .comment(IndentScopeBundle.message("settings.percent"))
         }
         row {
             val customColor = checkBox(IndentScopeBundle.message("settings.customColor"))
@@ -104,4 +127,15 @@ internal fun Panel.indentScopeSettingsGroups(
             comment(IndentScopeBundle.message("settings.animationHint"))
         }
     }
+}
+
+private fun applyPreset(
+    preset: IndentScopeAppearancePreset,
+    draft: IndentScopeSettings.State,
+    colorChooser: ColorPanel,
+    onPresetApplied: () -> Unit,
+) {
+    preset.applyTo(draft)
+    colorChooser.selectedColor = Color(draft.customColorRgb)
+    onPresetApplied()
 }

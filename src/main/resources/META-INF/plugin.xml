@@ -25,24 +25,24 @@
         <b>View → Appearance → IndentScope Guide</b>, through the status-bar widget, or with the stable
         <code>IndentScope.ToggleGuide</code> action ID for IdeaVim.
         <br><br>
-        Customize scope types, stroke width, corner radius, native-guide behavior, console/diff/preview
-        editors and the guide color in <b>Settings → Tools → IndentScope</b>. The color is theme-aware and
-        can also be changed in <b>Settings → Editor → Color Scheme → IndentScope</b>. Enclosing-scope
-        guides are optional and dim each parent level, scope changes can fade over 150 ms, and global
-        settings can be overridden in <b>Settings → Tools → IndentScope (Project)</b> with inheritance
-        enabled by default. If the guide is hidden, <b>Tools → Why Is the IndentScope Guide Not Shown?</b>
-        lists the setting or editor state that is preventing it. The interface is available in English and Spanish.
+        Customize scope types, appearance presets, opacity, stroke width, corner radius, native-guide behavior,
+        console/diff/preview editors and the guide color in <b>Settings → Tools → IndentScope</b>. The color is theme-aware
+        and can also be changed in <b>Settings → Editor → Color Scheme → IndentScope</b>. Enclosing-scope guides are
+        optional and dim each parent level, scope changes can fade over 150 ms, and global settings can be overridden in
+        <b>Settings → Tools → IndentScope (Project)</b> with inheritance enabled by default. If the guide is hidden,
+        <b>Tools → Why Is the IndentScope Guide Not Shown?</b> lists the setting or editor state that is preventing it and
+        offers a copyable report. The interface is available in English and Spanish.
         <br><br>
         <b>Español:</b> resalta con un corchete redondeado la guía de indentación del ámbito actual,
         desde la línea que lo abre hasta su cierre <code>}</code>, <code>)</code> o <code>]</code>.
         Oculta las guías nativas solo mientras la guía está activa y las restaura al desactivarla.
         También responde a pliegues contraídos, líneas ajustadas, varios cursores y pantallas HiDPI.
-        Configura los tipos de ámbito, el grosor, el radio, los editores auxiliares y el color en
-        <b>Ajustes → Herramientas → IndentScope</b>. Las guías de ámbitos contenedores son opcionales y
-        atenúan cada nivel padre, los cambios de ámbito pueden fundirse en 150 ms y la configuración global
-        se puede sustituir en <b>Ajustes → Herramientas → IndentScope (proyecto)</b>, con la herencia
-        activada por defecto. Si la guía no aparece, <b>Herramientas → ¿Por qué no se muestra la guía de
-        IndentScope?</b> indica el ajuste o estado del editor que lo impide. Interfaz disponible en inglés y español.
+        Configura los tipos de ámbito, los preajustes de apariencia, la opacidad, el grosor, el radio, los editores
+        auxiliares y el color en <b>Ajustes → Herramientas → IndentScope</b>. Las guías de ámbitos contenedores son
+        opcionales y atenúan cada nivel padre, los cambios de ámbito pueden fundirse en 150 ms y la configuración global
+        se puede sustituir en <b>Ajustes → Herramientas → IndentScope (proyecto)</b>, con la herencia activada por
+        defecto. Si la guía no aparece, <b>Herramientas → ¿Por qué no se muestra la guía de IndentScope?</b> indica el
+        ajuste o estado del editor que lo impide y ofrece un informe copiable. Interfaz disponible en inglés y español.
         <br><br>
         <b>Documentation:</b>
         <a href="https://github.com/angelf015/IndentScope#readme">English</a> ·

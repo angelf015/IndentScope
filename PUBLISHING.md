@@ -3,7 +3,7 @@
 Guía para publicar IndentScope en GitHub y en JetBrains Marketplace. Todos los comandos se ejecutan desde la raíz del
 repositorio.
 
-> La versión **1.4.0** ya fue publicada y aprobada en JetBrains Marketplace. Esta guía está preparada para la **1.4.1**:
+> La versión **1.4.1** ya fue publicada en JetBrains Marketplace. Esta guía está preparada para la **1.5.0**:
 > revisa que el número coincida con `gradle.properties` antes de usarla y no reutilices artefactos de versiones
 > anteriores. Sustituye `<version>` por el número real en los comandos y rutas.
 
@@ -183,7 +183,7 @@ Requiere JDK 21 (el build declara el toolchain explícitamente).
 ./gradlew verifyPlugin
 ```
 
-El build ejecuta **171 tests** (95 de plataforma/integración, 71 puros y 5 de recursos) y ktlint. Los benchmarks de
+El build ejecuta **177 tests** (100 de plataforma/integración, 72 puros y 5 de recursos) y ktlint. Los benchmarks de
 archivos grandes viven en `performanceTest` (3 pruebas) y se ejecutan aparte con `./gradlew performanceTest`. Resultado
 esperado de `verifyPlugin`:
 
@@ -204,12 +204,9 @@ Para incluir Android Studio (descarga un instalador de ~1,5 GB):
 ./gradlew verifyPlugin -PverifyAndroidStudio
 ```
 
-El informe de cobertura queda en `build/reports/kover/html/index.html`. La cobertura actual es del **92,4 % de líneas** y
-el **68,6 % de ramas**; `koverVerify` falla el build si baja del 80 % de líneas o del 50 % de ramas.
-
-> Pueden aparecer 2 avisos de API obsoleta, ambos del puente que genera el compilador de Kotlin para
-> `StatusBarWidget.getPresentation(PlatformType)`. La API aún no permite eliminarlo sin añadir una clase Java; son avisos,
-> no incompatibilidades.
+El informe de cobertura queda en `build/reports/kover/html/index.html`. La cobertura actual es del **91,5 % de líneas** y
+el **67,7 % de ramas**; `koverVerify` falla el build si baja del 80 % de líneas o del 50 % de ramas. El verificador no
+reporta usos de API obsoleta ni interna en la matriz soportada.
 
 > Esa última línea evalúa el código del plugin y no tiene en cuenta `require-restart="true"`. El IDE sí lee el atributo
 > (`PluginDescriptor.isRequireRestart`) y fuerza el reinicio al instalar, actualizar o desinstalar.

@@ -29,6 +29,102 @@ class IndentScopeSettingsTest : IndentScopePlatformTestBase() {
         assertTrue(settings.getState().enabled)
     }
 
+    fun testOpacityDefaultsToFullAndIsNormalized() {
+        assertEquals(
+            "The approved look uses the full opacity by default",
+            IndentScopeSettings.DEFAULT_OPACITY_PERCENT,
+            IndentScopeSettings.State().opacityPercent,
+        )
+
+        val tooLow = IndentScopeSettings.normalizeState(
+            IndentScopeSettings.State(opacityPercent = 0),
+        )
+        assertEquals(IndentScopeSettings.MIN_OPACITY_PERCENT, tooLow.opacityPercent)
+
+        val tooHigh = IndentScopeSettings.normalizeState(
+            IndentScopeSettings.State(opacityPercent = 150),
+        )
+        assertEquals(IndentScopeSettings.MAX_OPACITY_PERCENT, tooHigh.opacityPercent)
+    }
+
+    fun testAppearancePresetsApplyGeometryAndOpacity() {
+        val state = IndentScopeSettings.State(
+            customColorEnabled = true,
+            customColorRgb = 0x123456,
+        )
+
+        IndentScopeAppearancePreset.COMPACT.applyTo(state)
+        assertEquals(1.0, state.strokeWidth, 0.001)
+        assertEquals(2, state.cornerRadius)
+        assertEquals(90, state.opacityPercent)
+        assertTrue("Named presets keep the chosen color", state.customColorEnabled)
+        assertEquals(0x123456, state.customColorRgb)
+
+        IndentScopeAppearancePreset.HIGH_CONTRAST.applyTo(state)
+        assertEquals(2.5, state.strokeWidth, 0.001)
+        assertEquals(6, state.cornerRadius)
+        assertEquals(100, state.opacityPercent)
+        assertTrue("The high-contrast preset keeps the chosen color", state.customColorEnabled)
+
+        IndentScopeAppearancePreset.DEFAULT.applyTo(state)
+        assertEquals(IndentScopeSettings.DEFAULT_STROKE_WIDTH, state.strokeWidth, 0.001)
+        assertEquals(IndentScopeSettings.DEFAULT_CORNER_RADIUS, state.cornerRadius)
+        assertEquals(IndentScopeSettings.DEFAULT_OPACITY_PERCENT, state.opacityPercent)
+        assertFalse("The default preset restores the theme color", state.customColorEnabled)
+        assertEquals(IndentScopeSettings.DEFAULT_CUSTOM_COLOR_RGB, state.customColorRgb)
+    }
+
+    fun testAppearancePresetButtonsUpdateSettings() {
+        val settings = IndentScopeSettings.getInstance()
+        settings.apply(
+            settings.getState().copy(
+                strokeWidth = 1.5,
+                cornerRadius = 4,
+                opacityPercent = 100,
+                customColorEnabled = true,
+                customColorRgb = 0x123456,
+            ),
+        )
+        val configurable = IndentScopeConfigurable()
+        try {
+            val component = configurable.createComponent()
+            val highContrast = findComponent(component) {
+                it is javax.swing.JButton &&
+                    it.text == IndentScopeBundle.message("settings.preset.highContrast")
+            } as javax.swing.JButton?
+            assertNotNull("The panel must expose the high-contrast preset", highContrast)
+            highContrast!!.doClick()
+
+            assertTrue("Applying a preset marks the panel as modified", configurable.isModified())
+            configurable.apply()
+
+            val applied = settings.getState()
+            assertEquals(2.5, applied.strokeWidth, 0.001)
+            assertEquals(6, applied.cornerRadius)
+            assertEquals(100, applied.opacityPercent)
+            assertTrue("Named presets keep the custom color", applied.customColorEnabled)
+            assertEquals(0x123456, applied.customColorRgb)
+
+            val default = findComponent(component) {
+                it is javax.swing.JButton &&
+                    it.text == IndentScopeBundle.message("settings.preset.default")
+            } as javax.swing.JButton?
+            assertNotNull("The panel must expose the default preset", default)
+            default!!.doClick()
+            configurable.apply()
+
+            val reset = settings.getState()
+            assertEquals(IndentScopeSettings.DEFAULT_STROKE_WIDTH, reset.strokeWidth, 0.001)
+            assertEquals(IndentScopeSettings.DEFAULT_CORNER_RADIUS, reset.cornerRadius)
+            assertEquals(IndentScopeSettings.DEFAULT_OPACITY_PERCENT, reset.opacityPercent)
+            assertFalse("The default preset restores the theme color", reset.customColorEnabled)
+            assertEquals(IndentScopeSettings.DEFAULT_CUSTOM_COLOR_RGB, reset.customColorRgb)
+        } finally {
+            configurable.disposeUIResources()
+            settings.apply(IndentScopeSettings.State())
+        }
+    }
+
     fun testProjectSettingsInheritGlobalByDefault() {
         val projectSettings = IndentScopeProjectSettings.getInstance(project)
         projectSettings.apply(IndentScopeProjectSettings.State())
@@ -189,6 +285,7 @@ class IndentScopeSettingsTest : IndentScopePlatformTestBase() {
                 maxEnclosingScopes = 5,
                 animateScopeChanges = true,
                 strokeWidth = 2.5,
+                opacityPercent = 55,
             ),
         )
 
@@ -201,6 +298,7 @@ class IndentScopeSettingsTest : IndentScopePlatformTestBase() {
         assertEquals(5, restored.overrides.maxEnclosingScopes)
         assertTrue(restored.overrides.animateScopeChanges)
         assertEquals(2.5, restored.overrides.strokeWidth, 0.001)
+        assertEquals(55, restored.overrides.opacityPercent)
     }
 
     fun testProjectConfigurableCanBeCreated() {
@@ -314,6 +412,47 @@ class IndentScopeSettingsTest : IndentScopePlatformTestBase() {
         } finally {
             configurable.disposeUIResources()
             projectSettings.apply(IndentScopeProjectSettings.State())
+        }
+    }
+
+    fun testProjectAppearancePresetUpdatesOverride() {
+        val global = IndentScopeSettings.getInstance()
+        val projectSettings = IndentScopeProjectSettings.getInstance(project)
+        global.apply(global.getState().copy(enabled = true))
+        projectSettings.apply(
+            IndentScopeProjectSettings.State(
+                useGlobalSettings = false,
+                overrides = global.getState().copy(
+                    strokeWidth = 1.5,
+                    cornerRadius = 4,
+                    opacityPercent = 100,
+                ),
+            ),
+        )
+
+        val configurable = IndentScopeProjectConfigurable(project)
+        try {
+            val component = configurable.createComponent()
+            val compact = findComponent(component) {
+                it is javax.swing.JButton &&
+                    it.text == IndentScopeBundle.message("settings.preset.compact")
+            } as javax.swing.JButton?
+            assertNotNull("The project panel must expose the presets", compact)
+            compact!!.doClick()
+
+            assertTrue("Applying a preset marks the project panel as modified", configurable.isModified())
+            configurable.apply()
+
+            val stored = projectSettings.getState()
+            assertFalse("The preset must stay in the project override", stored.useGlobalSettings)
+            assertEquals(1.0, stored.overrides.strokeWidth, 0.001)
+            assertEquals(2, stored.overrides.cornerRadius)
+            assertEquals(90, stored.overrides.opacityPercent)
+            assertTrue("The global state must stay untouched", global.enabled)
+        } finally {
+            configurable.disposeUIResources()
+            projectSettings.apply(IndentScopeProjectSettings.State())
+            global.apply(IndentScopeSettings.State())
         }
     }
 

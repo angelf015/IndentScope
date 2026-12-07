@@ -310,6 +310,39 @@ class IndentScopeControllerTest : IndentScopePlatformTestBase() {
         }
     }
 
+    fun testOpacityMultipliesEnclosingAttenuation() {
+        updateSettings {
+            showEnclosingScopes = true
+            opacityPercent = 50
+        }
+        val editor = configureDeepBlockEditor()
+        activate(editor)
+        try {
+            val document = editor.document
+            val renderers = customGuides(editor).associate { highlighter ->
+                highlighter.startOffset to (highlighter.customRenderer as ActiveIndentGuideRenderer)
+            }
+
+            assertEquals(
+                "The innermost guide must use the configured opacity",
+                0.5f,
+                renderers.getValue(document.getLineStartOffset(2)).alpha,
+            )
+            assertEquals(
+                "The parent guide must combine opacity and depth attenuation",
+                0.375f,
+                renderers.getValue(document.getLineStartOffset(1)).alpha,
+            )
+            assertEquals(
+                "The outer guide must combine both factors as well",
+                0.25f,
+                renderers.getValue(document.getLineStartOffset(0)).alpha,
+            )
+        } finally {
+            service.editorReleased(editor)
+        }
+    }
+
     fun testAnimatedScopeChangeSettlesOnNewGuide() {
         updateSettings { animateScopeChanges = true }
         val editor = configureBlockEditor()

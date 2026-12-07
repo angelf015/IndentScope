@@ -1,13 +1,13 @@
 # TODO — IndentScope
 
-Seguimiento de la revisión de la versión **1.4.0**.
+Seguimiento de la revisión de la versión **1.5.0**.
 
-- **Fecha de revisión:** 2026-10-27
-- **Última actualización:** 2026-12-04
-- **Commit base:** `6e4e6fa`
-- **Estado de Marketplace:** 1.4.0 aprobada (`approve=true`, `hasUnapprovedUpdate=false`).
-- **Artefacto principal:** `IndentScope-1.4.1-signed.zip` (generar con `signPlugin`).
-- **SHA-256:** pendiente del ZIP 1.4.1; `9d3d1b3800ddbcd9be65cf212b5c923afd252832be444330578c81812f911588` corresponde al ZIP firmado 1.4.0.
+- **Fecha de revisión:** 2026-12-07
+- **Última actualización:** 2026-12-07
+- **Commit base:** `3f2c3dc`
+- **Estado de Marketplace:** 1.4.1 publicada; 1.5.0 preparada para publicar.
+- **Artefacto principal:** `IndentScope-1.5.0-signed.zip` (el workflow lo genera con `signPlugin`).
+- **SHA-256:** pendiente del ZIP 1.5.0; se registra tras la firma.
 - **Firma:** `signPlugin` + `verifyPluginSignature`
 
 ## Convenciones
@@ -24,8 +24,8 @@ Seguimiento de la revisión de la versión **1.4.0**.
 | --- | --- | --- |
 | P1 — Correcciones 1.4.1 | 4 | Implementado y verificado |
 | P2 — Calidad y compatibilidad | 7 | Implementado; quedan acciones externas |
-| P3 — Producto y proceso | 6 | Archivos locales y diagnóstico completados; acciones externas pendientes |
-| Checklist de release 1.4.1 | 15 | Pendiente de autorización y firma |
+| P3 — Producto y proceso | 6 | Archivos locales, producto de 1.5.0 y diagnóstico copiable completados; acciones externas pendientes |
+| Checklist de release 1.5.0 | 15 | Pendiente de autorización, tag y publicación |
 
 ## Restricciones
 
@@ -125,7 +125,7 @@ Seguimiento de la revisión de la versión **1.4.0**.
 - [x] Añadir tests para los configurables global y de proyecto (aplicar, resetear, validación).
 - [x] Añadir tests para `ToggleIndentScopeGuideAction` (clic, ID estable y ciclo de estado).
 - [x] Cubrir ramas del renderer: columna 0, soft wrap, folds, animación y colores.
-- [x] Revisar el informe `build/reports/kover/html/index.html` antes de cada release (92,4 % líneas, 68,6 % ramas).
+- [x] Revisar el informe `build/reports/kover/html/index.html` antes de cada release (91,5 % líneas, 67,7 % ramas).
 
 ### P2.2 — Mantenibilidad de la suite de tests
 
@@ -199,8 +199,23 @@ Seguimiento de la revisión de la versión **1.4.0**.
 - [x] Actualizar IntelliJ Platform Gradle Plugin de 2.19.0 a 2.20.1.
 - [x] Verificar que el fix cubre el `ClosedFileSystemException` al indexar `plugins\java`
   (JetBrains/intellij-platform-gradle-plugin#2192).
-- [x] Repetir `clean build buildPlugin verifyPluginStructure ktlintCheck`: 171 tests, 0 fallos.
+- [x] Repetir `clean build buildPlugin verifyPluginStructure ktlintCheck`: 177 tests, 0 fallos.
 - [ ] Confirmar los tres sistemas en GitHub Actions después del push.
+
+### P2.9 — API obsoleta en Marketplace
+
+**Estado:** corregido; pendiente de publicar · **Versión:** 1.5.0
+
+- [x] Revisar el aviso de Marketplace de 1.4.0: 4 usos de API obsoleta
+  (`StatusBarWidget.getPresentation(...)` ×2, `TextAttributesKey.createTextAttributesKey(...)` y
+  `DynamicBundle.<init>(String)`).
+- [x] Confirmar con `verifyPlugin` que 1.4.1 conservaba 2 usos: el bridge
+  `StatusBarWidget.getPresentation(PlatformType)` que generaba Kotlin.
+- [x] Compilar con `jvmDefault = NO_COMPATIBILITY` para no generar el bridge.
+- [x] Sustituir `DynamicBundle(String)` por `DynamicBundle(Class, String)`.
+- [x] Verificar 0 usos de API obsoleta en 2025.2.6.3, 2025.3.6.1, 2026.1.5 y 2026.2.3.
+- [x] Verificar 0 usos de API interna; la versión se genera desde Gradle en lugar de consultar `PluginManager`.
+- [ ] Publicar una versión nueva para que Marketplace deje de mostrar el aviso de 1.4.0.
 
 ---
 
@@ -255,18 +270,22 @@ Seguimiento de la revisión de la versión **1.4.0**.
 - [x] Añadir `SECURITY.md`.
 - [x] Añadir `CONTRIBUTING.md`.
 - [x] Añadir `CODE_OF_CONDUCT.md`.
-- [x] Añadir `.github/dependabot.yml`.
+- [x] Retirar `.github/dependabot.yml` (2026-12-07); las actualizaciones se revisan manualmente.
 - [x] Añadir plantillas de issue y pull request.
 - [x] Crear `ROADMAP.md` con 1.4.1, 1.5.0 y siguientes.
 - [x] Decidir si se mantiene `TODO.md` como seguimiento público o interno (interno; ver `ROADMAP.md`).
 
 ### P3.5 — Producto para 1.5.0
 
-**Estado:** diagnóstico implementado; medición de demanda pendiente de datos externos · **Versión:** 1.5.0
+**Estado:** presets, opacidad y diagnóstico copiable implementados; medición de demanda pendiente de datos externos · **Versión:** 1.5.0
 
-- [x] Evaluar un modo de alto contraste y presets seguros para daltonismo (decisión en `ROADMAP.md`).
-- [x] Evaluar perfiles por lenguaje (decisión en `ROADMAP.md`).
-- [x] Evaluar presets de grosor, radio y opacidad (decisión en `ROADMAP.md`).
+- [x] Añadir presets de apariencia (Predeterminado, Compacto, Alto contraste) y una opción de opacidad del 20 % al 100 %.
+- [x] Añadir un botón **Copiar** al diagnóstico con IDE, plugin, archivo, lenguaje, tipo de editor, soft wrap y tabulación.
+- [x] Evaluar un modo de alto contraste y presets seguros para daltonismo; **Alto contraste** es la respuesta de
+  accesibilidad porque la guía usa un solo tono (decisión en `ROADMAP.md`).
+- [x] Evaluar perfiles por lenguaje; aplazados hasta tener una señal de demanda (decisión en `ROADMAP.md`).
+- [x] Evaluar presets de grosor, radio y opacidad; implementados los tres valores y el preset Predeterminado restaura el
+  color del tema (decisión en `ROADMAP.md`).
 - [x] Añadir un diagnóstico visible de “por qué no se muestra la guía” (**Herramientas → ¿Por qué no se muestra la guía de IndentScope?**, con comprobaciones de ajustes, tipo de editor, ámbito, pliegues y herencia).
 - [!] Medir la demanda antes de ampliar la matriz de lenguajes. Criterio definido en `ROADMAP.md` (5 solicitudes
   independientes o un patrón recurrente); la medición requiere datos reales de incidencias o Marketplace.
@@ -283,61 +302,55 @@ Seguimiento de la revisión de la versión **1.4.0**.
 
 ---
 
-## Checklist de release 1.4.1
+## Checklist de release 1.5.0
 
-- [x] Autorizar los cambios de código de 1.4.1 (instrucción de implementar el TODO, 2026-12-04).
-- [x] Cerrar todos los P1.
-- [x] Actualizar `gradle.properties` a `1.4.1` (2026-12-04) y añadir `zipSigner()` a `build.gradle.kts`.
-- [x] Añadir la sección `[1.4.1]` a `CHANGELOG.md` (2026-12-04; el contenido anterior de `[Unreleased]` pasa a 1.4.1).
-- [x] Ejecutar `./gradlew clean build buildPlugin verifyPluginStructure ktlintCheck` (2026-12-04).
-- [x] Ejecutar `./gradlew koverHtmlReport koverVerify` (2026-12-04).
-- [x] Ejecutar `./gradlew verifyPlugin -PverifyAndroidStudio` (5/5 compatibles, 2026-12-04).
-- [ ] Ejecutar `./gradlew signPlugin` (certificado generado en `certificate/`; falta exportar `PRIVATE_KEY_PASSWORD`).
-- [ ] Ejecutar `./gradlew verifyPluginSignature`.
-- [x] Comprobar que el ZIP incluye los iconos y no incluye `docs/images/` (2026-12-04; `build/distributions/IndentScope-1.4.1.zip`).
+- [x] Autorizar los cambios de código de 1.5.0 (2026-12-07).
+- [x] Cerrar P3.5 y P2.9.
+- [x] Actualizar `gradle.properties` a `1.5.0` (2026-12-07).
+- [x] Añadir la sección `[1.5.0]` a `CHANGELOG.md` (2026-12-07; el contenido de `[Unreleased]` pasa a 1.5.0).
+- [x] Ejecutar `./gradlew clean build buildPlugin verifyPluginStructure ktlintCheck` (2026-12-07; 177 tests).
+- [x] Ejecutar `./gradlew koverHtmlReport koverVerify` (2026-12-07; 91,5 % líneas y 67,7 % ramas).
+- [x] Ejecutar `./gradlew verifyPlugin -PverifyAndroidStudio` (5/5 compatibles, 2026-12-07).
+- [ ] Ejecutar `./gradlew signPlugin` localmente (opcional; el workflow firma con los secretos de `release`).
+- [ ] Ejecutar `./gradlew verifyPluginSignature` localmente (opcional).
+- [x] Comprobar que el ZIP incluye los iconos y no incluye `docs/images/` (2026-12-07; `build/distributions/IndentScope-1.5.0.zip`).
 - [ ] Probar en una instancia limpia de IntelliJ IDEA 2025.2.6.3 y 2026.2.3.
-- [x] Actualizar README/README.es/PUBLISHING con el ZIP firmado.
-- [ ] Registrar el SHA-256 del ZIP firmado.
-- [ ] Configurar `PUBLISH_TOKEN` y autorizar el tag; el workflow sube a Marketplace y crea la release de GitHub.
-- [ ] Crear el tag `v1.4.1` (dispara firma, verificación, Marketplace y GitHub Release).
+- [x] Actualizar README/README.es/PUBLISHING/TODO con la versión 1.5.0.
+- [ ] Registrar el SHA-256 del ZIP firmado (lo genera el workflow).
+- [ ] Hacer push de `main` y crear el tag `v1.5.0` (dispara firma, Marketplace y GitHub Release).
+- [ ] Revisar la ficha de Marketplace y la release publicada.
 
 ---
 
 ## Orden recomendado
 
-1. P1.1 y P1.2: detector y geometría. **Hecho.**
-2. P1.3 y P1.4: color/API y settings de proyecto. **Hecho.**
-3. P2.6 y P2.7: documentación y secretos. **Hecho; el escaneo de GitHub requiere permisos.**
-4. Tests de regresión y verificación completa. **Hecho: 171 tests, 3 benchmarks, ktlint y verifyPlugin.**
-5. Tag/release de 1.4.0 para trazabilidad. **Bloqueado por autorización.**
-6. Release 1.4.1 después de la aprobación. **1.4.0 ya está aprobada; versión y sección `[1.4.1]` listas; falta autorización y firma.**
-7. P2/P3 restantes para 1.5.0. **Archivos locales creados; metadatos externos pendientes.**
+1. Implementación de 1.5.0. **Hecho.**
+2. Verificación completa. **Hecho: 177 tests, 3 benchmarks, cobertura 91,5 % / 67,7 %, ktlint, `buildPlugin` y `verifyPlugin` 5/5.**
+3. Commit de release. **Hecho localmente; pendiente de push.**
+4. Push de `main` y tag `v1.5.0`. **Pendiente de autorización.**
+5. Firma, Marketplace y GitHub Release. **Automatizado por `.github/workflows/release.yml`.**
+6. Revisión de la ficha y metadatos externos. **Pendiente.**
 
 ## Decisiones pendientes de autorización
 
-- [ ] Autorizar la creación del tag/release `v1.4.0`.
-- [x] Confirmar si se espera la aprobación de 1.4.0 antes de subir 1.4.1 (1.4.0 ya aprobada).
-- [x] Autorizar los cambios de código para 1.4.1 (2026-12-04).
-- [ ] Autorizar el tag `v1.4.1` y la publicación automática en Marketplace.
+- [x] Tag `v1.4.1` y publicación automática en Marketplace (2026-12-04).
+- [ ] Autorizar el push de `main`, el tag `v1.5.0` y la publicación automática en Marketplace.
 - [x] Confirmar si `TODO.md` será público o solo de seguimiento interno (interno).
 
 ## Notas
 
 - `TODO.md` ya existía como referencia en `PUBLISHING.md`; este archivo la resuelve.
-- El hash `9d3d1b...` corresponde al ZIP firmado 1.4.0; el SHA-256 de 1.4.1 se registra después de firmar.
-- `build/` no se versiona: regenera el ZIP con `./gradlew signPlugin` antes de adjuntarlo a una release.
-- Release 1.4.1 preparada hasta la firma: 171 tests, 3 benchmarks, cobertura 92,4 % / 68,6 %, ktlint, `buildPlugin` y
-  `verifyPlugin` 5/5. Falta firmar y verificar la firma; el ZIP sin firmar está en
-  `build/distributions/IndentScope-1.4.1.zip` con SHA-256
-  `fb4847ddc6c7daa123e42afb12591320c88749c792c2d808b203ad6bd2f65fc0`.
-- El certificado nuevo está en `certificate/chain.crt` y `certificate/private_encrypted.pem` (ignorados por Git). La
-  contraseña de la clave no es `KEYJET`; hay que exportar `PRIVATE_KEY_PASSWORD` con la contraseña elegida al generarla.
-- No se crearon commits, tags, pushes ni publicaciones durante esta revisión.
+- `build/` no se versiona: el ZIP firmado lo genera el workflow de release a partir del tag.
+- Release 1.5.0 preparada hasta el tag: 177 tests, 3 benchmarks, cobertura 91,5 % / 67,7 %, ktlint, `buildPlugin` y
+  `verifyPlugin` 5/5. El commit de release se crea localmente; el workflow firma y publica al subir `v1.5.0`.
+- El certificado está en `certificate/chain.crt` y `certificate/private_encrypted.pem` (ignorados por Git). Los secretos
+  de firma y `PUBLISH_TOKEN` están configurados a nivel de repositorio; el environment `release` no tiene reglas de
+  revisión, así que el workflow publica en cuanto se sube el tag.
 - La suite quedó dividida en `IndentScopePlatformTestBase` y cinco clases de plataforma, más las suites puras y
   `performanceTest`.
 - `verifyPlugin` verificó IC-252.28539.97, IU-253.33813.55, IU-261.27258.48, IU-262.10968.63 y Android Studio
-  AI-262.9437.185.2621.16467767: 5/5 compatibles. Solo quedan los 2 avisos del puente generado por Kotlin.
+  AI-262.9437.185.2621.16467767: 5/5 compatibles, sin usos de API obsoleta ni interna.
 - El diagnóstico visible se añadió en `GuideDiagnostics.kt` y `ExplainIndentScopeGuideAction.kt`, con 17 pruebas puras y
-  7 de plataforma. La suite queda en 171 tests y la cobertura en 92,4 % de líneas / 68,6 % de ramas.
-- `buildPlugin` genera un ZIP con ambos iconos y sin `docs/images/`; el artefacto firmado sigue pendiente de autorización
-  y de las variables de firma.
+  7 de plataforma. La suite queda en 177 tests y la cobertura en 91,5 % de líneas / 67,7 % de ramas.
+- `buildPlugin` genera `IndentScope-1.5.0.zip` con ambos iconos y sin `docs/images/`; el ZIP firmado lo genera el
+  workflow de release.

@@ -45,6 +45,7 @@ class IndentScopeSettings : PersistentStateComponent<IndentScopeSettings.State> 
         var showInPreviewEditors: Boolean = false,
         var strokeWidth: Double = DEFAULT_STROKE_WIDTH,
         var cornerRadius: Int = DEFAULT_CORNER_RADIUS,
+        var opacityPercent: Int = DEFAULT_OPACITY_PERCENT,
         var customColorEnabled: Boolean = false,
         var customColorRgb: Int = DEFAULT_CUSTOM_COLOR_RGB,
     )
@@ -151,10 +152,13 @@ class IndentScopeSettings : PersistentStateComponent<IndentScopeSettings.State> 
         const val MAX_STROKE_WIDTH = 4.0
         const val MIN_CORNER_RADIUS = 0
         const val MAX_CORNER_RADIUS = 12
+        const val MIN_OPACITY_PERCENT = 20
+        const val MAX_OPACITY_PERCENT = 100
         const val MIN_ENCLOSING_SCOPES = 1
         const val MAX_ENCLOSING_SCOPES = 10
         const val DEFAULT_STROKE_WIDTH = 1.5
         const val DEFAULT_CORNER_RADIUS = 4
+        const val DEFAULT_OPACITY_PERCENT = 100
         const val DEFAULT_MAX_ENCLOSING_SCOPES = 3
         const val DEFAULT_CUSTOM_COLOR_RGB = 0x4A88C7
 
@@ -163,6 +167,7 @@ class IndentScopeSettings : PersistentStateComponent<IndentScopeSettings.State> 
         internal fun normalizeState(state: State): State = state.apply {
             strokeWidth = strokeWidth.coerceIn(MIN_STROKE_WIDTH, MAX_STROKE_WIDTH)
             cornerRadius = cornerRadius.coerceIn(MIN_CORNER_RADIUS, MAX_CORNER_RADIUS)
+            opacityPercent = opacityPercent.coerceIn(MIN_OPACITY_PERCENT, MAX_OPACITY_PERCENT)
             maxEnclosingScopes = maxEnclosingScopes.coerceIn(MIN_ENCLOSING_SCOPES, MAX_ENCLOSING_SCOPES)
             customColorRgb = customColorRgb and 0xFFFFFF
         }
@@ -192,6 +197,7 @@ internal fun IndentScopeSettings.State.copyFrom(source: IndentScopeSettings.Stat
     showInPreviewEditors = source.showInPreviewEditors
     strokeWidth = source.strokeWidth
     cornerRadius = source.cornerRadius
+    opacityPercent = source.opacityPercent
     customColorEnabled = source.customColorEnabled
     customColorRgb = source.customColorRgb
 }

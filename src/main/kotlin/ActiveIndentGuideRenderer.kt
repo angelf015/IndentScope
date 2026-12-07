@@ -211,6 +211,17 @@ internal fun applyGuideAlpha(color: Color, alpha: Float): Color {
 internal fun scopeGuideAlpha(depth: Int): Float =
     (1f - depth.coerceAtLeast(0) * ENCLOSING_SCOPE_ALPHA_STEP).coerceAtLeast(MIN_ENCLOSING_SCOPE_ALPHA)
 
+/**
+ * Combines the user-configured opacity with the enclosing-scope attenuation and the
+ * optional fade. Keeping the three factors in one place makes the precedence
+ * explicit: a user opacity of 40 % keeps the innermost guide at 40 % and dims each
+ * parent level to 30 %, 20 % and 10 %.
+ */
+internal fun guideAlpha(opacityPercent: Int, depth: Int, progress: Float): Float =
+    (opacityPercent.coerceIn(0, 100) / 100f) *
+        scopeGuideAlpha(depth) *
+        progress.coerceIn(0f, 1f)
+
 private const val ENCLOSING_SCOPE_ALPHA_STEP = 0.25f
 private const val MIN_ENCLOSING_SCOPE_ALPHA = 0.25f
 

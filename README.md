@@ -72,11 +72,12 @@ innermost enabled scope that contains the caret, and native indent guides stay h
 - Reuses the scope analysis and highlighter while the document and scope are unchanged, keeping large files responsive.
 - Console, diff and preview editors are supported as opt-in surfaces.
 - Settings panel in **Settings → Tools → IndentScope** for behavior and appearance.
+- Appearance presets (Default, Compact, High contrast) and an adjustable guide opacity.
 - Optional per-project settings with inheritance from the global configuration.
 - Theme-aware guide color, also customizable per color scheme.
 - Status-bar widget for a quick on/off toggle.
 - Built-in diagnostic under **Tools → Why Is the IndentScope Guide Not Shown?** that lists the settings, editor type,
-  scope, fold and project-inheritance checks behind the current state.
+  scope, fold and project-inheritance checks behind the current state, with a copyable report for issues.
 - English and Spanish UI.
 
 ## Installation
@@ -134,8 +135,10 @@ Open **Settings → Tools → IndentScope** to customize the plugin:
 | Blocks `{ }` | On | Enables guides for brace-delimited scopes, including indentation-only Python blocks. |
 | Parentheses `( )` | On | Enables guides for multi-line parentheses. |
 | Brackets `[ ]` | On | Enables guides for multi-line brackets. |
+| Presets | Default / Compact / High contrast | Quick appearance combinations for stroke width, corner radius and opacity. **Default** also restores the theme color. |
 | Stroke width | 1.5 px | Guide thickness, from 1.0 to 4.0 px in 0.5 px steps. |
 | Corner radius | 4 px | Rounding of the top and bottom corners, from 0 to 12 px. |
+| Opacity | 100 % | Guide opacity from 20 % to 100 %. Enclosing scopes still fade relative to the current guide. |
 | Use a custom guide color | Off | Overrides the theme color with a color chosen in the settings panel. |
 | Animate guide changes | Off | Adds a short 150 ms fade when the current scope changes. |
 | Console editors | Off | Draws the guide in console output editors. |
@@ -145,6 +148,11 @@ Open **Settings → Tools → IndentScope** to customize the plugin:
 If a scope type is disabled, the guide falls back outward to the nearest enabled enclosing scope instead of
 disappearing. At least one scope type must remain enabled. Main editors are always included; auxiliary editor types are
 independent and off by default.
+
+**Presets** change the stroke width, corner radius and opacity only, so switching between them never overrides a chosen
+custom color. **Default** also returns to the theme color and is the quickest way to restore the approved look.
+**High contrast** is the accessibility preset: the guide uses a single hue and distinguishes levels by position and
+opacity, so weight and contrast matter more than hue.
 
 ### Project settings
 
@@ -166,7 +174,8 @@ Open **Settings → Tools → IndentScope (Project)** to configure a single proj
 
 Enable **Show enclosing scopes** to draw the chain of parent scopes in addition to the current one. Each parent level is
 dimmer than the previous one (100 %, 75 %, 50 %, then 25 %), so the innermost guide remains the focus. **Maximum number
-of guides** limits the chain from 1 to 10; the default is 3.
+of guides** limits the chain from 1 to 10; the default is 3. The configured **Opacity** multiplies this attenuation, so
+a 50 % opacity keeps the same relative fade while making the whole guide lighter.
 
 **Animate guide changes** adds a 150 ms fade from the previous guide to the new one. It is off by default, and it settles
 immediately when the document or the settings change.
@@ -266,7 +275,8 @@ release.
 If the guide does not appear:
 
 1. Open **Tools → Why Is the IndentScope Guide Not Shown?**. The diagnostic lists every check that can hide the guide
-   and points at the setting or editor state that must be changed.
+   and points at the setting or editor state that must be changed. Use **Copy** to put the report, including the IDE
+   and plugin versions and the relevant editor settings, on the clipboard for an issue.
 2. Check the status-bar widget or **View → Appearance → IndentScope Guide**; the plugin may be disabled for the current
    project.
 3. Column-0 scopes are opt-in. Enable **Show the guide for scopes that start at column 0**.
@@ -328,7 +338,7 @@ To generate the coverage report:
 ```
 
 The HTML report is written to `build/reports/kover/html/index.html`. `koverVerify` fails the build if line coverage drops
-below 80 % or branch coverage below 50 %. Current coverage is **92.4 % of lines** and **68.6 % of branches**.
+below 80 % or branch coverage below 50 %. Current coverage is **91.5 % of lines** and **67.7 % of branches**.
 
 ## Tests
 
@@ -345,11 +355,12 @@ scope-type filtering with outward fallback, the settings panel, the color settin
 scopes, folds inside the body, multiple carets, auxiliary editor filtering, external indent-guide changes, real
 soft-wrapped editors, controller/service disposal, background editor registration, concurrent registration, the opt-in
 column-0 guide with its vertical geometry and a pixel-level check that it avoids both boundary lines, project settings
-inheritance, seeding, reset and full overrides, enclosing-scope chains with their fading, and the animated transition.
+inheritance, seeding, reset and full overrides, enclosing-scope chains with their fading, the animated transition,
+appearance presets with opacity composition, and the diagnostic environment and report.
 
 Pure tests cover the scope detector, fold visibility, editor-kind filtering, soft-wrap path segmentation and guide
 geometry without starting the IDE. A bundle test checks English/Spanish key parity, placeholders and non-blank values.
-The suite currently has **171 tests** (95 platform/integration, 71 pure and 5 resource tests). Large-file benchmarks live
+The suite currently has **177 tests** (100 platform/integration, 72 pure and 5 resource tests). Large-file benchmarks live
 in a separate `performanceTest` source set with **3 tests**:
 
 ```bash

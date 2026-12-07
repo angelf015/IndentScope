@@ -16,6 +16,7 @@ class IndentScopeConfigurable : SearchableConfigurable {
 
     private var panel: DialogPanel? = null
     private var colorPanel: ColorPanel? = null
+    private var forceModified = false
     private val draft = IndentScopeSettings.State()
     private val settings: IndentScopeSettings
         get() = IndentScopeSettings.getInstance()
@@ -36,7 +37,13 @@ class IndentScopeConfigurable : SearchableConfigurable {
         colorPanel = colorChooser
 
         val created = panel {
-            indentScopeSettingsGroups(draft, colorChooser)
+            indentScopeSettingsGroups(draft, colorChooser) {
+                // Reset refreshes the bound controls from the draft, but it also
+                // clears DialogPanel's modified baseline. Keep Apply enabled until
+                // the preset is persisted or the panel is reset.
+                forceModified = true
+                panel?.reset()
+            }
         }
 
         panel = created
@@ -47,7 +54,7 @@ class IndentScopeConfigurable : SearchableConfigurable {
         val current = panel
         if (current == null) return false
 
-        if (current.isModified()) return true
+        if (forceModified || current.isModified()) return true
         return draft.customColorRgb != settings.getState().customColorRgb
     }
 
@@ -55,6 +62,7 @@ class IndentScopeConfigurable : SearchableConfigurable {
         val current = panel ?: return
         current.apply()
         colorPanel?.selectedColor?.let { draft.customColorRgb = it.rgb }
+        forceModified = false
 
         if (!draft.showBraceScopes && !draft.showParenScopes && !draft.showBracketScopes) {
             throw ConfigurationException(IndentScopeBundle.message("settings.error.noScopeTypes"))
@@ -66,6 +74,7 @@ class IndentScopeConfigurable : SearchableConfigurable {
     override fun reset() {
         draft.copyFrom(settings.getState())
         colorPanel?.selectedColor = Color(draft.customColorRgb)
+        forceModified = false
         panel?.reset()
     }
 

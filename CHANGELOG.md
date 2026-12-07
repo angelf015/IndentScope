@@ -4,6 +4,21 @@
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-07
+
+### Added
+
+- Appearance presets (Default, Compact, High contrast) and a guide opacity setting. Presets adjust stroke width,
+  corner radius and opacity; Default also restores the theme color.
+- **Copy** in the diagnostics dialog. The copied report includes the IDE and plugin versions, file name, language,
+  editor kind, soft wrap state and tab size, without the file path or its contents.
+
+### Changed
+
+- Removed the deprecated API usages reported by the plugin verifier. The status-bar widget no longer generates the
+  deprecated `StatusBarWidget.getPresentation(PlatformType)` bridge, and the resource bundle uses the class-based
+  `DynamicBundle` constructor.
+
 ## [1.4.1] - 2026-12-04
 
 ### Added

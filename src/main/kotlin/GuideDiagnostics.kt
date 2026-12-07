@@ -1,8 +1,10 @@
 package com.access
 
+import com.intellij.openapi.application.ApplicationInfo
 import com.intellij.openapi.editor.ex.EditorEx
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.project.Project
+import com.intellij.psi.PsiDocumentManager
 import java.awt.KeyboardFocusManager
 import javax.swing.SwingUtilities
 
@@ -29,6 +31,23 @@ internal enum class GuideSettingsSource {
     PROJECT_INHERITED,
     PROJECT_OVERRIDE,
 }
+
+/**
+ * Stable environment fields that make a copied diagnostic report actionable without
+ * exposing the file path or its contents. The values are filled only by
+ * [GuideDiagnostics.diagnose], so the pure [GuideDiagnostics.analyze] tests stay
+ * independent from the platform.
+ */
+internal data class GuideEnvironment(
+    val ideName: String = "",
+    val ideBuild: String = "",
+    val pluginVersion: String = "",
+    val fileName: String = "",
+    val language: String = "",
+    val editorKind: String = "",
+    val softWrap: Boolean = false,
+    val tabSize: Int = 0,
+)
 
 internal data class GuideDiagnosticContext(
     val caretLine: Int,
@@ -61,6 +80,7 @@ internal data class GuideDiagnosis(
     val settingsSource: GuideSettingsSource,
     val nativeGuidesHidden: Boolean,
     val lines: List<GuideDiagnosticLine>,
+    val environment: GuideEnvironment? = null,
 )
 
 internal object GuideDiagnostics {
@@ -218,7 +238,31 @@ internal object GuideDiagnostics {
                 settingsSource = settingsSource(project),
                 nativeGuidesVisible = !disposed && editor.settings.isIndentGuidesShown,
             ),
+        ).copy(environment = environmentFor(editor))
+    }
+
+    private fun environmentFor(editor: EditorEx): GuideEnvironment = try {
+        val project = editor.project
+        val virtualFile = editor.virtualFile
+        val language = if (project != null && !project.isDisposed) {
+            PsiDocumentManager.getInstance(project).getPsiFile(editor.document)?.language?.displayName
+        } else {
+            null
+        }
+        GuideEnvironment(
+            ideName = ApplicationInfo.getInstance().fullApplicationName,
+            ideBuild = ApplicationInfo.getInstance().build.asString(),
+            pluginVersion = INDENTSCOPE_VERSION,
+            fileName = virtualFile?.name ?: "",
+            language = language ?: virtualFile?.fileType?.displayName ?: "",
+            editorKind = if (editor.isDisposed) "" else editor.editorKind.name,
+            softWrap = !editor.isDisposed && editor.softWrapModel.isSoftWrappingEnabled,
+            tabSize = if (editor.isDisposed) 0 else editor.settings.getTabSize(project),
         )
+    } catch (e: Exception) {
+        // Diagnostics must never fail because an optional environment field is
+        // unavailable (for example while the project is closing).
+        GuideEnvironment()
     }
 
     private fun line(

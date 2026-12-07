@@ -89,17 +89,57 @@ class IndentScopeDiagnosticsTest : IndentScopePlatformTestBase() {
         assertTrue(action is ExplainIndentScopeGuideAction)
     }
 
-    fun testDiagnosticFormatListsChecks() {
+    fun testDiagnosticFormatListsChecksAndEnvironment() {
         val editor = configureBlockEditor()
         activate(editor)
         try {
-            val html = ExplainIndentScopeGuideAction.format(GuideDiagnostics.diagnose(editor))
+            val diagnosis = GuideDiagnostics.diagnose(editor)
+            val report = ExplainIndentScopeGuideAction.format(diagnosis)
+            val environment = requireNotNull(diagnosis.environment) {
+                "The diagnostic must collect the environment for the copied report"
+            }
+            val unknown = IndentScopeBundle.message("diagnostics.environment.unknown")
 
-            assertTrue(html.contains(IndentScopeBundle.message("diagnostics.title.visible")))
-            assertTrue(html.contains(IndentScopeBundle.message("diagnostics.check.plugin.pass")))
-            assertTrue(html.contains(IndentScopeBundle.message("diagnostics.check.scope.pass", 2, 4)))
-            assertTrue(html.contains(IndentScopeBundle.message("diagnostics.caretLine", 3)))
-            assertTrue(html.contains(IndentScopeBundle.message("diagnostics.settings.inherited")))
+            assertTrue(report.contains(IndentScopeBundle.message("diagnostics.title.visible")))
+            assertTrue(report.contains(IndentScopeBundle.message("diagnostics.check.plugin.pass")))
+            assertTrue(report.contains(IndentScopeBundle.message("diagnostics.check.scope.pass", 2, 4)))
+            assertTrue(report.contains(IndentScopeBundle.message("diagnostics.caretLine", 3)))
+            assertTrue(report.contains(IndentScopeBundle.message("diagnostics.settings.inherited")))
+            assertTrue(
+                report.contains(
+                    IndentScopeBundle.message(
+                        "diagnostics.environment.ide",
+                        environment.ideName,
+                        environment.ideBuild,
+                    ),
+                ),
+            )
+            assertTrue(
+                report.contains(
+                    IndentScopeBundle.message(
+                        "diagnostics.environment.plugin",
+                        environment.pluginVersion.ifBlank { unknown },
+                    ),
+                ),
+            )
+            assertTrue(
+                report.contains(
+                    IndentScopeBundle.message(
+                        "diagnostics.environment.file",
+                        environment.fileName,
+                        environment.language.ifBlank { unknown },
+                    ),
+                ),
+            )
+            assertTrue("The IDE name must be reported", environment.ideName.isNotBlank())
+            assertTrue("The IDE build must be reported", environment.ideBuild.isNotBlank())
+            assertEquals(
+                "The report must carry the build version",
+                INDENTSCOPE_VERSION,
+                environment.pluginVersion,
+            )
+            assertTrue("The file name must be reported", environment.fileName.isNotBlank())
+            assertFalse("The report must be plain text so it can be copied", report.contains("<html>"))
         } finally {
             service.editorReleased(editor)
         }

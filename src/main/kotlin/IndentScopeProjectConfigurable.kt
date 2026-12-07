@@ -79,7 +79,19 @@ class IndentScopeProjectConfigurable(
                 }
             }
             panel {
-                indentScopeSettingsGroups(draft.overrides, colorChooser)
+                indentScopeSettingsGroups(draft.overrides, colorChooser) {
+                    // Reset refreshes the bound controls from the draft, but it also
+                    // clears DialogPanel's modified baseline and can fire onChanged.
+                    // Keep Apply enabled and prevent an inheritance seed from
+                    // overwriting the preset values.
+                    forceModified = true
+                    updatingDraft = true
+                    try {
+                        panel?.reset()
+                    } finally {
+                        updatingDraft = false
+                    }
+                }
             }.enabledIf(!useGlobal.selected)
         }
 
