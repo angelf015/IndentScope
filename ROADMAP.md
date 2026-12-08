@@ -3,7 +3,7 @@
 This roadmap describes the intended direction, not a delivery commitment. Priorities may change based on reports from
 the issue tracker.
 
-## 1.4.1 — correctness and release hygiene
+## 1.4.1 — correctness and release hygiene (released 2026-12-04)
 
 - Treat comment-only lines as neutral in scope detection, including column-0 comments in braced and indentation-based
   languages.
@@ -13,7 +13,7 @@ the issue tracker.
 - Restore native guides if a highlight update fails.
 - Ship signed artifacts with a documented SHA-256, release notes and a reproducible verification matrix.
 
-## 1.5.0 — quality, compatibility and product polish
+## 1.5.0 — quality, compatibility and product polish (released 2026-12-07)
 
 - Raise branch coverage for the status bar, configurables, action and renderer.
 - Keep the platform test suite split by responsibility and the pure suites independent from the IDE.

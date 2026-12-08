@@ -3,13 +3,16 @@
 Guía para publicar IndentScope en GitHub y en JetBrains Marketplace. Todos los comandos se ejecutan desde la raíz del
 repositorio.
 
-> La versión **1.4.1** ya fue publicada en JetBrains Marketplace. Esta guía está preparada para la **1.5.0**:
-> revisa que el número coincida con `gradle.properties` antes de usarla y no reutilices artefactos de versiones
-> anteriores. Sustituye `<version>` por el número real en los comandos y rutas.
+> La versión **1.5.0** está publicada y aprobada en JetBrains Marketplace (2026-12-08). Esta guía queda preparada para
+> la siguiente versión: revisa que el número coincida con `gradle.properties` antes de usarla y no reutilices artefactos
+> de versiones anteriores. Sustituye `<version>` por el número real en los comandos y rutas.
 
 > El plugin está publicado en JetBrains Marketplace como **IndentScope** (ID `35438`, XML ID
 > `com.access.IndentScope`) con licencia Apache 2.0. Las siguientes versiones se suben como **actualización**, no como
 > plugin nuevo. El vendor y la organización se muestran como **NeoPlus**.
+
+> Release actual: `v1.5.0` (2026-12-07). ZIP firmado: `IndentScope-1.5.0-signed.zip`; SHA-256:
+> `205d6e906c4268df734751e9d1384e446e1ed9368b9c06a236b01185165c1f5f`.
 
 > Los cambios de la próxima versión se preparan sin commitear a propósito. Revisa `git diff` antes de confirmar nada.
 

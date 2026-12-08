@@ -3,12 +3,12 @@
 Seguimiento de la revisión de la versión **1.5.0**.
 
 - **Fecha de revisión:** 2026-12-07
-- **Última actualización:** 2026-12-07
-- **Commit base:** `3f2c3dc`
-- **Estado de Marketplace:** 1.4.1 publicada; 1.5.0 preparada para publicar.
-- **Artefacto principal:** `IndentScope-1.5.0-signed.zip` (el workflow lo genera con `signPlugin`).
-- **SHA-256:** pendiente del ZIP 1.5.0; se registra tras la firma.
-- **Firma:** `signPlugin` + `verifyPluginSignature`
+- **Última actualización:** 2026-12-08
+- **Commit base:** `eac564d`
+- **Estado de Marketplace:** 1.5.0 publicada y aprobada (2026-12-08); 1.4.1 es la versión anterior.
+- **Artefacto principal:** `IndentScope-1.5.0-signed.zip` (release `v1.5.0`, generado por el workflow con `signPlugin`).
+- **SHA-256:** `205d6e906c4268df734751e9d1384e446e1ed9368b9c06a236b01185165c1f5f`.
+- **Firma:** `signPlugin` + `verifyPluginSignature` en el workflow de release.
 
 ## Convenciones
 
@@ -24,8 +24,8 @@ Seguimiento de la revisión de la versión **1.5.0**.
 | --- | --- | --- |
 | P1 — Correcciones 1.4.1 | 4 | Implementado y verificado |
 | P2 — Calidad y compatibilidad | 7 | Implementado; quedan acciones externas |
-| P3 — Producto y proceso | 6 | Archivos locales, producto de 1.5.0 y diagnóstico copiable completados; acciones externas pendientes |
-| Checklist de release 1.5.0 | 15 | Pendiente de autorización, tag y publicación |
+| P3 — Producto y proceso | 6 | Producto de 1.5.0 y diagnóstico copiable publicados; quedan metadatos externos |
+| Checklist de release 1.5.0 | 15 | Publicada y aprobada; quedan prueba en instancia limpia y revisión de ficha |
 
 ## Restricciones
 
@@ -34,8 +34,7 @@ Seguimiento de la revisión de la versión **1.5.0**.
 - Mantener `sinceBuild=252` y `require-restart="true"`.
 - No añadir dependencias específicas de un sistema operativo.
 - La guía de columna 0 sigue siendo opt-in, desactivada por defecto y dibujada entre líneas.
-- Este TODO es de seguimiento interno; los cambios de código de 1.4.1/1.5.0 están implementados y verificados, pero no
-  se han publicado.
+- Este TODO es de seguimiento interno; 1.5.0 está publicada y no se debe reutilizar su versión ni su tag.
 
 ---
 
@@ -194,17 +193,18 @@ Seguimiento de la revisión de la versión **1.5.0**.
 
 ### P2.8 — Estabilidad de CI en Windows
 
-**Estado:** corregido; pendiente de confirmar en GitHub Actions · **Versión:** 1.4.1 (toolchain)
+**Estado:** completado (2026-12-08) · **Versión:** 1.4.1 (toolchain)
 
 - [x] Actualizar IntelliJ Platform Gradle Plugin de 2.19.0 a 2.20.1.
 - [x] Verificar que el fix cubre el `ClosedFileSystemException` al indexar `plugins\java`
   (JetBrains/intellij-platform-gradle-plugin#2192).
 - [x] Repetir `clean build buildPlugin verifyPluginStructure ktlintCheck`: 177 tests, 0 fallos.
-- [ ] Confirmar los tres sistemas en GitHub Actions después del push.
+- [x] Confirmar los tres sistemas en GitHub Actions después del push (2026-12-07; `Build` de `main` en verde).
+  - El `Build` del tag canceló el job de macOS; el mismo commit ya estaba cubierto por el `Build` de `main`.
 
 ### P2.9 — API obsoleta en Marketplace
 
-**Estado:** corregido; pendiente de publicar · **Versión:** 1.5.0
+**Estado:** completado (2026-12-08) · **Versión:** 1.5.0
 
 - [x] Revisar el aviso de Marketplace de 1.4.0: 4 usos de API obsoleta
   (`StatusBarWidget.getPresentation(...)` ×2, `TextAttributesKey.createTextAttributesKey(...)` y
@@ -215,7 +215,8 @@ Seguimiento de la revisión de la versión **1.5.0**.
 - [x] Sustituir `DynamicBundle(String)` por `DynamicBundle(Class, String)`.
 - [x] Verificar 0 usos de API obsoleta en 2025.2.6.3, 2025.3.6.1, 2026.1.5 y 2026.2.3.
 - [x] Verificar 0 usos de API interna; la versión se genera desde Gradle en lugar de consultar `PluginManager`.
-- [ ] Publicar una versión nueva para que Marketplace deje de mostrar el aviso de 1.4.0.
+- [x] Publicar una versión nueva para que Marketplace deje de mostrar el aviso de 1.4.0 (1.5.0 aprobada el
+  2026-12-08).
 
 ---
 
@@ -223,34 +224,31 @@ Seguimiento de la revisión de la versión **1.5.0**.
 
 ### P3.1 — Tag y release de GitHub para 1.4.0
 
-**Estado:** bloqueado; requiere autorización explícita · **Requiere autorización**
+**Estado:** obsoleto; sustituido por las releases `v1.4.1` y `v1.5.0` · **Versión:** 1.4.0
 
-- [ ] Crear el tag `v1.4.0` sobre `6e4e6fa`.
-- [ ] Crear la release `IndentScope 1.4.0` con las notas del changelog.
-- [ ] Adjuntar `IndentScope-1.4.0-signed.zip`.
-- [ ] Incluir el SHA-256 en las notas.
-- [ ] Enlazar la ficha de Marketplace.
-- [ ] No volver a subir la misma versión a Marketplace.
+- [x] No crear una release para 1.4.0: la primera release de GitHub trazable es `v1.4.1`.
+- [x] Mantener `v1.4.1` y `v1.5.0` con ZIP firmado y SHA-256.
+- [x] No volver a subir versiones ya publicadas a Marketplace.
 
-> El ZIP firmado y su hash provienen de la auditoría inicial; `build/distributions/` está vacío en el árbol de trabajo.
-> Regenerarlo con `./gradlew signPlugin` antes de adjuntarlo.
+> La release `v1.5.0` es la referencia actual; `v1.4.1` conserva su propio ZIP y hash.
 
 ### P3.2 — Automatización del release
 
-**Estado:** implementado; los secretos y el environment se configuran en GitHub · **Versión:** 1.4.1 / 1.5.0
+**Estado:** implementado y usado en la release 1.5.0 · **Versión:** 1.4.1 / 1.5.0
 
 - [x] Añadir un workflow disparado por tags `v*` (`.github/workflows/release.yml`).
 - [x] Ejecutar `buildPlugin`, `signPlugin`, `verifyPluginSignature` y `verifyPlugin`.
 - [x] Publicar el ZIP firmado y su hash en la release de GitHub.
 - [x] Publicar automáticamente en Marketplace con `publishPlugin` y el secreto `PUBLISH_TOKEN`.
-- [ ] Guardar `CERTIFICATE_CHAIN`, `PRIVATE_KEY`, `PRIVATE_KEY_PASSWORD` y `PUBLISH_TOKEN` como secretos (requiere acceso al repositorio).
-- [x] Usar un GitHub Environment (`release`) con revisores para el job de release.
+- [x] Guardar `CERTIFICATE_CHAIN`, `PRIVATE_KEY`, `PRIVATE_KEY_PASSWORD` y `PUBLISH_TOKEN` como secretos
+  (verificados el 2026-12-07 con `gh secret list`).
+- [x] Usar un GitHub Environment (`release`); no tiene revisores configurados, así que el tag publica directamente.
 - [x] Limitar `contents: write` al job de release.
 - [x] Fijar las acciones por SHA en lugar de por etiqueta móvil.
 
 ### P3.3 — Ficha de Marketplace
 
-**Estado:** parcial; requiere el panel de Marketplace · **Versión:** 1.4.1 / 1.5.0
+**Estado:** parcial; 1.5.0 aprobada; faltan categorías y capturas · **Versión:** 1.4.1 / 1.5.0
 
 - [ ] Añadir categorías más específicas además de `Miscellaneous` (Editor, Code Editing, Productivity).
 - [ ] Añadir 3–5 capturas: columna 0, ámbitos contenedores, ajustes y barra de estado.
@@ -277,7 +275,7 @@ Seguimiento de la revisión de la versión **1.5.0**.
 
 ### P3.5 — Producto para 1.5.0
 
-**Estado:** presets, opacidad y diagnóstico copiable implementados; medición de demanda pendiente de datos externos · **Versión:** 1.5.0
+**Estado:** presets, opacidad y diagnóstico copiable publicados en 1.5.0; medición de demanda pendiente de datos externos · **Versión:** 1.5.0
 
 - [x] Añadir presets de apariencia (Predeterminado, Compacto, Alto contraste) y una opción de opacidad del 20 % al 100 %.
 - [x] Añadir un botón **Copiar** al diagnóstico con IDE, plugin, archivo, lenguaje, tipo de editor, soft wrap y tabulación.
@@ -311,14 +309,15 @@ Seguimiento de la revisión de la versión **1.5.0**.
 - [x] Ejecutar `./gradlew clean build buildPlugin verifyPluginStructure ktlintCheck` (2026-12-07; 177 tests).
 - [x] Ejecutar `./gradlew koverHtmlReport koverVerify` (2026-12-07; 91,5 % líneas y 67,7 % ramas).
 - [x] Ejecutar `./gradlew verifyPlugin -PverifyAndroidStudio` (5/5 compatibles, 2026-12-07).
-- [ ] Ejecutar `./gradlew signPlugin` localmente (opcional; el workflow firma con los secretos de `release`).
-- [ ] Ejecutar `./gradlew verifyPluginSignature` localmente (opcional).
+- [x] Firmar y verificar la firma en el workflow de release (2026-12-07; `signPlugin` + `verifyPluginSignature`).
 - [x] Comprobar que el ZIP incluye los iconos y no incluye `docs/images/` (2026-12-07; `build/distributions/IndentScope-1.5.0.zip`).
-- [ ] Probar en una instancia limpia de IntelliJ IDEA 2025.2.6.3 y 2026.2.3.
+- [ ] Probar en una instancia limpia de IntelliJ IDEA 2025.2.6.3 y 2026.2.3 (pendiente; no bloquea la publicación).
 - [x] Actualizar README/README.es/PUBLISHING/TODO con la versión 1.5.0.
-- [ ] Registrar el SHA-256 del ZIP firmado (lo genera el workflow).
-- [ ] Hacer push de `main` y crear el tag `v1.5.0` (dispara firma, Marketplace y GitHub Release).
-- [ ] Revisar la ficha de Marketplace y la release publicada.
+- [x] Registrar el SHA-256 del ZIP firmado:
+  `205d6e906c4268df734751e9d1384e446e1ed9368b9c06a236b01185165c1f5f`.
+- [x] Hacer push de `main` y crear el tag `v1.5.0` (2026-12-07; workflow Release en verde).
+- [x] Revisar la release de GitHub publicada (2026-12-08; ZIP firmado y `.sha256` verificados).
+- [ ] Revisar la ficha de Marketplace (categorías, capturas y enlaces) y la página publicada.
 
 ---
 
@@ -326,23 +325,27 @@ Seguimiento de la revisión de la versión **1.5.0**.
 
 1. Implementación de 1.5.0. **Hecho.**
 2. Verificación completa. **Hecho: 177 tests, 3 benchmarks, cobertura 91,5 % / 67,7 %, ktlint, `buildPlugin` y `verifyPlugin` 5/5.**
-3. Commit de release. **Hecho localmente; pendiente de push.**
-4. Push de `main` y tag `v1.5.0`. **Pendiente de autorización.**
-5. Firma, Marketplace y GitHub Release. **Automatizado por `.github/workflows/release.yml`.**
+3. Commit de release. **Hecho y publicado (`eac564d`).**
+4. Push de `main` y tag `v1.5.0`. **Hecho (2026-12-07).**
+5. Firma, Marketplace y GitHub Release. **Hecho; 1.5.0 aprobada en Marketplace (2026-12-08).**
 6. Revisión de la ficha y metadatos externos. **Pendiente.**
 
 ## Decisiones pendientes de autorización
 
 - [x] Tag `v1.4.1` y publicación automática en Marketplace (2026-12-04).
-- [ ] Autorizar el push de `main`, el tag `v1.5.0` y la publicación automática en Marketplace.
+- [x] Autorizar el push de `main`, el tag `v1.5.0` y la publicación automática en Marketplace (2026-12-07).
 - [x] Confirmar si `TODO.md` será público o solo de seguimiento interno (interno).
 
 ## Notas
 
 - `TODO.md` ya existía como referencia en `PUBLISHING.md`; este archivo la resuelve.
 - `build/` no se versiona: el ZIP firmado lo genera el workflow de release a partir del tag.
-- Release 1.5.0 preparada hasta el tag: 177 tests, 3 benchmarks, cobertura 91,5 % / 67,7 %, ktlint, `buildPlugin` y
-  `verifyPlugin` 5/5. El commit de release se crea localmente; el workflow firma y publica al subir `v1.5.0`.
+- Release 1.5.0 publicada: commit `eac564d`, tag `v1.5.0`, workflow Release `47913926212` en verde (2026-12-07).
+- La GitHub Release `v1.5.0` incluye `IndentScope-1.5.0-signed.zip` y su `.sha256`; el hash del ZIP es
+  `205d6e906c4268df734751e9d1384e446e1ed9368b9c06a236b01185165c1f5f` y se comprobó tras la descarga.
+- Marketplace aprobó la 1.5.0 el 2026-12-08 (`approve=true`, `since=252.0`); la ficha pública ya sirve esa versión.
+- El workflow `Build` de `main` pasó en Ubuntu, macOS y Windows. El `Build` del tag quedó en rojo porque GitHub canceló
+  el job de macOS; el mismo commit ya estaba cubierto por el `Build` de `main` y el workflow `Release` pasó completo.
 - El certificado está en `certificate/chain.crt` y `certificate/private_encrypted.pem` (ignorados por Git). Los secretos
   de firma y `PUBLISH_TOKEN` están configurados a nivel de repositorio; el environment `release` no tiene reglas de
   revisión, así que el workflow publica en cuanto se sube el tag.
