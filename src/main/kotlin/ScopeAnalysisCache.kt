@@ -1,0 +1,41 @@
+package com.access
+
+import com.intellij.openapi.editor.ex.EditorEx
+
+/**
+ * Per-editor cache for [ScopeAnalysis]. The analysis owns the bracket index, so
+ * keeping one instance while the document snapshot, tab size, enabled scope types
+ * and file identity stay unchanged lets every feature share the same scan.
+ */
+internal class ScopeAnalysisCache(
+    private val editor: EditorEx,
+) {
+    private var cached: ScopeAnalysis? = null
+    private var cachedStamp = Long.MIN_VALUE
+    private var cachedTabSize = -1
+    private var cachedOpeners: Set<Char> = emptySet()
+    private var cachedFileKey: String? = null
+
+    fun get(tabSize: Int, openers: Set<Char>): ScopeAnalysis {
+        val document = editor.document
+        val stamp = document.modificationStamp
+        val fileKey = editor.virtualFile?.let { "${it.fileType.name}:${it.name}" }
+        val current = cached
+        if (current != null &&
+            stamp == cachedStamp &&
+            tabSize == cachedTabSize &&
+            openers == cachedOpeners &&
+            fileKey == cachedFileKey
+        ) {
+            return current
+        }
+
+        val analysis = ScopeAnalysis.create(editor, tabSize, openers)
+        cached = analysis
+        cachedStamp = stamp
+        cachedTabSize = tabSize
+        cachedOpeners = openers
+        cachedFileKey = fileKey
+        return analysis
+    }
+}

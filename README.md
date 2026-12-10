@@ -71,7 +71,7 @@ innermost enabled scope that contains the caret, and native indent guides stay h
 - Handles collapsed folds, soft-wrapped lines, multiple carets and HiDPI consistently.
 - Reuses the scope analysis and highlighter while the document and scope are unchanged, keeping large files responsive.
 - Console, diff and preview editors are supported as opt-in surfaces.
-- Settings panel in **Settings → Tools → IndentScope** for behavior and appearance.
+- Settings panel in **Settings → Editor → IndentScope** for behavior and appearance.
 - Appearance presets (Default, Compact, High contrast) and an adjustable guide opacity.
 - Optional per-project settings with inheritance from the global configuration.
 - Theme-aware guide color, also customizable per color scheme.
@@ -122,7 +122,7 @@ settings like any other widget.
 
 ## Settings
 
-Open **Settings → Tools → IndentScope** to customize the plugin:
+Open **Settings → Editor → IndentScope** to customize the plugin:
 
 | Setting | Default | Description |
 | --- | --- | --- |
@@ -156,7 +156,7 @@ opacity, so weight and contrast matter more than hue.
 
 ### Project settings
 
-Open **Settings → Tools → IndentScope (Project)** to configure a single project:
+Open **Settings → Editor → IndentScope (Project)** to configure a single project:
 
 - **Use global IndentScope settings** is on by default, so the project follows the global panel.
 - While the project inherits, the controls show the current global values. That snapshot is not stored as a project
@@ -204,7 +204,7 @@ Without a custom color, the guide follows the active color scheme. You can chang
 **Settings → Editor → Color Scheme → IndentScope**, where it follows the current theme and its light/dark variants.
 The resolution order is:
 
-1. Custom color from **Settings → Tools → IndentScope**.
+1. Custom color from **Settings → Editor → IndentScope**.
 2. **IndentScope guide** color from the active color scheme.
 3. The scheme's selected indent-guide color.
 4. The scheme's normal indent-guide color.
@@ -280,9 +280,9 @@ If the guide does not appear:
 2. Check the status-bar widget or **View → Appearance → IndentScope Guide**; the plugin may be disabled for the current
    project.
 3. Column-0 scopes are opt-in. Enable **Show the guide for scopes that start at column 0**.
-4. Make sure the current scope type is enabled under **Settings → Tools → IndentScope → Scope types**. At least one type
+4. Make sure the current scope type is enabled under **Settings → Editor → IndentScope → Scope types**. At least one type
    must stay on.
-5. In a project with an override, open **Settings → Tools → IndentScope (Project)** and confirm that **Use global
+5. In a project with an override, open **Settings → Editor → IndentScope (Project)** and confirm that **Use global
    IndentScope settings** is not hiding a different project configuration.
 6. A collapsed fold that contains the opener or the closing line hides the guide by design; expand the fold.
 7. Very large generated files can exceed the scan safety limit and intentionally show no guide.
@@ -404,7 +404,7 @@ src/main/kotlin/
 ├── ExplainIndentScopeGuideAction.kt            Tools action and formatted diagnostic dialog
 ├── IndentScopeService.kt                      Application service: per-editor controllers and refresh
 ├── IndentScopeSettings.kt                     Persisted settings, normalization and legacy migration
-├── IndentScopeConfigurable.kt                 Settings → Tools → IndentScope panel
+├── IndentScopeConfigurable.kt                 Settings → Editor → IndentScope panel
 ├── IndentScopeColors.kt                       Color key and theme-aware color resolution
 ├── IndentScopeColorSettingsPage.kt            Settings → Editor → Color Scheme page
 ├── IndentScopeStatusBarWidgetFactory.kt       Status-bar widget factory and quick toggle

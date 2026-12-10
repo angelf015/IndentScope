@@ -297,7 +297,7 @@ tamaño del instalador; el workflow de release lo incluye.
 | Riesgo | Impacto | Mitigación |
 | --- | --- | --- |
 | Cambio de nombre y marca | Medio | Mantener ID; publicar una versión de transición con «formerly IndentScope»; revisar la URL y la ficha; comprobación legal antes de 2.0.0. |
-| Mover ajustes de Tools a Editor | Medio | Cambiar `parentId` y `SettingsCategory`; conservar IDs y almacenamiento; actualizar tests que hoy afirman `Tools`; documentar la nueva ruta. |
+| Mover ajustes de Tools a Editor | Medio | Cambiar `parentId` y `SettingsCategory` (a `CODE`, que es la categoría de Backup & Sync para el editor); conservar IDs y almacenamiento; actualizar tests que hoy afirman `Tools`; documentar la nueva ruta. |
 | Features semánticas y PSI | Alto | Proveedores opcionales por lenguaje; dependencias opcionales; ocultar/deshabilitar la feature si no hay proveedor; no añadir dependencia dura de Java/Kotlin. |
 | Regresión de la guía actual | Alto | La Fase 1 no cambia comportamiento visible salvo nombre/icono/ubicación; tests de caracterización antes de refactorizar. |
 | Duplicar escaneos | Medio | Compartir `ScopeAnalysis` por editor y snapshot; una sola actualización por evento; medir con `performanceTest`. |

@@ -74,7 +74,7 @@ personalizada está activa.
 - Reutiliza el análisis del ámbito y el resaltador mientras el documento y el ámbito no cambian, lo que mantiene ágil la
   edición de archivos grandes.
 - Los editores de consola, de diferencias y de vista previa son superficies opcionales.
-- Panel de ajustes en **Ajustes → Herramientas → IndentScope** para el comportamiento y la apariencia.
+- Panel de ajustes en **Ajustes → Editor → IndentScope** para el comportamiento y la apariencia.
 - Preajustes de apariencia (Predeterminado, Compacto, Alto contraste) y opacidad ajustable de la guía.
 - Configuración opcional por proyecto con herencia de la configuración global.
 - Color de la guía adaptado al tema y personalizable por esquema de colores.
@@ -126,7 +126,7 @@ desde la configuración de la barra de estado como cualquier otro widget.
 
 ## Ajustes
 
-Abre **Ajustes → Herramientas → IndentScope** para personalizar el plugin:
+Abre **Ajustes → Editor → IndentScope** para personalizar el plugin:
 
 | Ajuste | Valor predeterminado | Descripción |
 | --- | --- | --- |
@@ -160,7 +160,7 @@ posición y opacidad, por lo que el grosor y el contraste importan más que el t
 
 ### Configuración del proyecto
 
-Abre **Ajustes → Herramientas → IndentScope (proyecto)** para configurar un proyecto concreto:
+Abre **Ajustes → Editor → IndentScope (proyecto)** para configurar un proyecto concreto:
 
 - **Usar la configuración global de IndentScope** está activado por defecto, así que el proyecto sigue el panel global.
 - Mientras el proyecto hereda, los controles muestran los valores globales actuales. Esa instantánea todavía no se guarda
@@ -209,7 +209,7 @@ Sin un color personalizado, la guía sigue el esquema de colores activo. Puedes 
 **Ajustes → Editor → Esquema de colores → IndentScope**, donde respeta el tema actual y sus variantes clara y oscura.
 El orden de resolución es:
 
-1. Color personalizado de **Ajustes → Herramientas → IndentScope**.
+1. Color personalizado de **Ajustes → Editor → IndentScope**.
 2. Color **Guía de IndentScope** del esquema de colores activo.
 3. Color de guía de indentación seleccionada del esquema.
 4. Color de guía de indentación normal del esquema.
@@ -288,9 +288,9 @@ Si la guía no aparece:
 2. Comprueba el widget de la barra de estado o **Ver → Apariencia → Guía de IndentScope**; puede estar desactivada para el
    proyecto actual.
 3. Los ámbitos de columna 0 son opcionales. Activa **Mostrar la guía para ámbitos que empiezan en la columna 0**.
-4. Asegúrate de que el tipo de ámbito actual está activado en **Ajustes → Herramientas → IndentScope → Tipos de ámbito**.
+4. Asegúrate de que el tipo de ámbito actual está activado en **Ajustes → Editor → IndentScope → Tipos de ámbito**.
    Al menos un tipo debe permanecer activo.
-5. En un proyecto con configuración propia, abre **Ajustes → Herramientas → IndentScope (proyecto)** y confirma que **Usar
+5. En un proyecto con configuración propia, abre **Ajustes → Editor → IndentScope (proyecto)** y confirma que **Usar
    la configuración global de IndentScope** no está ocultando otra configuración del proyecto.
 6. Un pliegue contraído que contiene la línea de apertura o la de cierre oculta la guía por diseño; despliega el pliegue.
 7. Los archivos generados muy grandes pueden superar el límite de seguridad del análisis y no mostrar guía de forma
@@ -418,7 +418,7 @@ src/main/kotlin/
 ├── ExplainIndentScopeGuideAction.kt            Acción de Herramientas y diálogo de diagnóstico
 ├── IndentScopeService.kt                      Servicio de aplicación: controladores y refresco
 ├── IndentScopeSettings.kt                     Ajustes persistidos, normalización y migración heredada
-├── IndentScopeConfigurable.kt                 Panel Ajustes → Herramientas → IndentScope
+├── IndentScopeConfigurable.kt                 Panel Ajustes → Editor → IndentScope
 ├── IndentScopeColors.kt                       Clave de color y resolución según el tema
 ├── IndentScopeColorSettingsPage.kt            Página Ajustes → Editor → Esquema de colores
 ├── IndentScopeStatusBarWidgetFactory.kt       Fábrica del widget de la barra de estado

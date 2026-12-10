@@ -25,14 +25,24 @@ class IndentScopeControllerTest : IndentScopePlatformTestBase() {
             document.documentElement.getAttribute("require-restart"),
         )
         assertEquals(
-            "Settings must be registered under Tools",
+            "Settings must be registered under Editor",
             1,
             document.getElementsByTagName("applicationConfigurable").length,
         )
         assertEquals(
-            "The project override must be registered under Tools",
+            "editor",
+            (document.getElementsByTagName("applicationConfigurable").item(0) as org.w3c.dom.Element)
+                .getAttribute("parentId"),
+        )
+        assertEquals(
+            "The project override must be registered under Editor",
             1,
             document.getElementsByTagName("projectConfigurable").length,
+        )
+        assertEquals(
+            "editor",
+            (document.getElementsByTagName("projectConfigurable").item(0) as org.w3c.dom.Element)
+                .getAttribute("parentId"),
         )
         assertEquals(
             "The color settings page must be registered",

@@ -15,7 +15,7 @@ import java.awt.Color
 import javax.swing.JComponent
 
 /**
- * Settings → Tools → IndentScope (Project). By default the project inherits the
+ * Settings → Editor → IndentScope (Project). By default the project inherits the
  * global values. Unchecking the inheritance checkbox turns this panel into a full
  * project-level override, and the controls stay disabled while the project inherits.
  */

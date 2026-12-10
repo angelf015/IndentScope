@@ -46,6 +46,7 @@ internal fun shouldShowGuide(
  */
 internal class CurrentScopeIndentGuideController(
     private val editor: EditorEx,
+    private val analysisCache: ScopeAnalysisCache = ScopeAnalysisCache(editor),
 ) : CaretListener, DocumentListener, Disposable {
 
     private val listenerDisposable: Disposable = Disposer.newDisposable()
@@ -73,11 +74,6 @@ internal class CurrentScopeIndentGuideController(
     private var cachedTabSize = -1
     private var cachedOpeners: Set<Char> = emptySet()
     private var hasCachedGuides = false
-    private var cachedAnalysis: ScopeAnalysis? = null
-    private var cachedAnalysisStamp = Long.MIN_VALUE
-    private var cachedAnalysisTabSize = -1
-    private var cachedAnalysisOpeners: Set<Char> = emptySet()
-    private var cachedAnalysisFileKey: String? = null
     private var savedNativeIndentGuides: Boolean? = null
     private var disposed = false
 
@@ -100,7 +96,7 @@ internal class CurrentScopeIndentGuideController(
 
     /**
      * Applies every persisted setting to this editor. The service calls this when
-     * the editor is created and whenever Settings → Tools → IndentScope changes.
+     * the editor is created and whenever Settings → Editor → IndentScope changes.
      */
     fun onSettingsChanged() {
         if (disposed || editor.isDisposed) return
@@ -224,7 +220,6 @@ internal class CurrentScopeIndentGuideController(
         }
         clearHighlights()
         Disposer.dispose(listenerDisposable)
-        cachedAnalysis = null
         cachedGuides = emptyList()
         hasCachedGuides = false
     }
@@ -430,7 +425,7 @@ internal class CurrentScopeIndentGuideController(
             return cachedGuides
         }
 
-        val guides = getAnalysis(tabSize, openers).detector.findGuides(caretLine, limit)
+        val guides = analysisCache.get(tabSize, openers).detector.findGuides(caretLine, limit)
         cachedGuides = guides
         cachedCaretLine = caretLine
         cachedModificationStamp = stamp
@@ -439,29 +434,6 @@ internal class CurrentScopeIndentGuideController(
         cachedGuideLimit = limit
         hasCachedGuides = true
         return guides
-    }
-
-    private fun getAnalysis(tabSize: Int, openers: Set<Char>): ScopeAnalysis {
-        val document = editor.document
-        val stamp = document.modificationStamp
-        val fileKey = editor.virtualFile?.let { "${it.fileType.name}:${it.name}" }
-        val cached = cachedAnalysis
-        if (cached != null &&
-            stamp == cachedAnalysisStamp &&
-            tabSize == cachedAnalysisTabSize &&
-            openers == cachedAnalysisOpeners &&
-            fileKey == cachedAnalysisFileKey
-        ) {
-            return cached
-        }
-
-        val analysis = ScopeAnalysis.create(editor, tabSize, openers)
-        cachedAnalysis = analysis
-        cachedAnalysisStamp = stamp
-        cachedAnalysisTabSize = tabSize
-        cachedAnalysisOpeners = openers
-        cachedAnalysisFileKey = fileKey
-        return analysis
     }
 
     private fun clearHighlights() {

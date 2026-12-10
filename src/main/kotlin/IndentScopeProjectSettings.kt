@@ -18,7 +18,7 @@ import com.intellij.openapi.project.Project
 @State(
     name = "IndentScopeProjectSettings",
     storages = [Storage("indentScopeProject.xml")],
-    category = SettingsCategory.TOOLS,
+    category = SettingsCategory.CODE,
 )
 @Service(Service.Level.PROJECT)
 class IndentScopeProjectSettings : PersistentStateComponent<IndentScopeProjectSettings.State> {

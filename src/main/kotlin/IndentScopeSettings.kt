@@ -20,7 +20,7 @@ import com.intellij.util.messages.Topic
 @State(
     name = "IndentScopeSettings",
     storages = [Storage("indentScope.xml")],
-    category = SettingsCategory.TOOLS,
+    category = SettingsCategory.CODE,
 )
 @Service(Service.Level.APP)
 class IndentScopeSettings : PersistentStateComponent<IndentScopeSettings.State> {

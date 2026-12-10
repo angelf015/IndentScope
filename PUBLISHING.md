@@ -125,7 +125,7 @@ and preview editors. Enclosing-scope guides are optional and dim each parent lev
 150 ms.
 
 Customize scope types, stroke width, corner radius, native-guide behavior, auxiliary editor types and the guide color in
-Settings → Tools → IndentScope. Global settings can be overridden per project with inheritance enabled by default. The
+Settings → Editor → IndentScope. Global settings can be overridden per project with inheritance enabled by default. The
 color is theme-aware and can also be changed in
 Settings → Editor → Color Scheme → IndentScope. If the guide is hidden, Tools → Why Is the IndentScope Guide Not
 Shown? lists the setting or editor state that is preventing it. The status bar includes a quick toggle, and the UI is
@@ -160,7 +160,7 @@ aparecer opcionalmente en editores de consola, de diferencias y de vista previa.
 opcionales y atenúan cada nivel padre, y los cambios de ámbito pueden fundirse en 150 ms.
 
 Configura los tipos de ámbito, el grosor, el radio, el comportamiento de las guías nativas, los tipos de editor
-auxiliares y el color de la guía en Ajustes → Herramientas → IndentScope. La configuración global se puede sustituir por
+auxiliares y el color de la guía en Ajustes → Editor → IndentScope. La configuración global se puede sustituir por
 proyecto, con la herencia activada por defecto. El color se adapta al tema y también se puede cambiar en
 Ajustes → Editor → Esquema de colores → IndentScope. Si la guía no aparece, Herramientas → ¿Por qué no se muestra la
 guía de IndentScope? indica el ajuste o estado del editor que lo impide. La barra de estado incluye un interruptor

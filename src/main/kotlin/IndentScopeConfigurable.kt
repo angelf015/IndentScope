@@ -9,7 +9,7 @@ import java.awt.Color
 import javax.swing.JComponent
 
 /**
- * Settings → Tools → IndentScope. The panel edits a draft copy; nothing is applied
+ * Settings → Editor → IndentScope. The panel edits a draft copy; nothing is applied
  * until the user confirms, so Cancel keeps the current guide untouched.
  */
 class IndentScopeConfigurable : SearchableConfigurable {

@@ -14,17 +14,18 @@ import java.beans.PropertyChangeListener
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Application-level owner of the current-scope guide state. It keeps one controller
- * per editor and coordinates the global toggle with the native indent-guide setting.
+ * Application-level owner of the editor features. It keeps one feature set per
+ * editor and coordinates the global toggle with the native indent-guide setting.
  *
- * The controller map is concurrent because editor lifecycle events can arrive from
+ * The feature map is concurrent because editor lifecycle events can arrive from
  * different platform threads, but every operation that touches an editor (markup
  * model, settings) is confined to the EDT by the public methods below.
  */
 @Service(Service.Level.APP)
 class IndentScopeService : Disposable {
 
-    private val controllers = ConcurrentHashMap<EditorEx, CurrentScopeIndentGuideController>()
+    private val featureSets = ConcurrentHashMap<EditorEx, EditorFeatureSet>()
+    private val featureRegistry = FeatureRegistry()
     private val messageBusConnection = ApplicationManager.getApplication().messageBus.connect(this)
     private val listenerDisposable = Disposer.newDisposable("IndentScopeService")
     private val externalIndentGuidesListener = PropertyChangeListener { event ->
@@ -92,14 +93,15 @@ class IndentScopeService : Disposable {
         }
         if (editor.isDisposed || editor.isOneLineMode) return
 
-        pruneDisposedControllers()
+        pruneDisposedFeatureSets()
 
-        if (controllers.containsKey(editor)) return
+        if (featureSets.containsKey(editor)) return
         if (!settings.shouldShowInEditor(editor.editorKind, editor.project)) return
 
-        val controller = CurrentScopeIndentGuideController(editor)
-        controllers[editor] = controller
-        controller.onSettingsChanged()
+        val context = EditorFeatureContext(editor)
+        val featureSet = featureRegistry.create(context)
+        featureSets[editor] = featureSet
+        featureSet.onEditorCreated()
     }
 
     /**
@@ -121,15 +123,15 @@ class IndentScopeService : Disposable {
 
     private fun registerOpenEditorsNow() {
         if (disposed) return
-        pruneDisposedControllers()
+        pruneDisposedFeatureSets()
 
-        val before = controllers.size
+        val before = featureSets.size
         EditorFactory.getInstance().allEditors.forEach { editor ->
             val editorEx = editor as? EditorEx ?: return@forEach
             if (editorEx.isDisposed || editorEx.isOneLineMode) return@forEach
             editorCreated(editorEx)
         }
-        val added = controllers.size - before
+        val added = featureSets.size - before
         if (added > 0) {
             LOG.info("IndentScope: registered $added open editor(s)")
         }
@@ -142,7 +144,7 @@ class IndentScopeService : Disposable {
             return
         }
 
-        controllers.remove(editor)?.dispose()
+        featureSets.remove(editor)?.dispose()
     }
 
     private fun onSettingsChanged() {
@@ -152,34 +154,34 @@ class IndentScopeService : Disposable {
             return
         }
 
-        pruneDisposedControllers()
+        pruneDisposedFeatureSets()
 
         // Editor-type filters can change while editors of that kind are already
-        // open. Dispose the controllers that are no longer wanted so they also
+        // open. Dispose the feature sets that are no longer wanted so they also
         // restore the native indent guides, then register the newly enabled ones.
-        val disabled = controllers.filterKeys { !settings.shouldShowInEditor(it.editorKind, it.project) }
-        disabled.forEach { (editor, controller) ->
-            controllers.remove(editor, controller)
-            controller.dispose()
+        val disabled = featureSets.filterKeys { !settings.shouldShowInEditor(it.editorKind, it.project) }
+        disabled.forEach { (editor, featureSet) ->
+            featureSets.remove(editor, featureSet)
+            featureSet.dispose()
         }
 
         registerOpenEditors()
-        controllers.values.toList().forEach { it.onSettingsChanged() }
+        featureSets.values.toList().forEach { it.onSettingsChanged() }
     }
 
     private fun onExternalIndentGuidesChanged() {
         if (disposed) return
         runOnEdt {
             if (!disposed) {
-                controllers.values.toList().forEach { it.onExternalIndentGuidesChanged() }
+                featureSets.values.toList().forEach { it.onExternalIndentGuidesChanged() }
             }
         }
     }
 
-    private fun pruneDisposedControllers() {
-        controllers.forEach { (editor, controller) ->
-            if (editor.isDisposed && controllers.remove(editor, controller)) {
-                controller.dispose()
+    private fun pruneDisposedFeatureSets() {
+        featureSets.forEach { (editor, featureSet) ->
+            if (editor.isDisposed && featureSets.remove(editor, featureSet)) {
+                featureSet.dispose()
             }
         }
     }
@@ -195,18 +197,19 @@ class IndentScopeService : Disposable {
     }
 
     /** Number of editors currently tracked. Used by diagnostics and lifecycle tests. */
-    internal fun registeredControllerCount(): Int = controllers.size
+    internal fun registeredControllerCount(): Int = featureSets.size
 
-    /** Whether the given editor currently has a controller. Used by lifecycle tests. */
-    internal fun hasController(editor: EditorEx): Boolean = controllers.containsKey(editor)
+    /** Whether the given editor currently has an active-scope feature. */
+    internal fun hasController(editor: EditorEx): Boolean =
+        featureSets[editor]?.hasFeature(ActiveScopeFeature.ID) == true
 
     override fun dispose() {
         if (disposed) return
         disposed = true
 
-        val openControllers = controllers.values.toList()
-        controllers.clear()
-        openControllers.forEach { it.dispose() }
+        val openFeatureSets = featureSets.values.toList()
+        featureSets.clear()
+        openFeatureSets.forEach { it.dispose() }
 
         // Release the listeners eagerly: tests create short-lived service instances,
         // and the platform-disposed service must not keep receiving events.

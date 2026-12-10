@@ -115,7 +115,9 @@ romper la guía actual.
 
 - [ ] Cambiar `applicationConfigurable parentId="tools"` a `parentId="editor"`.
 - [ ] Cambiar `projectConfigurable parentId="tools"` a `parentId="editor"`.
-- [ ] Cambiar `SettingsCategory.TOOLS` a `SettingsCategory.EDITOR` en los servicios de settings.
+- [ ] Cambiar `SettingsCategory.TOOLS` a `SettingsCategory.CODE` en los servicios de settings. `SettingsCategory`
+      clasifica las opciones para Backup & Sync, no la ubicación en el diálogo; no existe `EDITOR`, y `CODE` es la
+      categoría que usa el IDE para opciones del editor.
 - [ ] Conservar los IDs `com.access.IndentScope.settings` y `com.access.IndentScope.projectSettings`.
 - [ ] Actualizar los textos de ayuda que mencionan `Settings → Tools`.
 - [ ] Actualizar los tests que afirman la ubicación en Tools.
