@@ -373,10 +373,11 @@ regular suite fast and deterministic.
 
 ## CI and quality
 
-Every push and pull request builds, tests, lints and packages the plugin on Ubuntu, macOS and Windows. The workflow also
-validates the Gradle wrapper and publishes the plugin ZIP and the coverage report as artifacts. Compatibility verification
-runs on every push to `main`, on release tags, on a weekly schedule and on demand; the scheduled job also verifies
-Android Studio.
+Every push to `main`, pull request, weekly schedule and manual run builds, tests, lints and packages the plugin on
+Ubuntu, macOS and Windows. The workflow also validates the Gradle wrapper and publishes the plugin ZIP and the coverage
+report as artifacts. Compatibility verification runs on every push to `main`, on a weekly schedule and on demand;
+release tags are covered by the Release workflow, which runs the same verification (including Android Studio) before
+signing and publishing.
 
 ```bash
 ./gradlew ktlintCheck

@@ -387,10 +387,11 @@ normal rápida y determinista.
 
 ## CI y calidad
 
-Cada push y cada pull request compila, prueba, analiza y empaqueta el plugin en Ubuntu, macOS y Windows. El flujo de
-trabajo también valida el wrapper de Gradle y publica el ZIP del plugin y el informe de cobertura como artefactos. La
-verificación de compatibilidad se ejecuta en cada push a `main`, en las etiquetas de versión, semanalmente y bajo
-demanda; el trabajo programado también verifica Android Studio.
+Cada push a `main`, pull request, ejecución programada y ejecución manual compila, prueba, analiza y empaqueta el plugin
+en Ubuntu, macOS y Windows. El flujo de trabajo también valida el wrapper de Gradle y publica el ZIP del plugin y el
+informe de cobertura como artefactos. La verificación de compatibilidad se ejecuta en cada push a `main`, semanalmente y
+bajo demanda; las etiquetas de versión las cubre el workflow de release, que repite la verificación (incluida Android
+Studio) antes de firmar y publicar.
 
 ```bash
 ./gradlew ktlintCheck

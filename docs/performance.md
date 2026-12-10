@@ -1,0 +1,73 @@
+# Rendimiento — línea base 1.5.0
+
+**Fecha:** 2026-12-10
+**Versión:** IndentScope 1.5.0
+**Fuente:** `src/performanceTest/kotlin/com/access/ScopePerformanceTest.kt` y XML de `build/test-results/performanceTest`.
+
+## Objetivo
+
+Fijar una referencia reproducible antes de refactorizar la guía y añadir features. El objetivo no es competir por
+milisegundos, sino detectar regresiones de orden de magnitud y evitar que cada feature nueva duplique el escaneo del
+documento.
+
+## Línea base
+
+| Benchmark | Qué mide | Tiempo registrado | Límite |
+| --- | --- | ---: | ---: |
+| `textBracketIndexIsReusedForRepeatedQueries` | Construcción del índice y 100 consultas repetidas sin reescaneo | 185 ms | Las lecturas no aumentan tras la primera consulta |
+| `largeTextFileGuideIsResolvedCorrectly` | Guía en un bloque Kotlin de 100 000 líneas | 217 ms | 3 000 ms |
+| `largeIndentationOnlyScopeIsBoundedAndCorrect` | Guía en un `def` Python de 100 000 líneas | 102 ms | 3 000 ms |
+
+Los tiempos incluyen el arranque y el overhead del test; son una referencia de orden de magnitud, no un benchmark
+microscópico. La máquina de la ejecución registrada es un Mac mini de desarrollo. El README redondea la misma familia de
+fixtures a ~150 ms y ~70 ms; para comparar fases, usa el XML porque es la fuente reproducible.
+
+## Cómo reproducir
+
+```bash
+./gradlew performanceTest
+```
+
+El XML queda en `build/test-results/performanceTest/TEST-com.access.ScopePerformanceTest.xml`. Para ver los tiempos:
+
+```bash
+python3 - <<'PY'
+import xml.etree.ElementTree as ET
+r = ET.parse('build/test-results/performanceTest/TEST-com.access.ScopePerformanceTest.xml').getroot()
+for case in r.findall('testcase'):
+    print(case.get('name'), case.get('time'), 's')
+PY
+```
+
+## Qué se conserva de 1.5.0
+
+- El índice de brackets se construye una vez por snapshot del documento y se reutiliza.
+- `ScopeAnalysis` se cachea por `modificationStamp`, `tabSize`, abridores permitidos y archivo.
+- El `RangeHighlighter` se reutiliza mientras el rango no cambia.
+- El controller está confinado al EDT y poda editores liberados.
+- Los benchmarks están fuera de `test` para mantener la suite rápida y determinista.
+
+## Presupuesto para 2.0
+
+| Área | Presupuesto |
+| --- | --- |
+| Movimiento de caret | Sin escaneo completo del documento; reutilizar `ScopeAnalysis`. |
+| Cambio de documento | Invalidar el análisis una vez; no una vez por feature. |
+| Features nuevas | Solo se ejecutan si están activas y disponibles. |
+| PSI | Nunca en cada caret; cachear por `modificationStamp` y leer dentro de `ReadAction`. |
+| Benchmarks | Los 3 actuales deben seguir por debajo de 3 s; añadir uno si una feature introduce una ruta nueva. |
+| Suite normal | `./gradlew test` no debe incorporar benchmarks pesados. |
+
+## Reglas de revisión
+
+1. Cada fase debe ejecutar `./gradlew test performanceTest koverVerify ktlintCheck`.
+2. Un cambio que añada un escaneo completo por evento de caret se rechaza o se rediseña.
+3. Si una feature necesita PSI, debe cachear y medir; no se acepta «ya lo optimizaremos».
+4. Si un benchmark se acerca al límite de 3 s, se investiga antes de subir el límite.
+5. Los tiempos se registran en la Pull Request o en el changelog interno de la fase.
+
+## Referencias
+
+- [Auditoría](zencode/audit.md)
+- [ADR 0002 — Arquitectura de features](adr/0002-editor-feature-architecture.md)
+- [README — Tests](../README.md#tests)
