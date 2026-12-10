@@ -87,10 +87,11 @@ Repite la comprobación visual en:
 - [ ] IntelliJ IDEA 2026.2.3 (si está disponible).
 - [ ] Android Studio 2026.2.1.8 (opcional; el verifier ya lo cubre).
 
-## 6. Nota sobre las capturas actuales
+## 6. Capturas
 
-Las imágenes de `docs/images/` se tomaron con 1.5.0 y todavía muestran el pie vertical que sobresalía por debajo del
-brazo de cierre. No son una referencia válida para revisar ese detalle hasta que se regeneren con el candidato.
+Las imágenes de `docs/images/` se regeneraron el 2026-12-10 en una instancia aislada de IntelliJ IDEA 2026.3 con el
+plugin 2.0.0, el tema Nord Recharged y la fuente Lilex originales. Muestran el codo inferior corregido y el nuevo
+aspecto de la guía.
 
 ## 7. Scope Highlight (Fase 2)
 

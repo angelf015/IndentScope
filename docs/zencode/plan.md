@@ -159,8 +159,7 @@ romper la guía actual.
 
 - [x] Documentar la nueva ubicación de ajustes.
 - [x] Documentar la continuidad del ID y de la configuración.
-- [ ] Actualizar capturas y GIF (nombre, ajustes, barra de estado y codo inferior corregido). Las imágenes actuales
-      todavía muestran el pie vertical que sobresalía por debajo del brazo de cierre.
+- [x] Actualizar capturas y GIF en una instancia limpia, con el codo inferior corregido y el tema original.
 - [x] Revisar que el README público no prometa funciones que aún no existen.
 
 **Puerta de salida de Fase 1:**
@@ -224,7 +223,7 @@ soportados por el detector.
 - [x] Congelar features; solo correcciones.
 - [x] Ejecutar la suite completa y la matriz 5/5.
 - [x] Medir benchmarks y comparar con 1.5.0.
-- [x] Revisar accesibilidad y textos; capturas pendientes de regenerar.
+- [x] Revisar accesibilidad y textos; capturas y GIF regenerados en una instancia limpia.
 - [ ] Probar en una instancia limpia de IntelliJ IDEA 2025.2.6.3 y 2026.2.3.
 - [ ] Probar la actualización desde 1.5.0 con settings reales.
 - [x] Actualizar `CHANGELOG.md` con `[2.0.0]`.

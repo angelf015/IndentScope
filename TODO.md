@@ -18,11 +18,11 @@ Seguimiento de la revisión de la versión **1.5.0** y de la evolución a **ZenC
 - [x] Fase 1.4: rebranding visible a ZenCode, textos, README e icono `{Z}` (commit `d88149a`).
 - [x] Fase 1.5: matriz 5/5 compatible; la actualización real desde 1.5.0 está pendiente de validación manual.
 - [x] Corregir el pie vertical que sobresalía en el codo inferior de la guía (commit `df132bc`).
-- [ ] Regenerar las capturas y el GIF: los actuales aún muestran el codo inferior antiguo.
+- [x] Regenerar las capturas y el GIF en una instancia limpia con el tema original (2026-12-10).
 - [x] Fase 2: Scope Highlight opt-in con opacidad, caché compartida, ajustes y diagnóstico; validación visual pendiente.
 - [x] Fase 3: acciones de navegación (inicio, final, padre y hermanos) con IDs `ZenCode.*`; validación manual pendiente.
 - [x] Fase 4 (técnica): features congeladas, suite completa, matriz 5/5, benchmarks, cobertura y changelog 2.0.0.
-- [ ] Fase 4 (manual): instancia limpia, actualización desde 1.5.0, capturas y comprobación legal.
+- [ ] Fase 4 (manual): instancia limpia, actualización desde 1.5.0 y comprobación legal.
 - [ ] Commit de release, tag `v2.0.0`, push y publicación, solo con autorización.
 - [ ] Comprobación legal de la marca ZenCode antes de publicar.
 - [ ] Renombrar la ficha de Marketplace, actualizar capturas, tags y metadatos de GitHub.

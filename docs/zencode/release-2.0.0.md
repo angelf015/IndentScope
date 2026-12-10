@@ -6,7 +6,7 @@
 **Tag previsto:** `v2.0.0`  
 **Rama:** `feat/zencode-2.0`  
 **Artefacto local:** `build/distributions/ZenCode-2.0.0.zip` (sin firmar)  
-**SHA-256 local:** `1b9c0c88e1cb805367a5a9a1ebe495c824d9378598a609f8ab921d24976e9b27` (ZIP sin firmar; el SHA firmado lo genera el workflow).
+**SHA-256 local:** `12c23d3ca7f3fd39534374806477d88c8c0ddd1dff5d436f43d68accdf37854f` (ZIP sin firmar; el SHA firmado lo genera el workflow).
 
 > El agente no hace push, no crea tags y no publica. Esas acciones las ejecuta el mantenedor con los comandos de este
 > documento.
@@ -27,7 +27,7 @@
 - [ ] Validar el ZIP en una instancia limpia de IntelliJ IDEA 2025.2.6.3 y 2026.2.3.
 - [ ] Validar la actualización real desde IndentScope 1.5.0 conservando ajustes globales y de proyecto.
 - [ ] Revisar el codo inferior corregido, Scope Highlight y las cinco acciones de navegación.
-- [ ] Regenerar capturas y `demo.gif` con el nombre, la ubicación de ajustes y el codo corregido.
+- [x] Regenerar capturas y `demo.gif` en una instancia limpia con el codo corregido (2026-12-10).
 - [ ] Comprobación legal/de marca de «ZenCode».
 - [ ] Actualizar la ficha de Marketplace: nombre, descripción, capturas, tags, homepage y foro.
 - [ ] Aceptación de la revisión de Marketplace.

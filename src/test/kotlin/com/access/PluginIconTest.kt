@@ -27,8 +27,9 @@ class PluginIconTest {
     fun iconsUseTheZencodeGlyphWithoutTextElements() {
         listOf("/META-INF/pluginIcon.svg", "/META-INF/pluginIcon_dark.svg").forEach { path ->
             val svg = javaClass.getResourceAsStream(path)!!.use { it.readBytes().decodeToString() }
-            assertTrue("$path must contain the Z glyph", svg.contains("M15.5 13H24.5L15.5 27H24.5"))
-            assertTrue("$path must contain the scope braces", svg.contains("M14.5 9C12.2 9"))
+            assertTrue("$path must contain the Z glyph", svg.contains("M16.25 13H23.75L16.25 27H23.75"))
+            assertTrue("$path must contain the left scope brace", svg.contains("M11 9C8.7 9"))
+            assertTrue("$path must contain the right scope brace", svg.contains("M29 9C31.3 9"))
             assertTrue("$path must not rely on text elements", !svg.contains("<text"))
         }
     }
