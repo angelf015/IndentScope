@@ -54,6 +54,12 @@ personalizada está activa.
   <em>Lambda multilínea: la guía sigue un argumento lambda dentro de una llamada a <code>buildList</code>.</em>
 </p>
 
+<p align="center">
+  <img src="docs/images/scope-highlight.png" alt="Scope Highlight activo: un fondo tenue de línea completa marca el bloque if actual" width="700">
+  <br>
+  <em>Scope Highlight (opcional): un fondo tenue marca el ámbito actual sin tapar la guía, la selección ni los diagnósticos.</em>
+</p>
+
 ## Características
 
 - Guía de indentación redondeada para el ámbito que contiene el cursor.

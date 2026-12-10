@@ -52,6 +52,12 @@ innermost enabled scope that contains the caret, and native indent guides stay h
   <em>Multi-line lambda: the guide follows a lambda argument inside a <code>buildList</code> call.</em>
 </p>
 
+<p align="center">
+  <img src="docs/images/scope-highlight.png" alt="Scope Highlight enabled: a subtle full-width background marks the current if block" width="700">
+  <br>
+  <em>Scope Highlight (optional): a subtle background marks the current scope without covering the guide, selection or diagnostics.</em>
+</p>
+
 ## Features
 
 - Rounded indent guide for the scope containing the caret.
