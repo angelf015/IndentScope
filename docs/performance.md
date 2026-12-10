@@ -53,6 +53,13 @@ Scope Highlight no añade un escaneo: pide el `ScopeAnalysis` a la misma caché 
 cambios de ámbito se agrupan con un alarm de 30 ms. La caché se prueba explícitamente en
 `ScopeAnalysisCacheTest`: dos peticiones con el mismo snapshot y configuración producen **un solo** análisis.
 
+## Scope Navigation (Fase 3)
+
+Las acciones de navegación construyen un `ScopeAnalysis` una vez por invocación y lo descartan al terminar. No hay
+trabajo en segundo plano ni escaneos por movimiento de caret: el coste solo aparece cuando el usuario ejecuta la acción.
+La búsqueda de hermanos se limita a líneas con la misma indentación y con un posible token de apertura antes de
+consultar al detector.
+
 ## Qué se conserva de 1.5.0
 
 - El índice de brackets se construye una vez por snapshot del documento y se reutiliza.

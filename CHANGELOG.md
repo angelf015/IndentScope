@@ -10,6 +10,8 @@
   existing guide is now the first feature and keeps the same behavior.
 - Optional **Scope Highlight** that adds a subtle background over the scope containing the caret. It is off by default,
   uses the guide color at a configurable opacity and shares the scope analysis with the guide.
+- Scope navigation actions for the current scope: start, end, parent and previous/next sibling. They use stable
+  `ZenCode.*` action IDs, appear in Find Action and Keymap, and have no default shortcuts.
 
 ### Fixed
 

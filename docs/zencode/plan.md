@@ -1,7 +1,7 @@
 # Plan de implementación — ZenCode 2.0
 
 **Fecha:** 2026-12-10
-**Estado:** Fase 1 verificada técnicamente (validación manual de migración pendiente); Fase 2 implementada y pendiente de validación visual
+**Estado:** Fases 1–3 implementadas y verificadas técnicamente; validación manual de migración y de las nuevas features pendiente
 **Versión objetivo:** `2.0.0`
 **Rama de trabajo:** `feat/zencode-2.0`
 **Referencias:** [Visión](vision.md) · [Auditoría](audit.md) · [ADR 0001](../adr/0001-zencode-identity.md) ·
@@ -204,12 +204,13 @@ Acciones propuestas:
 
 Tareas:
 
-- [ ] Diseñar las acciones y sus IDs estables.
-- [ ] Implementarlas sobre el detector actual y el caret primario.
-- [ ] Añadirlas a Find Action y Keymap; no asignar atajos conflictivos por defecto.
-- [ ] Documentar IdeaVim y ejemplos de keymap.
-- [ ] Añadir tests de navegación en bloques, paréntesis, corchetes y scopes por indentación.
-- [ ] Añadir tests de casos límite: caret en blanco, scope de una línea, pliegues, varios cursores.
+- [x] Diseñar las acciones y sus IDs estables (`ZenCode.MoveToScopeStart`, `MoveToScopeEnd`, `MoveToParentScope`,
+      `MoveToPreviousSiblingScope`, `MoveToNextSiblingScope`).
+- [x] Implementarlas sobre el detector actual y el caret primario.
+- [x] Añadirlas a Find Action y Keymap; sin atajos predeterminados.
+- [x] Documentar IdeaVim y ejemplos de keymap.
+- [x] Añadir tests de navegación en bloques, paréntesis, corchetes y scopes por indentación.
+- [x] Añadir tests de casos límite: caret en blanco, scope de una línea, pliegues, varios cursores.
 
 **Puerta de salida:** las acciones son predecibles, no rompen el caret ni la selección y funcionan en los lenguajes
 soportados por el detector.
@@ -310,7 +311,7 @@ Si un spike no demuestra viabilidad y valor, se documenta como descartado. No se
 
 ### Tests existentes
 
-- 208 tests: 124 de plataforma, 79 puros y 5 de recursos.
+- 221 tests: 137 de plataforma, 79 puros y 5 de recursos.
 - 3 benchmarks en `performanceTest`.
 - Cobertura mínima: 80 % líneas / 50 % ramas.
 

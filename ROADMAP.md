@@ -37,7 +37,9 @@ the issue tracker.
   IDs stable, so existing installations and IdeaVim mappings keep working.
 - Move the settings to **Settings → Editor → ZenCode** and **Settings → Editor → ZenCode (Project)**.
 - Introduce the internal editor-feature architecture and share one scope analysis between features.
-- Add **Scope Highlight** and **Scope Navigation** as opt-in features built on the existing detector.
+- Add **Scope Highlight** as an opt-in background over the current scope.
+- Add **Scope Navigation** actions (start, end, parent, previous/next sibling) with stable `ZenCode.*` IDs, available
+  from Find Action and Keymap without default shortcuts.
 - Keep semantic features such as Method Focus and Context Highlight for 2.1.0, where they can use an optional PSI
   provider per language. Smart Folding follows the same staged approach.
 

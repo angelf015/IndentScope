@@ -20,7 +20,7 @@ Seguimiento de la revisión de la versión **1.5.0** y de la evolución a **ZenC
 - [x] Corregir el pie vertical que sobresalía en el codo inferior de la guía (commit `df132bc`).
 - [ ] Regenerar las capturas y el GIF: los actuales aún muestran el codo inferior antiguo.
 - [x] Fase 2: Scope Highlight opt-in con opacidad, caché compartida, ajustes y diagnóstico; validación visual pendiente.
-- [ ] Fase 3: Scope Navigation.
+- [x] Fase 3: acciones de navegación (inicio, final, padre y hermanos) con IDs `ZenCode.*`; validación manual pendiente.
 - [ ] Fase 4: estabilización, changelog y release 2.0.0.
 - [ ] Comprobación legal de la marca ZenCode antes de publicar.
 - [ ] Renombrar la ficha de Marketplace, actualizar capturas, tags y metadatos de GitHub.

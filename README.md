@@ -81,6 +81,8 @@ innermost enabled scope that contains the caret, and native indent guides stay h
 - Optional per-project settings with inheritance from the global configuration.
 - Theme-aware guide color, also customizable per color scheme.
 - Status-bar widget for a quick on/off toggle.
+- Scope navigation actions (start, end, parent, previous/next sibling) in **Find Action** and Keymap, with stable
+  `ZenCode.*` IDs and no default shortcuts.
 - Built-in diagnostic under **Tools → Why Is the ZenCode Guide Not Shown?** that lists the settings, editor type,
   scope, fold and project-inheritance checks behind the current state, with a copyable report for issues.
 - English and Spanish UI.
@@ -221,13 +223,34 @@ The resolution order is:
 The plugin ships with an English base bundle and a Spanish translation. All user-visible strings follow the IDE
 language automatically. The full Spanish documentation is in [README.es.md](README.es.md).
 
+## Scope navigation
+
+The plugin exposes five navigation actions. They are available from **Find Action** and from **Settings → Keymap**;
+no default shortcuts are assigned to avoid conflicts with existing keymaps.
+
+| Action | Action ID | What it does |
+| --- | --- | --- |
+| Move to Scope Start | `ZenCode.MoveToScopeStart` | Moves the caret to the first character of the current scope. |
+| Move to Scope End | `ZenCode.MoveToScopeEnd` | Moves the caret after the closing bracket, or to the end of the last body line for indentation-only scopes. |
+| Move to Parent Scope | `ZenCode.MoveToParentScope` | Moves the caret to the start of the enclosing scope. |
+| Move to Previous Sibling Scope | `ZenCode.MoveToPreviousSiblingScope` | Moves the caret to the previous scope at the same indentation level. |
+| Move to Next Sibling Scope | `ZenCode.MoveToNextSiblingScope` | Moves the caret to the next scope at the same indentation level. |
+
+Navigation uses the same textual detector as the guide, honors the enabled scope types and moves only the primary caret.
+Method-level navigation is deferred to the optional PSI providers planned for 2.1.0.
+
 ## IdeaVim
 
-The action ID is stable, so it can be mapped directly from `.ideavimrc`:
+The action IDs are stable, so they can be mapped directly from `.ideavimrc`:
 
 ```vim
 " Toggle with <leader>ig (leader defaults to \)
 nnoremap <leader>ig <Action>(IndentScope.ToggleGuide)
+
+" Scope navigation
+nnoremap <leader>zs <Action>(ZenCode.MoveToScopeStart)
+nnoremap <leader>ze <Action>(ZenCode.MoveToScopeEnd)
+nnoremap <leader>zp <Action>(ZenCode.MoveToParentScope)
 ```
 
 To keep the same macOS shortcut inside Vim:
@@ -239,6 +262,7 @@ nnoremap <D-A-g> <Action>(IndentScope.ToggleGuide)
 Useful commands while configuring:
 
 ```vim
+:actionlist ZenCode
 :actionlist IndentScope
 :action IndentScope.ToggleGuide
 :source ~/.ideavimrc
@@ -367,7 +391,7 @@ appearance presets with opacity composition, and the diagnostic environment and 
 
 Pure tests cover the scope detector, fold visibility, editor-kind filtering, soft-wrap path segmentation and guide
 geometry without starting the IDE. A bundle test checks English/Spanish key parity, placeholders and non-blank values.
-The suite currently has **208 tests** (124 platform/integration, 79 pure and 5 resource tests). Large-file benchmarks live
+The suite currently has **221 tests** (137 platform/integration, 79 pure and 5 resource tests). Large-file benchmarks live
 in a separate `performanceTest` source set with **3 tests**:
 
 ```bash
@@ -404,6 +428,8 @@ src/main/kotlin/
 ├── FeatureRegistry.kt                         Feature creation, isolation and lifecycle
 ├── ActiveScopeFeature.kt                      The current-scope guide as the first feature
 ├── ScopeHighlightFeature.kt                   Optional background over the current scope
+├── ScopeNavigation.kt                         Scope resolution for navigation targets
+├── ScopeNavigationActions.kt                  Move to start/end/parent/sibling actions
 ├── CurrentScopeIndentGuideController.kt       Per-editor state, lifecycle and guide updates
 ├── ActiveIndentGuideRenderer.kt               Highlighter renderer and rounded path geometry
 ├── ScopeAnalysis.kt                           Detector and bracket index for one document snapshot
@@ -452,6 +478,7 @@ src/test/kotlin/com/access/
 ├── ScopeDetectorTest.kt                       Pure detector and visibility tests
 ├── PluginIconTest.kt                          Plugin icon dimensions and glyph checks
 ├── ScopeHighlightTest.kt                      Scope Highlight range, opacity, caret and overrides
+├── ScopeNavigationTest.kt                     Navigation targets, siblings, folds and carets
 ├── ScopeAnalysisCacheTest.kt                  Shared analysis reuse and invalidation
 └── IndentScopeBundleTest.kt                   English/Spanish resource tests
 

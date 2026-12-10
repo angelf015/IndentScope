@@ -36,12 +36,12 @@ virtual o una instalación secundaria de IntelliJ IDEA 2025.2.6.3.
    - `~/.zencode-test/config/options/indentScope.xml`
    - `<proyecto>/.idea/indentScopeProject.xml`
 4. Cierra el IDE.
-5. Instala `ZenCode-2.0.0.3.zip` con **Settings → Plugins → ⚙ → Install Plugin from Disk...**.
+5. Instala `ZenCode-2.0.0.4.zip` con **Settings → Plugins → ⚙ → Install Plugin from Disk...**.
 6. Reinicia y revisa la lista de plugins.
 
 ### Resultado esperado
 
-- [ ] Aparece **ZenCode**, versión `2.0.0.3`, vendor **NeoPlus**.
+- [ ] Aparece **ZenCode**, versión `2.0.0.4`, vendor **NeoPlus**.
 - [ ] No aparece una segunda entrada llamada IndentScope.
 - [ ] El ID sigue siendo `com.access.IndentScope` (visible en los detalles del plugin).
 - [ ] Los ajustes están en **Settings → Editor → ZenCode** y **ZenCode (Project)**.
@@ -94,7 +94,7 @@ brazo de cierre. No son una referencia válida para revisar ese detalle hasta qu
 
 ## 7. Scope Highlight (Fase 2)
 
-Con el candidato `2.0.0.3`:
+Con el candidato `2.0.0.4`:
 
 - [ ] **Settings → Editor → ZenCode** muestra el grupo **Scope highlight**.
 - [ ] **Highlight the current scope** está desactivado por defecto; al activarlo aparece un fondo tenue.
@@ -113,9 +113,27 @@ Con el candidato `2.0.0.3`:
 - [ ] En un archivo de 100 000 líneas, mover el cursor no produce tirones perceptibles.
 - [ ] Al desactivar la opción, el fondo desaparece sin recrear el editor.
 
-## 8. Evidencia automatizada ya disponible
+## 8. Scope Navigation (Fase 3)
 
-- 187 tests, 0 fallos.
+Con el candidato `2.0.0.4`:
+
+- [ ] **Find Action** muestra las cinco acciones: Move to Scope Start/End/Parent, Previous/Next Sibling Scope.
+- [ ] **Settings → Keymap** las lista sin atajos predeterminados.
+- [ ] En un bloque con llaves, inicio lleva al primer carácter y final al cierre.
+- [ ] En paréntesis y corchetes multilínea, inicio y final funcionan igual.
+- [ ] En Python, inicio lleva a la línea de apertura y final al final de la última línea de cuerpo.
+- [ ] **Parent Scope** sube al ámbito contenedor y no hace nada en el nivel superior.
+- [ ] **Previous/Next Sibling** salta entre bloques hermanos y se salta sentencias normales.
+- [ ] Con varios cursores, solo se mueve el primario.
+- [ ] Un cursor en una línea en blanco dentro del bloque sigue navegando al ámbito correcto.
+- [ ] Un ámbito de una sola línea no navega ni lanza errores.
+- [ ] Un pliegue contraído no impide resolver el final lógico del ámbito.
+- [ ] Los ejemplos de IdeaVim con `ZenCode.MoveToScope*` funcionan.
+- [ ] En un archivo de 100 000 líneas, una acción responde sin bloqueo perceptible.
+
+## 9. Evidencia automatizada ya disponible
+
+- 221 tests, 0 fallos.
 - 3 benchmarks en verde; sin regresión.
 - `koverVerify` y `ktlintCheck` en verde.
 - Matriz del plugin verifier 5/5: IC-252, IU-253, IU-261, IU-262 y AI-262.
@@ -123,7 +141,7 @@ Con el candidato `2.0.0.3`:
 
 Esto no sustituye la actualización real desde 1.5.0 ni la revisión visual.
 
-## 9. Qué reportar
+## 10. Qué reportar
 
 Para cada fallo, incluye:
 
@@ -133,7 +151,7 @@ Para cada fallo, incluye:
 4. Resultado esperado y resultado real.
 5. Captura o fragmento del log (`~/.zencode-test/log/idea.log`).
 
-## 10. Rollback
+## 11. Rollback
 
 1. Desinstala **ZenCode** desde **Settings → Plugins**.
 2. Reinstala **IndentScope 1.5.0** desde Marketplace.
@@ -141,7 +159,7 @@ Para cada fallo, incluye:
 
 Al conservar el mismo ID, el rollback no requiere convertir archivos ni renombrar el proyecto.
 
-## 11. Criterio de salida
+## 12. Criterio de salida
 
 La Fase 1 se considera cerrada cuando:
 
@@ -149,6 +167,7 @@ La Fase 1 se considera cerrada cuando:
 - [ ] El nombre y el icono nuevos se ven correctamente en claro y oscuro.
 - [ ] No hay regresiones funcionales ni excepciones en el log.
 - [ ] Scope Highlight es útil, opt-in y no interfiere con la selección ni los diagnósticos.
+- [ ] Las acciones de navegación son predecibles y no pisan el caret ni la selección de otros cursores.
 - [ ] Las capturas y el GIF se actualizan con el nombre, la ubicación y el codo inferior corregidos.
 
 Solo entonces se inicia la Fase 2 (Scope Highlight).

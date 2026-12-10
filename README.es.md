@@ -85,6 +85,8 @@ personalizada está activa.
 - Configuración opcional por proyecto con herencia de la configuración global.
 - Color de la guía adaptado al tema y personalizable por esquema de colores.
 - Widget en la barra de estado para activar o desactivar la guía rápidamente.
+- Acciones de navegación del ámbito (inicio, final, padre, hermano anterior/siguiente) en **Buscar acción** y Keymap,
+  con IDs `ZenCode.*` estables y sin atajos predeterminados.
 - Diagnóstico integrado en **Herramientas → ¿Por qué no se muestra la guía de ZenCode?** que enumera las
   comprobaciones de ajustes, tipo de editor, ámbito, pliegues y herencia del proyecto, con un informe copiable para
   las incidencias.
@@ -227,13 +229,34 @@ El orden de resolución es:
 El plugin incluye un paquete base en inglés y una traducción al español. Todos los textos visibles siguen
 automáticamente el idioma del IDE. La documentación completa en inglés está en [README.md](README.md).
 
+## Navegación del ámbito
+
+El plugin expone cinco acciones de navegación. Están disponibles en **Buscar acción** y en **Ajustes → Keymap**; no se
+asigna ningún atajo predeterminado para evitar conflictos con los keymaps existentes.
+
+| Acción | ID de acción | Qué hace |
+| --- | --- | --- |
+| Ir al inicio del ámbito | `ZenCode.MoveToScopeStart` | Mueve el cursor al primer carácter del ámbito actual. |
+| Ir al final del ámbito | `ZenCode.MoveToScopeEnd` | Mueve el cursor tras el cierre, o al final de la última línea de cuerpo en ámbitos solo por indentación. |
+| Ir al ámbito padre | `ZenCode.MoveToParentScope` | Mueve el cursor al inicio del ámbito contenedor. |
+| Ir al ámbito hermano anterior | `ZenCode.MoveToPreviousSiblingScope` | Mueve el cursor al ámbito anterior con la misma indentación. |
+| Ir al ámbito hermano siguiente | `ZenCode.MoveToNextSiblingScope` | Mueve el cursor al siguiente ámbito con la misma indentación. |
+
+La navegación usa el mismo detector textual que la guía, respeta los tipos de ámbito activados y mueve solo el cursor
+primario. La navegación por métodos queda aplazada a los proveedores PSI opcionales previstos para 2.1.0.
+
 ## IdeaVim
 
-El ID de la acción es estable, por lo que se puede asignar directamente desde `.ideavimrc`:
+Los IDs de acción son estables, por lo que se pueden asignar directamente desde `.ideavimrc`:
 
 ```vim
 " Activar o desactivar con <leader>ig (el líder predeterminado es \)
 nnoremap <leader>ig <Action>(IndentScope.ToggleGuide)
+
+" Navegación del ámbito
+nnoremap <leader>zs <Action>(ZenCode.MoveToScopeStart)
+nnoremap <leader>ze <Action>(ZenCode.MoveToScopeEnd)
+nnoremap <leader>zp <Action>(ZenCode.MoveToParentScope)
 ```
 
 Para conservar el mismo atajo de macOS dentro de Vim:
@@ -245,6 +268,7 @@ nnoremap <D-A-g> <Action>(IndentScope.ToggleGuide)
 Comandos útiles durante la configuración:
 
 ```vim
+:actionlist ZenCode
 :actionlist IndentScope
 :action IndentScope.ToggleGuide
 :source ~/.ideavimrc
@@ -382,7 +406,7 @@ entorno y el informe del diagnóstico.
 Las pruebas puras cubren el detector de ámbitos, la visibilidad de pliegues, el filtrado por tipo de editor, la
 segmentación de rutas con ajuste de línea y la geometría de la guía sin arrancar el IDE. Una prueba de recursos comprueba
 la paridad de claves, los marcadores y la ausencia de valores vacíos en inglés y español. El conjunto tiene actualmente
-**208 pruebas** (124 de plataforma/integración, 79 puras y 5 de recursos). Los benchmarks de archivos grandes viven en un
+**221 pruebas** (137 de plataforma/integración, 79 puras y 5 de recursos). Los benchmarks de archivos grandes viven en un
 source set separado, `performanceTest`, con **3 pruebas**:
 
 ```bash
@@ -419,6 +443,8 @@ src/main/kotlin/
 ├── FeatureRegistry.kt                         Creación, aislamiento y ciclo de vida de features
 ├── ActiveScopeFeature.kt                      La guía actual como primera feature
 ├── ScopeHighlightFeature.kt                   Fondo opcional sobre el ámbito actual
+├── ScopeNavigation.kt                         Resolución de destinos de navegación
+├── ScopeNavigationActions.kt                  Acciones inicio/final/padre/hermanos
 ├── CurrentScopeIndentGuideController.kt       Estado por editor, ciclo de vida y actualizaciones
 ├── ActiveIndentGuideRenderer.kt               Renderer del resaltador y geometría redondeada
 ├── ScopeAnalysis.kt                           Detector e índice de corchetes de una instantánea
@@ -467,6 +493,7 @@ src/test/kotlin/com/access/
 ├── ScopeDetectorTest.kt                       Pruebas puras del detector y la visibilidad
 ├── PluginIconTest.kt                          Dimensiones y glifo de los iconos
 ├── ScopeHighlightTest.kt                      Rango, opacidad, cursor y overrides del resaltado
+├── ScopeNavigationTest.kt                     Destinos, hermanos, pliegues y cursores
 ├── ScopeAnalysisCacheTest.kt                  Reutilización e invalidación del análisis compartido
 └── IndentScopeBundleTest.kt                   Pruebas de recursos en inglés y español
 

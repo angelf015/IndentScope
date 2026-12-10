@@ -199,6 +199,14 @@ class IndentScopeService : Disposable {
     /** Number of editors currently tracked. Used by diagnostics and lifecycle tests. */
     internal fun registeredControllerCount(): Int = featureSets.size
 
+    /**
+     * Analysis cache shared with the editor features. Navigation actions use it to
+     * reuse the bracket index already built for the guide, and fall back to a
+     * one-off cache for editors the plugin does not track.
+     */
+    internal fun analysisCacheFor(editor: EditorEx): ScopeAnalysisCache? =
+        featureSets[editor]?.context?.analysis
+
     /** Whether the given editor currently has an active-scope feature. */
     internal fun hasController(editor: EditorEx): Boolean =
         featureSets[editor]?.hasFeature(ActiveScopeFeature.ID) == true
