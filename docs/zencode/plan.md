@@ -148,7 +148,8 @@ romper la guía actual.
 #### 1.6. Migración y compatibilidad
 
 - [ ] Probar la actualización desde 1.5.0 en una instancia real. La compatibilidad del esquema y de los archivos
-      `indentScope.xml` / `indentScopeProject.xml` ya está cubierta por tests automatizados.
+      `indentScope.xml` / `indentScopeProject.xml` ya está cubierta por tests automatizados. Usa la checklist de
+      [validación](validation.md) y el candidato `ZenCode-2.0.0.1.zip`.
 - [x] Verificar que `indentScope.xml` y `.idea/indentScopeProject.xml` se conservan (tests de almacenamiento).
 - [x] Verificar que el toggle y el diagnóstico siguen funcionando (suite de plataforma).
 - [x] Ejecutar la matriz 5/5 con `verifyPlugin -PverifyAndroidStudio` (5/5 compatible).

@@ -8,6 +8,7 @@ público hasta que el producto esté implementado y verificado.
 | [vision.md](vision.md) | Visión de producto y catálogo de funcionalidades. |
 | [audit.md](audit.md) | Auditoría real del plugin 1.5.0 y go/no-go por feature. |
 | [plan.md](plan.md) | Plan por fases, alcance de 2.0.0, pruebas y release. |
+| [validation.md](validation.md) | Checklist de validación manual de la Fase 1. |
 | [../adr/0001-zencode-identity.md](../adr/0001-zencode-identity.md) | Nombre, ID, versiones e icono. |
 | [../adr/0002-editor-feature-architecture.md](../adr/0002-editor-feature-architecture.md) | Contrato de features y settings. |
 | [../adr/0003-psi-language-strategy.md](../adr/0003-psi-language-strategy.md) | PSI, lenguajes y compatibilidad. |

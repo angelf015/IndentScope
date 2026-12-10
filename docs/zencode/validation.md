@@ -1,0 +1,125 @@
+# Validación manual de ZenCode 2.0 — Fase 1
+
+**Fecha:** 2026-12-10
+**Candidato:** `build/distributions/ZenCode-2.0.0.1.zip`
+**Versión interna:** `2.0.0.1` (solo para validación; la release será `2.0.0`)
+**Objetivo:** comprobar la actualización real desde IndentScope 1.5.0 y el aspecto visual antes de iniciar la Fase 2.
+
+> Este documento es interno. No se publica en Marketplace ni sustituye al README.
+
+## 1. Preparar un entorno aislado
+
+No uses tu perfil diario de IntelliJ IDEA. Crea un perfil limpio con rutas separadas:
+
+```bash
+mkdir -p ~/.zencode-test/{config,plugins,system,log}
+open -a "IntelliJ IDEA" --args \
+  -Didea.config.path=$HOME/.zencode-test/config \
+  -Didea.plugins.path=$HOME/.zencode-test/plugins \
+  -Didea.system.path=$HOME/.zencode-test/system \
+  -Didea.log.path=$HOME/.zencode-test/log
+```
+
+Si el IDE abre con otro nombre, usa la app instalada en `/Applications`. Para una prueba aún más limpia, usa una máquina
+virtual o una instalación secundaria de IntelliJ IDEA 2025.2.6.3.
+
+## 2. Prueba de actualización desde 1.5.0
+
+1. En el perfil limpio, instala **IndentScope 1.5.0** desde Marketplace y reinicia.
+2. Abre un proyecto de prueba y configura valores reconocibles:
+   - Desactiva un tipo de ámbito, por ejemplo bloques.
+   - Activa **Show enclosing scopes** con un máximo de 5.
+   - Activa **Show the guide for scopes that start at column 0**.
+   - Cambia el grosor, el radio o el color personalizado.
+   - Crea un override de proyecto y desactiva la herencia.
+3. Comprueba que existen:
+   - `~/.zencode-test/config/options/indentScope.xml`
+   - `<proyecto>/.idea/indentScopeProject.xml`
+4. Cierra el IDE.
+5. Instala `ZenCode-2.0.0.1.zip` con **Settings → Plugins → ⚙ → Install Plugin from Disk...**.
+6. Reinicia y revisa la lista de plugins.
+
+### Resultado esperado
+
+- [ ] Aparece **ZenCode**, versión `2.0.0.1`, vendor **NeoPlus**.
+- [ ] No aparece una segunda entrada llamada IndentScope.
+- [ ] El ID sigue siendo `com.access.IndentScope` (visible en los detalles del plugin).
+- [ ] Los ajustes están en **Settings → Editor → ZenCode** y **ZenCode (Project)**.
+- [ ] Se conservan todos los valores configurados en 1.5.0.
+- [ ] El override del proyecto sigue activo y se guarda en `.idea/indentScopeProject.xml`.
+- [ ] No hay diálogo de migración ni ajustes reseteados.
+- [ ] El IDE pide reiniciar tras instalar o actualizar (`require-restart="true"`).
+
+## 3. Prueba visual
+
+- [ ] El icono `{Z}` se ve nítido en la lista de plugins, en tema claro y oscuro.
+- [ ] El panel de ajustes no tiene textos cortados ni controles desalineados.
+- [ ] La guía se dibuja igual que en 1.5.0: bloques, paréntesis, corchetes y ámbitos por indentación.
+- [ ] Funciona con pliegues contraídos, soft wrap, varios cursores y HiDPI.
+- [ ] Los editores de consola, diff y preview siguen siendo opt-in.
+- [ ] La barra de estado muestra **ZenCode** y alterna correctamente.
+- [ ] **View → Appearance → ZenCode Guide** y **Find Action** muestran el nombre nuevo.
+- [ ] **Settings → Editor → Color Scheme → ZenCode** permite cambiar el color.
+- [ ] **Tools → Why Is the ZenCode Guide Not Shown?** abre el diagnóstico y el informe copiable.
+- [ ] La interfaz en español usa «ZenCode» y «Ajustes → Editor».
+
+## 4. Regresión funcional
+
+- [ ] `Ctrl+Alt+G` / `Cmd+Option+G` activa y desactiva la guía.
+- [ ] Al desactivar, se restauran las guías nativas del editor.
+- [ ] Al reactivar, se vuelven a ocultar según la política configurada.
+- [ ] El toggle global y el override de proyecto se comportan como en 1.5.0.
+- [ ] **Reset to global** y **Copy global settings** siguen funcionando.
+- [ ] Los atajos de IdeaVim siguen apuntando a `IndentScope.ToggleGuide` y `IndentScope.DiagnoseGuide`.
+- [ ] Los ajustes sobreviven a un reinicio del IDE.
+- [ ] Un archivo de 100 000 líneas sigue respondiendo con fluidez.
+- [ ] El log no contiene excepciones de `com.access` ni avisos de features.
+
+## 5. Temas y plataformas
+
+Repite la comprobación visual en:
+
+- [ ] Tema claro.
+- [ ] Tema oscuro.
+- [ ] IntelliJ IDEA 2025.2.6.3.
+- [ ] IntelliJ IDEA 2026.2.3 (si está disponible).
+- [ ] Android Studio 2026.2.1.8 (opcional; el verifier ya lo cubre).
+
+## 6. Evidencia automatizada ya disponible
+
+- 187 tests, 0 fallos.
+- 3 benchmarks en verde; sin regresión.
+- `koverVerify` y `ktlintCheck` en verde.
+- Matriz del plugin verifier 5/5: IC-252, IU-253, IU-261, IU-262 y AI-262.
+- `buildPlugin` y `verifyPluginStructure` en verde.
+
+Esto no sustituye la actualización real desde 1.5.0 ni la revisión visual.
+
+## 7. Qué reportar
+
+Para cada fallo, incluye:
+
+1. IDE y build (`Help → About`).
+2. Sistema operativo y tema.
+3. Pasos para reproducirlo.
+4. Resultado esperado y resultado real.
+5. Captura o fragmento del log (`~/.zencode-test/log/idea.log`).
+
+## 8. Rollback
+
+1. Desinstala **ZenCode** desde **Settings → Plugins**.
+2. Reinstala **IndentScope 1.5.0** desde Marketplace.
+3. Conserva una copia de `indentScope.xml` e `indentScopeProject.xml` antes de la prueba.
+
+Al conservar el mismo ID, el rollback no requiere convertir archivos ni renombrar el proyecto.
+
+## 9. Criterio de salida
+
+La Fase 1 se considera cerrada cuando:
+
+- [ ] La actualización desde 1.5.0 conserva ajustes, override e IDs.
+- [ ] El nombre y el icono nuevos se ven correctamente en claro y oscuro.
+- [ ] No hay regresiones funcionales ni excepciones en el log.
+- [ ] Las capturas y el GIF se actualizan con el nombre y la ubicación nuevos.
+
+Solo entonces se inicia la Fase 2 (Scope Highlight).
