@@ -508,6 +508,28 @@ class IndentScopeSettingsTest : IndentScopePlatformTestBase() {
         }
     }
 
+    fun testLegacySettingsXmlLoadsWithDefaultsForNewFields() {
+        val xml = com.intellij.openapi.util.JDOMUtil.load(
+            """
+            <IndentScopeSettings>
+              <option name="enabled" value="false" />
+              <option name="showBraceScopes" value="false" />
+            </IndentScopeSettings>
+            """.trimIndent(),
+        )
+
+        val state = XmlSerializer.deserialize(xml, IndentScopeSettings.State::class.java)
+
+        assertFalse("The stored toggle must survive the upgrade", state.enabled)
+        assertFalse("The stored scope types must survive the upgrade", state.showBraceScopes)
+        assertTrue("Missing fields must keep their defaults", state.showParenScopes)
+        assertEquals(
+            "Missing fields must keep their defaults",
+            IndentScopeSettings.DEFAULT_MAX_ENCLOSING_SCOPES,
+            state.maxEnclosingScopes,
+        )
+    }
+
     fun testLegacyEnabledValueIsMigrated() {
         val properties = com.intellij.ide.util.PropertiesComponent.getInstance()
         val settings = IndentScopeSettings.getInstance()
