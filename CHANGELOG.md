@@ -9,6 +9,11 @@
 - Internal `EditorFeature` / `FeatureRegistry` architecture with a scope-analysis cache shared by editor features. The
   existing guide is now the first feature and keeps the same behavior.
 
+### Fixed
+
+- The bottom corner of the guide no longer leaves a vertical stub below the closing arm. The vertical stroke now stops
+  where the rounded curve starts instead of running to the closing line center and backtracking.
+
 ### Changed
 
 - The plugin is now **ZenCode** (formerly IndentScope). The plugin ID `com.access.IndentScope`, the settings files, the

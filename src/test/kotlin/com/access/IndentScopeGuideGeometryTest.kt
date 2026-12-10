@@ -4,8 +4,114 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.awt.geom.Path2D
+import java.awt.geom.PathIterator
+import java.awt.geom.Point2D
 
 class IndentScopeGuideGeometryTest {
+
+    /**
+     * Flattens [path] and returns the points that sit on the vertical guide column.
+     * Curves are flattened into short line segments, so only the exact tangent
+     * points should fall on the column.
+     */
+    private fun pointsOnGuideColumn(path: Path2D.Float, guideX: Int): List<Point2D.Double> {
+        val points = mutableListOf<Point2D.Double>()
+        val iterator = path.getPathIterator(null, 0.01)
+        val coords = DoubleArray(6)
+        while (!iterator.isDone) {
+            when (iterator.currentSegment(coords)) {
+                PathIterator.SEG_MOVETO, PathIterator.SEG_LINETO ->
+                    if (kotlin.math.abs(coords[0] - guideX) < 0.01) {
+                        points += Point2D.Double(coords[0], coords[1])
+                    }
+            }
+            iterator.next()
+        }
+        return points
+    }
+
+    @Test
+    fun testVerticalStrokeStopsBeforeTheBottomCurve() {
+        val guideX = 20
+        val radius = 4f
+        val bottom = 50
+        val path = createScopePath(
+            guideX = guideX,
+            firstTextX = 24,
+            firstY = 10,
+            lastTextX = 24,
+            lastY = bottom,
+            drawArms = true,
+            cornerRadius = radius,
+        )
+
+        val onGuide = pointsOnGuideColumn(path, guideX)
+
+        assertEquals(
+            "The vertical stroke must stop where the bottom curve starts, not overshoot past the arm",
+            (bottom - radius).toDouble(),
+            onGuide.maxOf { it.y },
+            0.01,
+        )
+        assertEquals(
+            "The vertical stroke must start where the top curve ends",
+            (10 + radius).toDouble(),
+            onGuide.minOf { it.y },
+            0.01,
+        )
+    }
+
+    @Test
+    fun testBottomCurveKeepsTheArmAtTheClosingLineCenter() {
+        val path = createScopePath(
+            guideX = 20,
+            firstTextX = 24,
+            firstY = 10,
+            lastTextX = 30,
+            lastY = 50,
+            drawArms = true,
+            cornerRadius = 4f,
+        )
+
+        assertEquals(
+            "The bottom arm must stay on the closing line center",
+            50.0,
+            path.bounds2D.maxY,
+            0.01,
+        )
+        assertEquals(
+            "The guide must still reach the closing text",
+            30.0,
+            path.bounds2D.maxX,
+            0.01,
+        )
+    }
+
+    @Test
+    fun testSoftWrapSegmentsDoNotReintroduceTheBottomOvershoot() {
+        val guideX = 20
+        val bottom = 50
+        val path = createScopePath(
+            guideX = guideX,
+            firstTextX = 24,
+            firstY = 10,
+            lastTextX = 24,
+            lastY = bottom,
+            drawArms = true,
+            cornerRadius = 4f,
+            hiddenYRanges = listOf(20..30),
+        )
+
+        val onGuide = pointsOnGuideColumn(path, guideX)
+
+        assertEquals(
+            "A split vertical stroke must still stop at the bottom curve",
+            (bottom - 4f).toDouble(),
+            onGuide.maxOf { it.y },
+            0.01,
+        )
+    }
 
     @Test
     fun testColumnZeroGuideHasNoArms() {

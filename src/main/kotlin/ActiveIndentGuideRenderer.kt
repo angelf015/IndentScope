@@ -265,24 +265,31 @@ internal fun createScopePath(
         val isLast = index == segments.lastIndex
         val segmentTop = segment.first.toFloat()
         val segmentBottom = segment.last.toFloat()
+        // The vertical stroke must stop where the bottom curve starts. Running it
+        // down to segmentBottom and then backtracking to draw the curve leaves the
+        // round join of the reversal below the arm, which looks like the guide
+        // overshooting past the closing line.
+        val turnStart = if (isLast && radius > 0f) {
+            maxOf(segmentTop, segmentBottom - radius)
+        } else {
+            segmentBottom
+        }
 
         if (isFirst) {
             path.moveTo(topArmEnd, top)
             path.lineTo(x + radius, top)
             if (radius > 0f) {
                 path.quadTo(x, top, x, top + radius)
-                path.lineTo(x, segmentBottom)
             } else {
-                path.lineTo(x, segmentBottom)
+                path.lineTo(x, top)
             }
         } else {
             path.moveTo(x, segmentTop)
-            path.lineTo(x, segmentBottom)
         }
+        path.lineTo(x, turnStart)
 
         if (isLast) {
             if (radius > 0f) {
-                path.lineTo(x, segmentBottom - radius)
                 path.quadTo(x, segmentBottom, x + radius, segmentBottom)
             } else {
                 path.lineTo(x, segmentBottom)

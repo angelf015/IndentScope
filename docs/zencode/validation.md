@@ -55,6 +55,8 @@ virtual o una instalación secundaria de IntelliJ IDEA 2025.2.6.3.
 - [ ] El icono `{Z}` se ve nítido en la lista de plugins, en tema claro y oscuro.
 - [ ] El panel de ajustes no tiene textos cortados ni controles desalineados.
 - [ ] La guía se dibuja igual que en 1.5.0: bloques, paréntesis, corchetes y ámbitos por indentación.
+- [ ] En el cierre, el trazo vertical termina en la curva y no sobresale por debajo del brazo.
+- [ ] La esquina superior e inferior se ven simétricas, sin muescas ni píxeles sueltos.
 - [ ] Funciona con pliegues contraídos, soft wrap, varios cursores y HiDPI.
 - [ ] Los editores de consola, diff y preview siguen siendo opt-in.
 - [ ] La barra de estado muestra **ZenCode** y alterna correctamente.

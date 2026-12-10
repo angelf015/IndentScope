@@ -308,7 +308,7 @@ Si un spike no demuestra viabilidad y valor, se documenta como descartado. No se
 
 ### Tests existentes
 
-- 187 tests: 108 de plataforma, 74 puros y 5 de recursos.
+- 190 tests: 108 de plataforma, 77 puros y 5 de recursos.
 - 3 benchmarks en `performanceTest`.
 - Cobertura mínima: 80 % líneas / 50 % ramas.
 
