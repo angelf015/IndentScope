@@ -3,7 +3,7 @@
 Seguimiento de la revisión de la versión **1.5.0**.
 
 - **Fecha de revisión:** 2026-12-07
-- **Última actualización:** 2026-12-08
+- **Última actualización:** 2026-12-10
 - **Commit base:** `eac564d`
 - **Estado de Marketplace:** 1.5.0 publicada y aprobada (2026-12-08); 1.4.1 es la versión anterior.
 - **Artefacto principal:** `IndentScope-1.5.0-signed.zip` (release `v1.5.0`, generado por el workflow con `signPlugin`).
@@ -201,6 +201,7 @@ Seguimiento de la revisión de la versión **1.5.0**.
 - [x] Repetir `clean build buildPlugin verifyPluginStructure ktlintCheck`: 177 tests, 0 fallos.
 - [x] Confirmar los tres sistemas en GitHub Actions después del push (2026-12-07; `Build` de `main` en verde).
   - El `Build` del tag canceló el job de macOS; el mismo commit ya estaba cubierto por el `Build` de `main`.
+  - Los tags ya no ejecutan `Build`; `release.yml` repite la verificación en Ubuntu antes de firmar y publicar.
 
 ### P2.9 — API obsoleta en Marketplace
 
@@ -237,6 +238,8 @@ Seguimiento de la revisión de la versión **1.5.0**.
 **Estado:** implementado y usado en la release 1.5.0 · **Versión:** 1.4.1 / 1.5.0
 
 - [x] Añadir un workflow disparado por tags `v*` (`.github/workflows/release.yml`).
+- [x] Evitar el build duplicado en tags: `build.yml` cubre `main`, PR y schedule; los tags solo ejecutan `release.yml`
+  (2026-12-10).
 - [x] Ejecutar `buildPlugin`, `signPlugin`, `verifyPluginSignature` y `verifyPlugin`.
 - [x] Publicar el ZIP firmado y su hash en la release de GitHub.
 - [x] Publicar automáticamente en Marketplace con `publishPlugin` y el secreto `PUBLISH_TOKEN`.

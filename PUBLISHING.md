@@ -329,10 +329,11 @@ Necesita un **Environment** llamado `release` con revisores y los secretos `CERT
 5. Adjunta `IndentScope-<version>-signed.zip` y su `.sha256`.
 6. Publica la release.
 
-El workflow `.github/workflows/build.yml` compila, ejecuta los tests, ktlint y la cobertura en Ubuntu, macOS y Windows,
-valida el wrapper de Gradle en cada push y pull request, y publica el ZIP y el informe de cobertura como artefactos. La
-verificación de compatibilidad se ejecuta en tags `v*`, en cada push a `main`, semanalmente y bajo demanda; el job
-programado incluye Android Studio.
+El workflow `.github/workflows/build.yml` compila, ejecuta los tests, ktlint y la cobertura en Ubuntu, macOS y Windows
+en cada push a `main`, pull request y ejecución manual; valida el wrapper de Gradle y publica el ZIP y el informe de
+cobertura como artefactos. La verificación de compatibilidad se ejecuta en cada push a `main`, semanalmente y bajo
+demanda; el job programado incluye Android Studio. Los tags `v*` los cubre el workflow de release, que repite el build,
+los tests, la cobertura y la verificación (incluida Android Studio) antes de firmar y publicar.
 
 ## 8. Publicar en JetBrains Marketplace
 
