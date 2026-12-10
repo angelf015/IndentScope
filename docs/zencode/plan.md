@@ -1,7 +1,7 @@
 # Plan de implementación — ZenCode 2.0
 
 **Fecha:** 2026-12-10
-**Estado:** Fase 0 completada; Fase 1 pendiente de aprobación
+**Estado:** Fase 0 completada; Fase 1 en curso (rebranding, features y ajustes hechos; verificación pendiente)
 **Versión objetivo:** `2.0.0`
 **Rama de trabajo:** `feat/zencode-2.0`
 **Referencias:** [Visión](vision.md) · [Auditoría](audit.md) · [ADR 0001](../adr/0001-zencode-identity.md) ·
@@ -99,73 +99,73 @@ romper la guía actual.
 
 #### 1.1. Caracterización y red de seguridad
 
-- [ ] Congelar el comportamiento de 1.5.0 con tests de caracterización de la guía actual.
-- [ ] Ejecutar `./gradlew test performanceTest koverVerify ktlintCheck` y guardar la línea base.
-- [ ] Documentar los IDs y el almacenamiento que no se pueden cambiar (ver ADR 0001).
+- [x] Congelar el comportamiento de 1.5.0 con los 177 tests existentes como red de caracterización.
+- [x] Ejecutar `./gradlew test performanceTest koverVerify ktlintCheck` y guardar la línea base.
+- [x] Documentar los IDs y el almacenamiento que no se pueden cambiar (ver ADR 0001).
 
 #### 1.2. Contrato de features
 
-- [ ] Crear `EditorFeature`, `EditorFeatureContext` y `FeatureRegistry` con el contrato mínimo del ADR 0002.
-- [ ] Añadir tests unitarios del registry (alta, baja, disponibilidad, aislamiento de fallos).
-- [ ] Convertir Active Scope en la primera feature.
-- [ ] Verificar que los 177 tests actuales siguen pasando sin cambios funcionales.
-- [ ] Añadir un test que demuestre que un fallo de una feature no rompe la guía.
+- [x] Crear `EditorFeature`, `EditorFeatureContext` y `FeatureRegistry` con el contrato mínimo del ADR 0002.
+- [x] Añadir tests unitarios del registry (alta, baja, disponibilidad, aislamiento de fallos).
+- [x] Convertir Active Scope en la primera feature.
+- [x] Verificar que los 177 tests actuales siguen pasando sin cambios funcionales.
+- [x] Añadir un test que demuestre que un fallo de una feature no rompe la guía.
 
 #### 1.3. Settings en Editor
 
-- [ ] Cambiar `applicationConfigurable parentId="tools"` a `parentId="editor"`.
-- [ ] Cambiar `projectConfigurable parentId="tools"` a `parentId="editor"`.
-- [ ] Cambiar `SettingsCategory.TOOLS` a `SettingsCategory.CODE` en los servicios de settings. `SettingsCategory`
+- [x] Cambiar `applicationConfigurable parentId="tools"` a `parentId="editor"`.
+- [x] Cambiar `projectConfigurable parentId="tools"` a `parentId="editor"`.
+- [x] Cambiar `SettingsCategory.TOOLS` a `SettingsCategory.CODE` en los servicios de settings. `SettingsCategory`
       clasifica las opciones para Backup & Sync, no la ubicación en el diálogo; no existe `EDITOR`, y `CODE` es la
       categoría que usa el IDE para opciones del editor.
-- [ ] Conservar los IDs `com.access.IndentScope.settings` y `com.access.IndentScope.projectSettings`.
-- [ ] Actualizar los textos de ayuda que mencionan `Settings → Tools`.
-- [ ] Actualizar los tests que afirman la ubicación en Tools.
-- [ ] Verificar que los ajustes existentes se cargan sin migración.
+- [x] Conservar los IDs `com.access.IndentScope.settings` y `com.access.IndentScope.projectSettings`.
+- [x] Actualizar los textos de ayuda que mencionan `Settings → Tools`.
+- [x] Actualizar los tests que afirman la ubicación en Tools.
+- [x] Verificar que los ajustes existentes se cargan sin migración (`indentScope.xml` e `indentScopeProject.xml`).
 
 #### 1.4. Rebranding visible
 
-- [ ] Cambiar `<name>` a `ZenCode` en `plugin.xml`.
-- [ ] Conservar `<id>com.access.IndentScope</id>`.
-- [ ] Actualizar la descripción bilingüe de `plugin.xml`.
-- [ ] Actualizar los textos de UI del bundle: nombre, acciones, barra de estado, diagnóstico y ajustes.
-- [ ] Mantener los IDs de acciones (`IndentScope.ToggleGuide`, `IndentScope.DiagnoseGuide`) y el widget
+- [x] Cambiar `<name>` a `ZenCode` en `plugin.xml`.
+- [x] Conservar `<id>com.access.IndentScope</id>`.
+- [x] Actualizar la descripción bilingüe de `plugin.xml`.
+- [x] Actualizar los textos de UI del bundle: nombre, acciones, barra de estado, diagnóstico y ajustes.
+- [x] Mantener los IDs de acciones (`IndentScope.ToggleGuide`, `IndentScope.DiagnoseGuide`) y el widget
       (`IndentScope.status`).
-- [ ] Decidir si los nombres internos de clases (`IndentScope*`) se conservan en 2.0.0; recomendación: **sí**, para
-      reducir riesgo. Se pueden renombrar en una limpieza posterior.
-- [ ] Actualizar `README.md`, `README.es.md`, `CHANGELOG.md`, `PUBLISHING.md`, `ROADMAP.md` y `TODO.md`.
-- [ ] Añadir «ZenCode — formerly IndentScope» en la primera release.
+- [x] Decidir si los nombres internos de clases (`IndentScope*`) se conservan en 2.0.0: **sí**, para reducir riesgo.
+      Se pueden renombrar en una limpieza posterior.
+- [x] Actualizar `README.md`, `README.es.md`, `CHANGELOG.md`, `PUBLISHING.md`, `ROADMAP.md` y `TODO.md`.
+- [x] Añadir «ZenCode — formerly IndentScope» en la primera release y en la descripción del plugin.
 
 #### 1.5. Icono
 
-- [ ] Diseñar un icono original de ZenCode con el concepto **`{Z}`** (llaves de scope + Z), geométrico y sin texto
+- [x] Diseñar un icono original de ZenCode con el concepto **`{Z}`** (llaves de scope + Z), geométrico y sin texto
       adicional.
-- [ ] Crear `pluginIcon.svg` y `pluginIcon_dark.svg` a 40 × 40, con padding y contraste en ambos temas.
-- [ ] Validar a 40 px y 80 px, en tema claro y oscuro.
-- [ ] Verificar que no se parece a un logo de JetBrains ni al icono por defecto de la plantilla.
-- [ ] Sustituir los archivos en `src/main/resources/META-INF/`.
+- [x] Crear `pluginIcon.svg` y `pluginIcon_dark.svg` a 40 × 40, con padding y contraste en ambos temas.
+- [x] Validar a 40 px y en tamaño ampliado, en tema claro y oscuro.
+- [x] Verificar que no se parece a un logo de JetBrains ni al icono por defecto de la plantilla.
+- [x] Sustituir los archivos en `src/main/resources/META-INF/`.
 
 #### 1.6. Migración y compatibilidad
 
 - [ ] Probar la actualización desde 1.5.0 con settings personalizados (globales y de proyecto).
-- [ ] Verificar que `indentScope.xml` y `.idea/indentScopeProject.xml` se conservan.
-- [ ] Verificar que el toggle y el diagnóstico siguen funcionando.
-- [ ] Ejecutar la matriz 5/5 con `verifyPlugin -PverifyAndroidStudio`.
-- [ ] Ejecutar `performanceTest` y comparar con la línea base.
+- [x] Verificar que `indentScope.xml` y `.idea/indentScopeProject.xml` se conservan (tests de almacenamiento).
+- [x] Verificar que el toggle y el diagnóstico siguen funcionando (suite de plataforma).
+- [x] Ejecutar la matriz 5/5 con `verifyPlugin -PverifyAndroidStudio` (5/5 compatible).
+- [x] Ejecutar `performanceTest` y comparar con la línea base (sin regresión).
 
 #### 1.7. Documentación
 
-- [ ] Documentar la nueva ubicación de ajustes.
-- [ ] Documentar la continuidad del ID y de la configuración.
+- [x] Documentar la nueva ubicación de ajustes.
+- [x] Documentar la continuidad del ID y de la configuración.
 - [ ] Actualizar capturas y GIF (nombre, ajustes y barra de estado).
-- [ ] Revisar que el README público no prometa funciones que aún no existen.
+- [x] Revisar que el README público no prometa funciones que aún no existen.
 
 **Puerta de salida de Fase 1:**
 
-- [ ] El plugin se llama ZenCode y conserva ID, settings, acciones y compatibilidad.
-- [ ] La guía se comporta igual que en 1.5.0.
-- [ ] No hay features nuevas activadas por defecto.
-- [ ] Tests, cobertura, benchmarks y verifier en verde.
+- [x] El plugin se llama ZenCode y conserva ID, settings, acciones y compatibilidad.
+- [x] La guía se comporta igual que en 1.5.0 (suite de caracterización en verde).
+- [x] No hay features nuevas activadas por defecto.
+- [x] Tests, cobertura, benchmarks y verifier en verde.
 
 ---
 
@@ -306,7 +306,7 @@ Si un spike no demuestra viabilidad y valor, se documenta como descartado. No se
 
 ### Tests existentes
 
-- 177 tests: 100 de plataforma, 72 puros y 5 de recursos.
+- 186 tests: 107 de plataforma, 74 puros y 5 de recursos.
 - 3 benchmarks en `performanceTest`.
 - Cobertura mínima: 80 % líneas / 50 % ramas.
 

@@ -1,8 +1,20 @@
 <!-- Keep a Changelog guide -> https://keepachangelog.com -->
 
-# IndentScope Changelog
+# ZenCode Changelog
 
 ## [Unreleased]
+
+### Added
+
+- Internal `EditorFeature` / `FeatureRegistry` architecture with a scope-analysis cache shared by editor features. The
+  existing guide is now the first feature and keeps the same behavior.
+
+### Changed
+
+- The plugin is now **ZenCode** (formerly IndentScope). The plugin ID `com.access.IndentScope`, the settings files, the
+  action IDs and the status-bar widget ID are unchanged, so existing installations upgrade in place.
+- Settings moved to **Settings → Editor → ZenCode** and **Settings → Editor → ZenCode (Project)**.
+- New `{Z}` plugin icon with light and dark variants.
 
 ## [1.5.0] - 2026-12-07
 

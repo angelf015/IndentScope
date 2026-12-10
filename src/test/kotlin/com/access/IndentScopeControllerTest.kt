@@ -25,6 +25,16 @@ class IndentScopeControllerTest : IndentScopePlatformTestBase() {
             document.documentElement.getAttribute("require-restart"),
         )
         assertEquals(
+            "The public plugin name must be ZenCode",
+            "ZenCode",
+            document.getElementsByTagName("name").item(0).textContent,
+        )
+        assertEquals(
+            "The plugin ID must stay stable across the rebranding",
+            "com.access.IndentScope",
+            document.getElementsByTagName("id").item(0).textContent,
+        )
+        assertEquals(
             "Settings must be registered under Editor",
             1,
             document.getElementsByTagName("applicationConfigurable").length,
@@ -35,6 +45,11 @@ class IndentScopeControllerTest : IndentScopePlatformTestBase() {
                 .getAttribute("parentId"),
         )
         assertEquals(
+            "com.access.IndentScope.settings",
+            (document.getElementsByTagName("applicationConfigurable").item(0) as org.w3c.dom.Element)
+                .getAttribute("id"),
+        )
+        assertEquals(
             "The project override must be registered under Editor",
             1,
             document.getElementsByTagName("projectConfigurable").length,
@@ -43,6 +58,11 @@ class IndentScopeControllerTest : IndentScopePlatformTestBase() {
             "editor",
             (document.getElementsByTagName("projectConfigurable").item(0) as org.w3c.dom.Element)
                 .getAttribute("parentId"),
+        )
+        assertEquals(
+            "com.access.IndentScope.projectSettings",
+            (document.getElementsByTagName("projectConfigurable").item(0) as org.w3c.dom.Element)
+                .getAttribute("id"),
         )
         assertEquals(
             "The color settings page must be registered",

@@ -17,7 +17,7 @@ público hasta que el producto esté implementado y verificado.
 ## Estado
 
 - **Fase 0:** completada (auditoría, ADR, plan).
-- **Fase 1:** pendiente de aprobación.
+- **Fase 1:** en curso; rebranding, features y ajustes hechos, verificación de migración pendiente.
 - **Versión objetivo:** 2.0.0.
 - **Publicación:** ninguna hasta pasar la puerta de release de 2.0.0.
 

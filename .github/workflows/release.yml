@@ -84,8 +84,8 @@ jobs:
             echo "The signed ZIP was not generated" >&2
             exit 1
           fi
-          cp "$SIGNED_ZIP" "IndentScope-$VERSION-signed.zip"
-          sha256sum "IndentScope-$VERSION-signed.zip" > "IndentScope-$VERSION-signed.zip.sha256"
+          cp "$SIGNED_ZIP" "ZenCode-$VERSION-signed.zip"
+          sha256sum "ZenCode-$VERSION-signed.zip" > "ZenCode-$VERSION-signed.zip.sha256"
           awk -v version="$VERSION" '
             $0 ~ "^## \\[" version "\\]" { in_section = 1; next }
             in_section && /^## \[/ { in_section = 0 }
@@ -99,20 +99,20 @@ jobs:
       - name: Create GitHub release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          name: IndentScope ${{ env.VERSION }}
+          name: ZenCode ${{ env.VERSION }}
           body_path: release-notes.md
           files: |
-            IndentScope-${{ env.VERSION }}-signed.zip
-            IndentScope-${{ env.VERSION }}-signed.zip.sha256
+            ZenCode-${{ env.VERSION }}-signed.zip
+            ZenCode-${{ env.VERSION }}-signed.zip.sha256
           fail_on_unmatched_files: true
 
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: IndentScope-${{ env.VERSION }}-signed
+          name: ZenCode-${{ env.VERSION }}-signed
           path: |
-            IndentScope-${{ env.VERSION }}-signed.zip
-            IndentScope-${{ env.VERSION }}-signed.zip.sha256
+            ZenCode-${{ env.VERSION }}-signed.zip
+            ZenCode-${{ env.VERSION }}-signed.zip.sha256
           if-no-files-found: error
 
   # The release environment must define PUBLISH_TOKEN, a permanent JetBrains

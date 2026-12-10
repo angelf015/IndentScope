@@ -238,6 +238,24 @@ class IndentScopeSettingsTest : IndentScopePlatformTestBase() {
         }
     }
 
+    fun testApplicationStorageKeepsIndentScopeFile() {
+        val annotation = IndentScopeSettings::class.java.getAnnotation(
+            com.intellij.openapi.components.State::class.java,
+        )
+        assertNotNull("Global settings must declare a persistent state", annotation)
+        assertEquals("IndentScopeSettings", annotation!!.name)
+        assertEquals(
+            "The global settings must stay in indentScope.xml for a transparent upgrade",
+            listOf("indentScope.xml"),
+            annotation.storages.map { it.value },
+        )
+        assertEquals(
+            "Editor settings belong to the CODE Backup & Sync category",
+            com.intellij.openapi.components.SettingsCategory.CODE,
+            annotation.category,
+        )
+    }
+
     fun testProjectStorageTargetsProjectFile() {
         val annotation = IndentScopeProjectSettings::class.java.getAnnotation(
             com.intellij.openapi.components.State::class.java,
@@ -304,7 +322,7 @@ class IndentScopeSettingsTest : IndentScopePlatformTestBase() {
     fun testProjectConfigurableCanBeCreated() {
         val configurable = IndentScopeProjectConfigurable(project)
         assertEquals("com.access.IndentScope.projectSettings", configurable.id)
-        assertEquals("IndentScope (Project)", configurable.displayName)
+        assertEquals("ZenCode (Project)", configurable.displayName)
 
         val component = configurable.createComponent()
         assertNotNull(component)
@@ -610,7 +628,7 @@ class IndentScopeSettingsTest : IndentScopePlatformTestBase() {
     fun testSettingsConfigurableCanBeCreated() {
         val configurable = IndentScopeConfigurable()
         assertEquals("com.access.IndentScope.settings", configurable.id)
-        assertEquals("IndentScope", configurable.displayName)
+        assertEquals("ZenCode", configurable.displayName)
 
         val component = configurable.createComponent()
         assertNotNull(component)
@@ -620,7 +638,7 @@ class IndentScopeSettingsTest : IndentScopePlatformTestBase() {
 
     fun testColorSettingsPageExposesGuideColor() {
         val page = IndentScopeColorSettingsPage()
-        assertEquals("IndentScope", page.displayName)
+        assertEquals("ZenCode", page.displayName)
         assertEquals(1, page.attributeDescriptors.size)
         assertTrue(
             "The demo text must use the guide highlighting tag",

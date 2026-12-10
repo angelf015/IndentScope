@@ -131,10 +131,10 @@ refactor para «mejorar» la guía actual; eso se hará en una fase posterior si
 
 ## Criterios de aceptación de la Fase 1
 
-- [ ] `EditorFeature` y `FeatureRegistry` existen con el contrato mínimo acordado.
-- [ ] Active Scope es una feature y su comportamiento es equivalente al de 1.5.0.
-- [ ] Los 177 tests actuales pasan; se añaden tests de la nueva capa.
-- [ ] No hay regresión en `performanceTest`.
-- [ ] Las features nuevas están desactivadas por defecto.
-- [ ] Un fallo de una feature no rompe la guía actual.
-- [ ] El diagnóstico sigue explicando el estado de la guía.
+- [x] `EditorFeature` y `FeatureRegistry` existen con el contrato mínimo acordado.
+- [x] Active Scope es una feature y su comportamiento es equivalente al de 1.5.0.
+- [x] Los 177 tests actuales pasan; la suite sube a 186 con los tests de la nueva capa.
+- [x] No hay regresión en `performanceTest`.
+- [x] Las features nuevas están desactivadas por defecto; la única feature actual conserva el comportamiento de 1.5.0.
+- [x] Un fallo de una feature no rompe la guía actual.
+- [x] El diagnóstico sigue explicando el estado de la guía.

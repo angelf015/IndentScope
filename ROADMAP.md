@@ -31,6 +31,16 @@ the issue tracker.
   `language-request` issues and Marketplace reviews; expand when there are at least five independent requests or a
   clear recurring pattern.
 
+## 2.0.0 — ZenCode (in progress)
+
+- Rename the visible plugin to **ZenCode** with a new `{Z}` icon while keeping the plugin ID, settings files and action
+  IDs stable, so existing installations and IdeaVim mappings keep working.
+- Move the settings to **Settings → Editor → ZenCode** and **Settings → Editor → ZenCode (Project)**.
+- Introduce the internal editor-feature architecture and share one scope analysis between features.
+- Add **Scope Highlight** and **Scope Navigation** as opt-in features built on the existing detector.
+- Keep semantic features such as Method Focus and Context Highlight for 2.1.0, where they can use an optional PSI
+  provider per language. Smart Folding follows the same staged approach.
+
 ## Later
 
 - Optional diagnostics panel that explains the selected scope, the disabled scope types and the project inheritance

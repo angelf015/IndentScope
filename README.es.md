@@ -1,14 +1,18 @@
-# IndentScope
+# ZenCode
 
 [English](README.md) · **Español**
 
 [![Build](https://github.com/angelf015/IndentScope/actions/workflows/build.yml/badge.svg)](https://github.com/angelf015/IndentScope/actions/workflows/build.yml)
-[![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/35438-indentscope.svg)](https://plugins.jetbrains.com/plugin/35438-indentscope)
-[![Descargas](https://img.shields.io/jetbrains/plugin/d/35438-indentscope.svg)](https://plugins.jetbrains.com/plugin/35438-indentscope)
+[![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/35438.svg)](https://plugins.jetbrains.com/plugin/35438)
+[![Descargas](https://img.shields.io/jetbrains/plugin/d/35438.svg)](https://plugins.jetbrains.com/plugin/35438)
 [![Licencia: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 Plugin de la plataforma IntelliJ que resalta la guía de indentación del **ámbito actual** con un corchete redondeado y
 oculta las guías de indentación nativas mientras está activo.
+
+ZenCode 2.0 es el nuevo nombre de IndentScope. El ID del plugin, los archivos de configuración y los IDs de las acciones
+conservan sus nombres originales, así que las instalaciones existentes se actualizan en el sitio y los atajos de IdeaVim
+siguen funcionando.
 
 La guía empieza en la línea que abre el ámbito y termina en su cierre, por lo que funciona con bloques, paréntesis de
 varias líneas y corchetes de varias líneas:
@@ -24,7 +28,7 @@ fun main() {
 
 ## Demostración
 
-![Demostración de IndentScope: la guía redondeada sigue al cursor por ámbitos anidados](docs/images/demo.gif)
+![Demostración de ZenCode: la guía redondeada sigue al cursor por ámbitos anidados](docs/images/demo.gif)
 
 La demostración mueve el cursor por los ámbitos de un método `TicketResponse create(...)`. La guía redondeada sigue el
 ámbito habilitado más interno que contiene el cursor, y las guías nativas permanecen ocultas mientras la guía
@@ -74,12 +78,12 @@ personalizada está activa.
 - Reutiliza el análisis del ámbito y el resaltador mientras el documento y el ámbito no cambian, lo que mantiene ágil la
   edición de archivos grandes.
 - Los editores de consola, de diferencias y de vista previa son superficies opcionales.
-- Panel de ajustes en **Ajustes → Editor → IndentScope** para el comportamiento y la apariencia.
+- Panel de ajustes en **Ajustes → Editor → ZenCode** para el comportamiento y la apariencia.
 - Preajustes de apariencia (Predeterminado, Compacto, Alto contraste) y opacidad ajustable de la guía.
 - Configuración opcional por proyecto con herencia de la configuración global.
 - Color de la guía adaptado al tema y personalizable por esquema de colores.
 - Widget en la barra de estado para activar o desactivar la guía rápidamente.
-- Diagnóstico integrado en **Herramientas → ¿Por qué no se muestra la guía de IndentScope?** que enumera las
+- Diagnóstico integrado en **Herramientas → ¿Por qué no se muestra la guía de ZenCode?** que enumera las
   comprobaciones de ajustes, tipo de editor, ámbito, pliegues y herencia del proyecto, con un informe copiable para
   las incidencias.
 - Interfaz en inglés y español.
@@ -89,15 +93,15 @@ personalizada está activa.
 Desde el IDE:
 
 1. Abre **Ajustes → Plugins → Marketplace**.
-2. Busca **IndentScope** y pulsa **Instalar**.
+2. Busca **ZenCode** y pulsa **Instalar**.
 3. Reinicia el IDE cuando se solicite. El reinicio es necesario para que el plugin se active.
 
-También puedes abrir directamente la [página de Marketplace](https://plugins.jetbrains.com/plugin/35438-indentscope).
+También puedes abrir directamente la [página de Marketplace](https://plugins.jetbrains.com/plugin/35438).
 
 Desde un ZIP descargado:
 
-1. Descarga `IndentScope-<version>-signed.zip` desde la
-   [página de versiones de Marketplace](https://plugins.jetbrains.com/plugin/35438-indentscope/versions) o desde la
+1. Descarga `ZenCode-<version>-signed.zip` desde la
+   [página de versiones de Marketplace](https://plugins.jetbrains.com/plugin/35438/versions) o desde la
    [última release de GitHub](https://github.com/angelf015/IndentScope/releases/latest), y comprueba su SHA-256 cuando la
    release publique uno.
 2. Abre **Ajustes → Plugins**, pulsa el icono de engranaje → **Instalar plugin desde el disco...** y selecciona el ZIP.
@@ -109,9 +113,9 @@ La función se puede desactivar globalmente, por ejemplo durante una presentaci�
 
 | Acción | macOS | Windows / Linux |
 | --- | --- | --- |
-| Activar o desactivar la guía de IndentScope | `Cmd+Option+G` | `Ctrl+Alt+G` |
+| Activar o desactivar la guía de ZenCode | `Cmd+Option+G` | `Ctrl+Alt+G` |
 
-También está disponible en **Ver → Apariencia → Guía de IndentScope** y en **Buscar acción** (`Cmd+Shift+A` /
+También está disponible en **Ver → Apariencia → Guía de ZenCode** y en **Buscar acción** (`Cmd+Shift+A` /
 `Ctrl+Shift+A`).
 
 - El estado global se conserva entre reinicios del IDE.
@@ -121,16 +125,16 @@ También está disponible en **Ver → Apariencia → Guía de IndentScope** y e
 - Mientras está desactivada no se analiza ningún ámbito.
 - Los atajos se pueden reasignar en **Ajustes → Keymap**.
 
-La barra de estado también muestra un widget **IndentScope**: haz clic para activar o desactivar la guía, o escóndelo
+La barra de estado también muestra un widget **ZenCode**: haz clic para activar o desactivar la guía, o escóndelo
 desde la configuración de la barra de estado como cualquier otro widget.
 
 ## Ajustes
 
-Abre **Ajustes → Editor → IndentScope** para personalizar el plugin:
+Abre **Ajustes → Editor → ZenCode** para personalizar el plugin:
 
 | Ajuste | Valor predeterminado | Descripción |
 | --- | --- | --- |
-| Activar la guía de IndentScope | Activado | Interruptor global, equivalente a la acción y al widget de la barra de estado. |
+| Activar la guía de ZenCode | Activado | Interruptor global, equivalente a la acción y al widget de la barra de estado. |
 | Mantener visibles las guías de indentación nativas | Desactivado | Dibuja la guía personalizada sin ocultar las guías de indentación del IDE. |
 | Mostrar la guía solo en el editor activo | Desactivado | Útil con editores divididos: solo el panel con el foco muestra la guía personalizada. |
 | Mostrar la guía para ámbitos que empiezan en la columna 0 | Desactivado | Dibuja guías para ámbitos cuyo inicio está en la columna 0, como DTO de nivel superior. |
@@ -160,9 +164,9 @@ posición y opacidad, por lo que el grosor y el contraste importan más que el t
 
 ### Configuración del proyecto
 
-Abre **Ajustes → Editor → IndentScope (proyecto)** para configurar un proyecto concreto:
+Abre **Ajustes → Editor → ZenCode (proyecto)** para configurar un proyecto concreto:
 
-- **Usar la configuración global de IndentScope** está activado por defecto, así que el proyecto sigue el panel global.
+- **Usar la configuración global de ZenCode** está activado por defecto, así que el proyecto sigue el panel global.
 - Mientras el proyecto hereda, los controles muestran los valores globales actuales. Esa instantánea todavía no se guarda
   como configuración propia.
 - Desactiva la herencia para habilitar una configuración propia completa. La configuración empieza por los valores que
@@ -206,11 +210,11 @@ defecto y se asienta de inmediato cuando cambian el documento o los ajustes.
 ### Color de la guía
 
 Sin un color personalizado, la guía sigue el esquema de colores activo. Puedes cambiarla en
-**Ajustes → Editor → Esquema de colores → IndentScope**, donde respeta el tema actual y sus variantes clara y oscura.
+**Ajustes → Editor → Esquema de colores → ZenCode**, donde respeta el tema actual y sus variantes clara y oscura.
 El orden de resolución es:
 
-1. Color personalizado de **Ajustes → Editor → IndentScope**.
-2. Color **Guía de IndentScope** del esquema de colores activo.
+1. Color personalizado de **Ajustes → Editor → ZenCode**.
+2. Color **Guía de ZenCode** del esquema de colores activo.
 3. Color de guía de indentación seleccionada del esquema.
 4. Color de guía de indentación normal del esquema.
 
@@ -262,7 +266,7 @@ matriz antes de cada release.
 
 ## Limitaciones conocidas
 
-- Por defecto, IndentScope dibuja una guía cada vez: el ámbito habilitado más interno que contiene el cursor primario.
+- Por defecto, ZenCode dibuja una guía cada vez: el ámbito habilitado más interno que contiene el cursor primario.
   Activa **Mostrar ámbitos contenedores** para dibujar también los ámbitos padres; los cursores adicionales siguen
   generando una sola cadena.
 - Los ámbitos que empiezan en la columna 0 son opcionales. Activa **Mostrar la guía para ámbitos que empiezan en la
@@ -282,16 +286,16 @@ matriz antes de cada release.
 
 Si la guía no aparece:
 
-1. Abre **Herramientas → ¿Por qué no se muestra la guía de IndentScope?**. El diagnóstico enumera todas las
+1. Abre **Herramientas → ¿Por qué no se muestra la guía de ZenCode?**. El diagnóstico enumera todas las
    comprobaciones que pueden ocultar la guía y señala el ajuste o estado del editor que hay que cambiar. Usa **Copiar**
    para poner en el portapapeles el informe con las versiones del IDE y del plugin y los ajustes relevantes del editor.
-2. Comprueba el widget de la barra de estado o **Ver → Apariencia → Guía de IndentScope**; puede estar desactivada para el
+2. Comprueba el widget de la barra de estado o **Ver → Apariencia → Guía de ZenCode**; puede estar desactivada para el
    proyecto actual.
 3. Los ámbitos de columna 0 son opcionales. Activa **Mostrar la guía para ámbitos que empiezan en la columna 0**.
-4. Asegúrate de que el tipo de ámbito actual está activado en **Ajustes → Editor → IndentScope → Tipos de ámbito**.
+4. Asegúrate de que el tipo de ámbito actual está activado en **Ajustes → Editor → ZenCode → Tipos de ámbito**.
    Al menos un tipo debe permanecer activo.
-5. En un proyecto con configuración propia, abre **Ajustes → Editor → IndentScope (proyecto)** y confirma que **Usar
-   la configuración global de IndentScope** no está ocultando otra configuración del proyecto.
+5. En un proyecto con configuración propia, abre **Ajustes → Editor → ZenCode (proyecto)** y confirma que **Usar
+   la configuración global de ZenCode** no está ocultando otra configuración del proyecto.
 6. Un pliegue contraído que contiene la línea de apertura o la de cierre oculta la guía por diseño; despliega el pliegue.
 7. Los archivos generados muy grandes pueden superar el límite de seguridad del análisis y no mostrar guía de forma
    intencionada.
@@ -309,16 +313,16 @@ Requisitos: JDK 21. El wrapper de Gradle descarga el resto y la compilación dec
 ```
 
 La tarea `build` también ejecuta ktlint a través del ciclo de vida `check`. El ZIP instalable se genera como
-`build/distributions/IndentScope-<version>.zip`; la firma añade el sufijo `-signed`, y ese archivo firmado es el artefacto
+`build/distributions/ZenCode-<version>.zip`; la firma añade el sufijo `-signed`, y ese archivo firmado es el artefacto
 de release:
 
 ```
-build/distributions/IndentScope-<version>-signed.zip
+build/distributions/ZenCode-<version>-signed.zip
 ```
 
 Instálalo desde **Ajustes → Plugins → Instalar plugin desde el disco**.
 
-IndentScope declara `require-restart="true"`, así que el IDE siempre pide un reinicio después de instalarlo,
+ZenCode declara `require-restart="true"`, así que el IDE siempre pide un reinicio después de instalarlo,
 actualizarlo o desinstalarlo. Reinicia cuando se solicite: la guía estará activa inmediatamente después.
 
 Para ejecutar un IDE sandbox con el plugin instalado:
@@ -374,7 +378,7 @@ entorno y el informe del diagnóstico.
 Las pruebas puras cubren el detector de ámbitos, la visibilidad de pliegues, el filtrado por tipo de editor, la
 segmentación de rutas con ajuste de línea y la geometría de la guía sin arrancar el IDE. Una prueba de recursos comprueba
 la paridad de claves, los marcadores y la ausencia de valores vacíos en inglés y español. El conjunto tiene actualmente
-**177 pruebas** (100 de plataforma/integración, 72 puras y 5 de recursos). Los benchmarks de archivos grandes viven en un
+**186 pruebas** (107 de plataforma/integración, 74 puras y 5 de recursos). Los benchmarks de archivos grandes viven en un
 source set separado, `performanceTest`, con **3 pruebas**:
 
 ```bash
@@ -407,18 +411,22 @@ Las reglas de formato compartidas por IntelliJ IDEA y ktlint están en `.editorc
 ```
 src/main/kotlin/
 ├── CurrentScopeIndentGuideFactoryListener.kt  Listener de fábrica de editores
+├── EditorFeature.kt                           Contrato mínimo y contexto de una feature de editor
+├── FeatureRegistry.kt                         Creación, aislamiento y ciclo de vida de features
+├── ActiveScopeFeature.kt                      La guía actual como primera feature
 ├── CurrentScopeIndentGuideController.kt       Estado por editor, ciclo de vida y actualizaciones
 ├── ActiveIndentGuideRenderer.kt               Renderer del resaltador y geometría redondeada
-├── ScopeAnalysis.kt                           Detector e índice de corchetes por instantánea del documento
+├── ScopeAnalysis.kt                           Detector e índice de corchetes de una instantánea
+├── ScopeAnalysisCache.kt                      Caché por editor compartida entre features
 ├── BracketScanner.kt                          Escáner de corchetes y fallback de texto plano
 ├── TextBracketIndex.kt                        Índice léxico y de corchetes en una pasada
 ├── ScopeDetector.kt                           Resolución pura de ámbitos, mapa de líneas y modelo de guía
 ├── GuideRobustness.kt                         Ayudas de visibilidad para pliegues, editores y ajuste de línea
 ├── GuideDiagnostics.kt                         Comprobaciones puras del diálogo «por qué no se ve la guía»
 ├── ExplainIndentScopeGuideAction.kt            Acción de Herramientas y diálogo de diagnóstico
-├── IndentScopeService.kt                      Servicio de aplicación: controladores y refresco
+├── IndentScopeService.kt                      Servicio de aplicación: feature sets y refresco
 ├── IndentScopeSettings.kt                     Ajustes persistidos, normalización y migración heredada
-├── IndentScopeConfigurable.kt                 Panel Ajustes → Editor → IndentScope
+├── IndentScopeConfigurable.kt                 Panel Ajustes → Editor → ZenCode
 ├── IndentScopeColors.kt                       Clave de color y resolución según el tema
 ├── IndentScopeColorSettingsPage.kt            Página Ajustes → Editor → Esquema de colores
 ├── IndentScopeStatusBarWidgetFactory.kt       Fábrica del widget de la barra de estado
@@ -452,6 +460,7 @@ src/test/kotlin/com/access/
 ├── IndentScopeColorsTest.kt                   Pruebas puras de resolución de color
 ├── GuideDiagnosticsTest.kt                    Pruebas puras de las comprobaciones del diagnóstico
 ├── ScopeDetectorTest.kt                       Pruebas puras del detector y la visibilidad
+├── PluginIconTest.kt                          Dimensiones y glifo de los iconos
 └── IndentScopeBundleTest.kt                   Pruebas de recursos en inglés y español
 
 src/performanceTest/kotlin/com/access/
@@ -460,7 +469,7 @@ src/performanceTest/kotlin/com/access/
 
 ## Soporte y enlaces
 
-- **Marketplace:** [IndentScope](https://plugins.jetbrains.com/plugin/35438-indentscope)
+- **Marketplace:** [ZenCode](https://plugins.jetbrains.com/plugin/35438)
 - **Documentación:** este README y [README.md](README.md)
 - **Incidencias y solicitudes de funciones:** [GitHub Issues](https://github.com/angelf015/IndentScope/issues)
 - **Versiones:** [GitHub Releases](https://github.com/angelf015/IndentScope/releases)

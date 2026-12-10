@@ -1,15 +1,16 @@
-# Publicar IndentScope
+# Publicar ZenCode
 
-Guía para publicar IndentScope en GitHub y en JetBrains Marketplace. Todos los comandos se ejecutan desde la raíz del
-repositorio.
+Guía para publicar ZenCode (anteriormente IndentScope) en GitHub y en JetBrains Marketplace. Todos los comandos se
+ejecutan desde la raíz del repositorio.
 
 > La versión **1.5.0** está publicada y aprobada en JetBrains Marketplace (2026-12-08). Esta guía queda preparada para
 > la siguiente versión: revisa que el número coincida con `gradle.properties` antes de usarla y no reutilices artefactos
 > de versiones anteriores. Sustituye `<version>` por el número real en los comandos y rutas.
 
 > El plugin está publicado en JetBrains Marketplace como **IndentScope** (ID `35438`, XML ID
-> `com.access.IndentScope`) con licencia Apache 2.0. Las siguientes versiones se suben como **actualización**, no como
-> plugin nuevo. El vendor y la organización se muestran como **NeoPlus**.
+> `com.access.IndentScope`) con licencia Apache 2.0. La versión 2.0.0 se publica como **actualización de la misma
+> ficha**, no como plugin nuevo, y cambia el nombre visible a **ZenCode**. El ID XML, el almacenamiento y los IDs de
+> acciones se conservan. El vendor y la organización se muestran como **NeoPlus**.
 
 > Release actual: `v1.5.0` (2026-12-07). ZIP firmado: `IndentScope-1.5.0-signed.zip`; SHA-256:
 > `205d6e906c4268df734751e9d1384e446e1ed9368b9c06a236b01185165c1f5f`.
@@ -23,7 +24,7 @@ plugin; el repositorio no contiene credenciales para cambiarlos.
 
 | Campo | Valor |
 | --- | --- |
-| Nombre | IndentScope |
+| Nombre | ZenCode (anteriormente IndentScope) |
 | Plugin ID | `35438` |
 | XML ID | `com.access.IndentScope` |
 | Vendor / organización | NeoPlus |
@@ -95,7 +96,7 @@ El IDE elige la variante oscura automáticamente. Ambos archivos deben viajar de
 compilar:
 
 ```bash
-unzip -l build/libs/IndentScope-<version>.jar | grep pluginIcon
+unzip -l build/libs/ZenCode-<version>.jar | grep pluginIcon
 ```
 
 Marketplace usa `pluginIcon.svg` como icono principal de la ficha.
@@ -115,7 +116,7 @@ Highlights the indentation guide of the current scope with a rounded bracket and
 ### Inglés (larga)
 
 ```
-IndentScope draws a rounded bracket on the indent guide of the scope that contains the caret, from the line that opens
+ZenCode (formerly IndentScope) draws a rounded bracket on the indent guide of the scope that contains the caret, from the line that opens
 the scope through its closing }, ) or ].
 
 It supports nested blocks, multi-line parentheses and brackets. Native indent guides are hidden only while the custom
@@ -125,13 +126,13 @@ and preview editors. Enclosing-scope guides are optional and dim each parent lev
 150 ms.
 
 Customize scope types, stroke width, corner radius, native-guide behavior, auxiliary editor types and the guide color in
-Settings → Editor → IndentScope. Global settings can be overridden per project with inheritance enabled by default. The
+Settings → Editor → ZenCode. Global settings can be overridden per project with inheritance enabled by default. The
 color is theme-aware and can also be changed in
-Settings → Editor → Color Scheme → IndentScope. If the guide is hidden, Tools → Why Is the IndentScope Guide Not
+Settings → Editor → Color Scheme → ZenCode. If the guide is hidden, Tools → Why Is the ZenCode Guide Not
 Shown? lists the setting or editor state that is preventing it. The status bar includes a quick toggle, and the UI is
 available in English and Spanish.
 
-Toggle it with Ctrl+Alt+G (Cmd+Option+G on macOS), from View → Appearance → IndentScope Guide, through the status-bar
+Toggle it with Ctrl+Alt+G (Cmd+Option+G on macOS), from View → Appearance → ZenCode Guide, through the status-bar
 widget, or with the stable IndentScope.ToggleGuide action ID in IdeaVim.
 
 Requires IntelliJ Platform 2025.2 (build 252) or newer. Verified with IntelliJ IDEA 2025.2.6.3, 2025.3.6.1, 2026.1.5,
@@ -150,7 +151,7 @@ Resalta con un corchete redondeado la guía de indentación del ámbito actual y
 ### Español (larga)
 
 ```
-IndentScope dibuja un corchete redondeado sobre la guía de indentación del ámbito que contiene el cursor, desde la línea
+ZenCode (anteriormente IndentScope) dibuja un corchete redondeado sobre la guía de indentación del ámbito que contiene el cursor, desde la línea
 que abre el ámbito hasta su cierre }, ) o ].
 
 Admite bloques anidados, paréntesis y corchetes de varias líneas. Las guías de indentación nativas se ocultan solo
@@ -160,13 +161,13 @@ aparecer opcionalmente en editores de consola, de diferencias y de vista previa.
 opcionales y atenúan cada nivel padre, y los cambios de ámbito pueden fundirse en 150 ms.
 
 Configura los tipos de ámbito, el grosor, el radio, el comportamiento de las guías nativas, los tipos de editor
-auxiliares y el color de la guía en Ajustes → Editor → IndentScope. La configuración global se puede sustituir por
+auxiliares y el color de la guía en Ajustes → Editor → ZenCode. La configuración global se puede sustituir por
 proyecto, con la herencia activada por defecto. El color se adapta al tema y también se puede cambiar en
-Ajustes → Editor → Esquema de colores → IndentScope. Si la guía no aparece, Herramientas → ¿Por qué no se muestra la
-guía de IndentScope? indica el ajuste o estado del editor que lo impide. La barra de estado incluye un interruptor
+Ajustes → Editor → Esquema de colores → ZenCode. Si la guía no aparece, Herramientas → ¿Por qué no se muestra la
+guía de ZenCode? indica el ajuste o estado del editor que lo impide. La barra de estado incluye un interruptor
 rápido y la interfaz está disponible en inglés y español.
 
-Actívala o desactívala con Ctrl+Alt+G (Cmd+Option+G en macOS), desde Ver → Apariencia → Guía de IndentScope, mediante el
+Actívala o desactívala con Ctrl+Alt+G (Cmd+Option+G en macOS), desde Ver → Apariencia → Guía de ZenCode, mediante el
 widget de la barra de estado o con el ID de acción estable IndentScope.ToggleGuide en IdeaVim.
 
 Requiere IntelliJ Platform 2025.2 (build 252) o posterior. Verificado con IntelliJ IDEA 2025.2.6.3, 2025.3.6.1,
@@ -217,13 +218,13 @@ reporta usos de API obsoleta ni interna en la matriz soportada.
 El ZIP se genera en:
 
 ```
-build/distributions/IndentScope-<version>.zip
+build/distributions/ZenCode-<version>.zip
 ```
 
 Al firmarlo se añade el sufijo `-signed`. Ese es el artefacto principal de la release:
 
 ```
-build/distributions/IndentScope-<version>-signed.zip
+build/distributions/ZenCode-<version>-signed.zip
 ```
 
 > `buildPlugin` sobrescribe esos archivos. Si conservas el ZIP de una versión ya publicada, copia el artefacto y su hash
@@ -284,7 +285,7 @@ Firma y verifica:
 Cuando `signPlugin` está configurado, el ZIP firmado se genera junto al original con el sufijo `-signed`:
 
 ```
-build/distributions/IndentScope-<version>-signed.zip
+build/distributions/ZenCode-<version>-signed.zip
 ```
 
 Ese es el archivo que sube el workflow a Marketplace o el que debes subir a mano. Si no quieres firmar todavía, sube el
@@ -308,7 +309,7 @@ git push origin main
 Crea la etiqueta y súbela:
 
 ```bash
-git tag -a v<version> -m "IndentScope <version>"
+git tag -a v<version> -m "ZenCode <version>"
 git push origin v<version>
 ```
 
@@ -324,9 +325,9 @@ Necesita un **Environment** llamado `release` con revisores y los secretos `CERT
 
 1. Abre **Releases → Draft a new release**.
 2. Selecciona la etiqueta `v<version>`.
-3. Título: `IndentScope <version>`.
+3. Título: `ZenCode <version>`.
 4. Pega la sección `[<version>]` de `CHANGELOG.md` como notas.
-5. Adjunta `IndentScope-<version>-signed.zip` y su `.sha256`.
+5. Adjunta `ZenCode-<version>-signed.zip` y su `.sha256`.
 6. Publica la release.
 
 El workflow `.github/workflows/build.yml` compila, ejecuta los tests, ktlint y la cobertura en Ubuntu, macOS y Windows
@@ -352,7 +353,7 @@ rechaza una segunda subida de la misma versión.
 Si prefieres subirla a mano:
 
 1. Inicia sesión en [JetBrains Marketplace](https://plugins.jetbrains.com/author/me) con tu JetBrains Account.
-2. Abre la página del plugin **IndentScope** y pulsa **Upload new version**.
+2. Abre la ficha existente **IndentScope** (que pasará a mostrarse como **ZenCode**) y pulsa **Upload new version**.
 3. Rellena el formulario de la versión:
    - **Version**: `<version>`
    - **Since build**: `252`
@@ -392,7 +393,7 @@ Cuando la versión esté aprobada:
 - [ ] Inspeccionar el ZIP: versión, change notes, `pluginIcon.svg`, `pluginIcon_dark.svg` y ausencia de `docs/images/`.
 - [ ] Comprobar que el repositorio no incluye un `.idea/indentScopeProject.xml` con ajustes locales del proyecto.
 - [ ] Firmar con `./gradlew signPlugin` y verificar con `./gradlew verifyPluginSignature`.
-- [ ] Publicar `IndentScope-<version>-signed.zip` junto a su `.sha256`.
+- [ ] Publicar `ZenCode-<version>-signed.zip` junto a su `.sha256`.
 - [ ] Actualizar capturas, GIF y README si cambió la interfaz.
 - [ ] Crear commit y tag `v<version>`; el workflow crea la release de GitHub.
 - [ ] Configurar `PUBLISH_TOKEN` en el environment `release`; el workflow sube el ZIP firmado a Marketplace.

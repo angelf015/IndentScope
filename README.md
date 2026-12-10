@@ -1,14 +1,17 @@
-# IndentScope
+# ZenCode
 
 **English** · [Español](README.es.md)
 
 [![Build](https://github.com/angelf015/IndentScope/actions/workflows/build.yml/badge.svg)](https://github.com/angelf015/IndentScope/actions/workflows/build.yml)
-[![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/35438-indentscope.svg)](https://plugins.jetbrains.com/plugin/35438-indentscope)
-[![Downloads](https://img.shields.io/jetbrains/plugin/d/35438-indentscope.svg)](https://plugins.jetbrains.com/plugin/35438-indentscope)
+[![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/35438.svg)](https://plugins.jetbrains.com/plugin/35438)
+[![Downloads](https://img.shields.io/jetbrains/plugin/d/35438.svg)](https://plugins.jetbrains.com/plugin/35438)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 IntelliJ Platform plugin that highlights the indent guide of the **current scope** with a rounded bracket and hides the
 native indent guides while it is active.
+
+ZenCode 2.0 is the new name of IndentScope. The plugin ID, settings files and action IDs keep their original names, so
+existing installations upgrade in place and existing IdeaVim mappings continue to work.
 
 The guide starts on the line that opens the scope and ends at its closing bracket, so it works with blocks, multi-line
 parentheses and multi-line brackets:
@@ -24,7 +27,7 @@ fun main() {
 
 ## Demo
 
-![IndentScope demo: the rounded guide follows the caret through nested scopes](docs/images/demo.gif)
+![ZenCode demo: the rounded guide follows the caret through nested scopes](docs/images/demo.gif)
 
 The demo moves the caret through the scopes of a `TicketResponse create(...)` method. The rounded guide follows the
 innermost enabled scope that contains the caret, and native indent guides stay hidden while the custom guide is active.
@@ -71,12 +74,12 @@ innermost enabled scope that contains the caret, and native indent guides stay h
 - Handles collapsed folds, soft-wrapped lines, multiple carets and HiDPI consistently.
 - Reuses the scope analysis and highlighter while the document and scope are unchanged, keeping large files responsive.
 - Console, diff and preview editors are supported as opt-in surfaces.
-- Settings panel in **Settings → Editor → IndentScope** for behavior and appearance.
+- Settings panel in **Settings → Editor → ZenCode** for behavior and appearance.
 - Appearance presets (Default, Compact, High contrast) and an adjustable guide opacity.
 - Optional per-project settings with inheritance from the global configuration.
 - Theme-aware guide color, also customizable per color scheme.
 - Status-bar widget for a quick on/off toggle.
-- Built-in diagnostic under **Tools → Why Is the IndentScope Guide Not Shown?** that lists the settings, editor type,
+- Built-in diagnostic under **Tools → Why Is the ZenCode Guide Not Shown?** that lists the settings, editor type,
   scope, fold and project-inheritance checks behind the current state, with a copyable report for issues.
 - English and Spanish UI.
 
@@ -85,15 +88,15 @@ innermost enabled scope that contains the caret, and native indent guides stay h
 From the IDE:
 
 1. Open **Settings → Plugins → Marketplace**.
-2. Search for **IndentScope** and click **Install**.
+2. Search for **ZenCode** and click **Install**.
 3. Restart the IDE when prompted. The restart is required for the plugin to activate.
 
-You can also open the [Marketplace page](https://plugins.jetbrains.com/plugin/35438-indentscope) directly.
+You can also open the [Marketplace page](https://plugins.jetbrains.com/plugin/35438) directly.
 
 From a downloaded ZIP:
 
-1. Download `IndentScope-<version>-signed.zip` from the
-   [Marketplace versions page](https://plugins.jetbrains.com/plugin/35438-indentscope/versions) or from the
+1. Download `ZenCode-<version>-signed.zip` from the
+   [Marketplace versions page](https://plugins.jetbrains.com/plugin/35438/versions) or from the
    [latest GitHub release](https://github.com/angelf015/IndentScope/releases/latest), and verify its SHA-256 when the
    release publishes one.
 2. Open **Settings → Plugins**, click the gear icon → **Install Plugin from Disk...**, and select the ZIP.
@@ -105,9 +108,9 @@ The feature can be disabled globally, for example while presenting code:
 
 | Action | macOS | Windows / Linux |
 | --- | --- | --- |
-| Toggle IndentScope guide | `Cmd+Option+G` | `Ctrl+Alt+G` |
+| Toggle ZenCode guide | `Cmd+Option+G` | `Ctrl+Alt+G` |
 
-It is also available in **View → Appearance → IndentScope Guide** and in **Find Action** (`Cmd+Shift+A` /
+It is also available in **View → Appearance → ZenCode Guide** and in **Find Action** (`Cmd+Shift+A` /
 `Ctrl+Shift+A`).
 
 - The global state is persisted across IDE restarts.
@@ -117,16 +120,16 @@ It is also available in **View → Appearance → IndentScope Guide** and in **F
 - While disabled, no scope scanning is performed.
 - Shortcuts can be reassigned in **Settings → Keymap**.
 
-The status bar also shows an **IndentScope** widget: click it to toggle the guide, or hide it from the status-bar
+The status bar also shows a **ZenCode** widget: click it to toggle the guide, or hide it from the status-bar
 settings like any other widget.
 
 ## Settings
 
-Open **Settings → Editor → IndentScope** to customize the plugin:
+Open **Settings → Editor → ZenCode** to customize the plugin:
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| Enable IndentScope guide | On | Global toggle, equivalent to the action and the status-bar widget. |
+| Enable ZenCode guide | On | Global toggle, equivalent to the action and the status-bar widget. |
 | Keep native indent guides visible | Off | Draws the custom guide without hiding the IDE's indentation guides. |
 | Show the guide only in the active editor | Off | Useful with split editors: only the pane with keyboard focus shows the custom guide. |
 | Show the guide for scopes that start at column 0 | Off | Draws guides for scopes whose opener starts at column 0, such as top-level DTOs. |
@@ -156,9 +159,9 @@ opacity, so weight and contrast matter more than hue.
 
 ### Project settings
 
-Open **Settings → Editor → IndentScope (Project)** to configure a single project:
+Open **Settings → Editor → ZenCode (Project)** to configure a single project:
 
-- **Use global IndentScope settings** is on by default, so the project follows the global panel.
+- **Use global ZenCode settings** is on by default, so the project follows the global panel.
 - While the project inherits, the controls show the current global values. That snapshot is not stored as a project
   override yet.
 - Turn inheritance off to enable a full project override. The override starts from the values you were seeing, so a stale
@@ -201,11 +204,11 @@ immediately when the document or the settings change.
 ### Guide color
 
 Without a custom color, the guide follows the active color scheme. You can change it in
-**Settings → Editor → Color Scheme → IndentScope**, where it follows the current theme and its light/dark variants.
+**Settings → Editor → Color Scheme → ZenCode**, where it follows the current theme and its light/dark variants.
 The resolution order is:
 
-1. Custom color from **Settings → Editor → IndentScope**.
-2. **IndentScope guide** color from the active color scheme.
+1. Custom color from **Settings → Editor → ZenCode**.
+2. **ZenCode guide** color from the active color scheme.
 3. The scheme's selected indent-guide color.
 4. The scheme's normal indent-guide color.
 
@@ -257,7 +260,7 @@ release.
 
 ## Known limitations
 
-- By default, IndentScope draws one guide at a time: the innermost enabled scope that contains the primary caret. Enable
+- By default, ZenCode draws one guide at a time: the innermost enabled scope that contains the primary caret. Enable
   **Show enclosing scopes** to draw the parent scopes as well; additional carets still produce only one chain.
 - Scopes that start at column 0 are opt-in. Enable **Show the guide for scopes that start at column 0** when top-level
   declarations should show a guide.
@@ -274,16 +277,16 @@ release.
 
 If the guide does not appear:
 
-1. Open **Tools → Why Is the IndentScope Guide Not Shown?**. The diagnostic lists every check that can hide the guide
+1. Open **Tools → Why Is the ZenCode Guide Not Shown?**. The diagnostic lists every check that can hide the guide
    and points at the setting or editor state that must be changed. Use **Copy** to put the report, including the IDE
    and plugin versions and the relevant editor settings, on the clipboard for an issue.
-2. Check the status-bar widget or **View → Appearance → IndentScope Guide**; the plugin may be disabled for the current
+2. Check the status-bar widget or **View → Appearance → ZenCode Guide**; the plugin may be disabled for the current
    project.
 3. Column-0 scopes are opt-in. Enable **Show the guide for scopes that start at column 0**.
-4. Make sure the current scope type is enabled under **Settings → Editor → IndentScope → Scope types**. At least one type
+4. Make sure the current scope type is enabled under **Settings → Editor → ZenCode → Scope types**. At least one type
    must stay on.
-5. In a project with an override, open **Settings → Editor → IndentScope (Project)** and confirm that **Use global
-   IndentScope settings** is not hiding a different project configuration.
+5. In a project with an override, open **Settings → Editor → ZenCode (Project)** and confirm that **Use global
+   ZenCode settings** is not hiding a different project configuration.
 6. A collapsed fold that contains the opener or the closing line hides the guide by design; expand the fold.
 7. Very large generated files can exceed the scan safety limit and intentionally show no guide.
 
@@ -300,16 +303,16 @@ Requirements: JDK 21. The Gradle wrapper downloads the rest, and the build decla
 ```
 
 The `build` task also runs ktlint through the `check` lifecycle. The installable ZIP is generated as
-`build/distributions/IndentScope-<version>.zip`; signing adds the `-signed` suffix, and that signed file is the release
+`build/distributions/ZenCode-<version>.zip`; signing adds the `-signed` suffix, and that signed file is the release
 artifact:
 
 ```
-build/distributions/IndentScope-<version>-signed.zip
+build/distributions/ZenCode-<version>-signed.zip
 ```
 
 Install it from **Settings → Plugins → Install Plugin from Disk**.
 
-IndentScope declares `require-restart="true"`, so the IDE always asks for a restart after installing, updating, or
+ZenCode declares `require-restart="true"`, so the IDE always asks for a restart after installing, updating, or
 uninstalling it. Restart when prompted: the guide is active immediately afterwards.
 
 To run a sandbox IDE with the plugin installed:
@@ -360,7 +363,7 @@ appearance presets with opacity composition, and the diagnostic environment and 
 
 Pure tests cover the scope detector, fold visibility, editor-kind filtering, soft-wrap path segmentation and guide
 geometry without starting the IDE. A bundle test checks English/Spanish key parity, placeholders and non-blank values.
-The suite currently has **177 tests** (100 platform/integration, 72 pure and 5 resource tests). Large-file benchmarks live
+The suite currently has **186 tests** (107 platform/integration, 74 pure and 5 resource tests). Large-file benchmarks live
 in a separate `performanceTest` source set with **3 tests**:
 
 ```bash
@@ -393,18 +396,22 @@ Formatting rules shared by IntelliJ IDEA and ktlint live in `.editorconfig`, and
 ```
 src/main/kotlin/
 ├── CurrentScopeIndentGuideFactoryListener.kt  Editor factory listener
+├── EditorFeature.kt                           Minimal editor-feature contract and context
+├── FeatureRegistry.kt                         Feature creation, isolation and lifecycle
+├── ActiveScopeFeature.kt                      The current-scope guide as the first feature
 ├── CurrentScopeIndentGuideController.kt       Per-editor state, lifecycle and guide updates
 ├── ActiveIndentGuideRenderer.kt               Highlighter renderer and rounded path geometry
-├── ScopeAnalysis.kt                           Cached detector and bracket index per document snapshot
+├── ScopeAnalysis.kt                           Detector and bracket index for one document snapshot
+├── ScopeAnalysisCache.kt                      Per-editor cache shared by every feature
 ├── BracketScanner.kt                          Language-aware bracket scanner and plain-text fallback
 ├── TextBracketIndex.kt                        One-pass lexical and bracket index for the fallback
 ├── ScopeDetector.kt                           Pure scope resolution, line map and guide model
 ├── GuideRobustness.kt                         Fold, editor-kind and soft-wrap visibility helpers
 ├── GuideDiagnostics.kt                         Pure checks behind the “why is the guide hidden” dialog
 ├── ExplainIndentScopeGuideAction.kt            Tools action and formatted diagnostic dialog
-├── IndentScopeService.kt                      Application service: per-editor controllers and refresh
+├── IndentScopeService.kt                      Application service: per-editor feature sets and refresh
 ├── IndentScopeSettings.kt                     Persisted settings, normalization and legacy migration
-├── IndentScopeConfigurable.kt                 Settings → Editor → IndentScope panel
+├── IndentScopeConfigurable.kt                 Settings → Editor → ZenCode panel
 ├── IndentScopeColors.kt                       Color key and theme-aware color resolution
 ├── IndentScopeColorSettingsPage.kt            Settings → Editor → Color Scheme page
 ├── IndentScopeStatusBarWidgetFactory.kt       Status-bar widget factory and quick toggle
@@ -438,6 +445,7 @@ src/test/kotlin/com/access/
 ├── IndentScopeColorsTest.kt                   Pure color-resolution tests
 ├── GuideDiagnosticsTest.kt                    Pure diagnostic-check tests
 ├── ScopeDetectorTest.kt                       Pure detector and visibility tests
+├── PluginIconTest.kt                          Plugin icon dimensions and glyph checks
 └── IndentScopeBundleTest.kt                   English/Spanish resource tests
 
 src/performanceTest/kotlin/com/access/
@@ -446,7 +454,7 @@ src/performanceTest/kotlin/com/access/
 
 ## Support and links
 
-- **Marketplace:** [IndentScope](https://plugins.jetbrains.com/plugin/35438-indentscope)
+- **Marketplace:** [ZenCode](https://plugins.jetbrains.com/plugin/35438)
 - **Documentation:** this README and [README.es.md](README.es.md)
 - **Bug reports and feature requests:** [GitHub Issues](https://github.com/angelf015/IndentScope/issues)
 - **Releases:** [GitHub Releases](https://github.com/angelf015/IndentScope/releases)

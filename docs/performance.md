@@ -22,6 +22,13 @@ Los tiempos incluyen el arranque y el overhead del test; son una referencia de o
 microscópico. La máquina de la ejecución registrada es un Mac mini de desarrollo. El README redondea la misma familia de
 fixtures a ~150 ms y ~70 ms; para comparar fases, usa el XML porque es la fuente reproducible.
 
+## Fase 1 de ZenCode (2026-12-10)
+
+La extracción de `EditorFeature` / `FeatureRegistry` movió la caché de análisis a un objeto compartido por editor. La
+primera ejecución en frío dio 146 ms, 302 ms y 101 ms; una segunda ejecución con la JVM caliente dio **96 ms, 128 ms y
+65 ms** para los mismos tres benchmarks. No hay regresión de orden de magnitud y la ruta de caret sigue reutilizando el
+índice. El primer valor de Kotlin es más alto por el arranque del fixture, no por un escaneo adicional.
+
 ## Cómo reproducir
 
 ```bash

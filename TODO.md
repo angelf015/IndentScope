@@ -1,14 +1,27 @@
-# TODO — IndentScope
+# TODO — ZenCode
 
-Seguimiento de la revisión de la versión **1.5.0**.
+Seguimiento de la revisión de la versión **1.5.0** y de la evolución a **ZenCode 2.0.0**.
 
 - **Fecha de revisión:** 2026-12-07
 - **Última actualización:** 2026-12-10
-- **Commit base:** `eac564d`
+- **Commit base de 1.5.0:** `eac564d`
 - **Estado de Marketplace:** 1.5.0 publicada y aprobada (2026-12-08); 1.4.1 es la versión anterior.
-- **Artefacto principal:** `IndentScope-1.5.0-signed.zip` (release `v1.5.0`, generado por el workflow con `signPlugin`).
+- **Artefacto principal de 1.5.0:** `IndentScope-1.5.0-signed.zip` (release `v1.5.0`, generado por el workflow con `signPlugin`).
 - **SHA-256:** `205d6e906c4268df734751e9d1384e446e1ed9368b9c06a236b01185165c1f5f`.
 - **Firma:** `signPlugin` + `verifyPluginSignature` en el workflow de release.
+
+## ZenCode 2.0.0 (en curso)
+
+- [x] Fase 0: auditoría, ADR, rendimiento y compatibilidad (commit `627df26`).
+- [x] Fase 1.2: contrato `EditorFeature` / `FeatureRegistry` y guía actual como primera feature (commit `226f10c`).
+- [x] Fase 1.3: ajustes movidos a **Settings → Editor**, conservando IDs y almacenamiento (commit `226f10c`).
+- [ ] Fase 1.4: rebranding visible a ZenCode, textos, README e icono `{Z}`.
+- [ ] Fase 1.5: verificar migración desde 1.5.0 y ejecutar la matriz 5/5.
+- [ ] Fase 2: Scope Highlight.
+- [ ] Fase 3: Scope Navigation.
+- [ ] Fase 4: estabilización, changelog y release 2.0.0.
+- [ ] Comprobación legal de la marca ZenCode antes de publicar.
+- [ ] Renombrar la ficha de Marketplace, actualizar capturas, tags y metadatos de GitHub.
 
 ## Convenciones
 
