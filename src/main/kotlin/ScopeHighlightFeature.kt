@@ -26,6 +26,11 @@ import kotlin.math.roundToInt
  * primary caret. It is opt-in, uses the guide color at a configurable opacity and
  * shares [ScopeAnalysisCache] with the active-scope guide, so enabling both never
  * scans the document twice for the same snapshot.
+ *
+ * The highlighter covers whole lines. An exact multi-line range is painted by the
+ * platform as a rectangle that stops at the text edge of each line, and those
+ * vertical edges look like borders around individual words. Whole-line ranges keep
+ * the tint continuous, like the caret-row band, and never cut the text.
  */
 internal class ScopeHighlightFeature(
     private val context: EditorFeatureContext,
@@ -55,8 +60,7 @@ internal class ScopeHighlightFeature(
     }
 
     private var highlighter: RangeHighlighter? = null
-    private var highlightedStart = -1
-    private var highlightedEnd = -1
+    private var highlightedRange: IntRange? = null
     private var highlightedArgb = 0
     private var disposed = false
 
@@ -125,7 +129,7 @@ internal class ScopeHighlightFeature(
             clearHighlight()
             return
         }
-        val range = visibleTextRange(guide) ?: run {
+        val range = highlightRange(guide) ?: run {
             clearHighlight()
             return
         }
@@ -144,8 +148,7 @@ internal class ScopeHighlightFeature(
         }
 
         if (highlighter?.isValid == true &&
-            range.first == highlightedStart &&
-            range.last + 1 == highlightedEnd &&
+            range == highlightedRange &&
             color.rgb == highlightedArgb
         ) {
             return
@@ -158,10 +161,9 @@ internal class ScopeHighlightFeature(
             range.last + 1,
             SCOPE_HIGHLIGHT_LAYER,
             attributes,
-            HighlighterTargetArea.EXACT_RANGE,
+            HighlighterTargetArea.LINES_IN_RANGE,
         )
-        highlightedStart = range.first
-        highlightedEnd = range.last + 1
+        highlightedRange = range
         highlightedArgb = color.rgb
     }
 
@@ -176,43 +178,17 @@ internal class ScopeHighlightFeature(
     }
 
     /**
-     * Exact text range of the scope: from the first non-whitespace character of the
-     * opener line to the last non-whitespace character of the closing line. This
-     * keeps the tint behind code only, never over the gutter, the guide arms or the
-     * trailing whitespace of the closing line.
+     * Logical line range of the scope, from the start of the opener line through the
+     * end of the closing line. [HighlighterTargetArea.LINES_IN_RANGE] expands it to
+     * the full width of every line in the range.
      */
-    private fun visibleTextRange(guide: ScopeGuide): IntRange? {
+    private fun highlightRange(guide: ScopeGuide): IntRange? {
         val document = editor.document
         val lineCount = document.lineCount
         if (guide.anchorLine !in 0 until lineCount || guide.endLine !in 0 until lineCount) return null
-
-        val chars = document.charsSequence
-        val start = firstNonWhitespaceOffset(document, chars, guide.anchorLine)
-        val end = lastNonWhitespaceEndOffset(document, chars, guide.endLine)
+        val start = document.getLineStartOffset(guide.anchorLine)
+        val end = document.getLineEndOffset(guide.endLine)
         return if (end > start) start until end else null
-    }
-
-    private fun firstNonWhitespaceOffset(
-        document: com.intellij.openapi.editor.Document,
-        chars: CharSequence,
-        line: Int,
-    ): Int {
-        val lineStart = document.getLineStartOffset(line)
-        val lineEnd = document.getLineEndOffset(line)
-        var offset = lineStart
-        while (offset < lineEnd && (chars[offset] == ' ' || chars[offset] == '\t')) offset++
-        return offset
-    }
-
-    private fun lastNonWhitespaceEndOffset(
-        document: com.intellij.openapi.editor.Document,
-        chars: CharSequence,
-        line: Int,
-    ): Int {
-        val lineStart = document.getLineStartOffset(line)
-        var offset = document.getLineEndOffset(line)
-        while (offset > lineStart && (chars[offset - 1] == ' ' || chars[offset - 1] == '\t')) offset--
-        return offset
     }
 
     private fun shouldShowInFocus(state: IndentScopeSettings.State): Boolean =
@@ -226,8 +202,7 @@ internal class ScopeHighlightFeature(
     private fun clearHighlight() {
         val current = highlighter ?: return
         highlighter = null
-        highlightedStart = -1
-        highlightedEnd = -1
+        highlightedRange = null
         highlightedArgb = 0
         if (!editor.isDisposed) {
             editor.markupModel.removeHighlighter(current)

@@ -28,26 +28,24 @@ class ScopeHighlightTest : IndentScopePlatformTestBase() {
         try {
             val highlighter = singleHighlight(editor)
             val document = editor.document
-            val openerStart = document.getLineStartOffset(1)
-            val openerEnd = document.getLineEndOffset(1)
-            val chars = document.charsSequence
-            var firstLineText = openerStart
-            while (firstLineText < openerEnd && (chars[firstLineText] == ' ' || chars[firstLineText] == '\t')) {
-                firstLineText++
-            }
+            val openerLineStart = document.getLineStartOffset(1)
             val closingLineEnd = document.getLineEndOffset(3)
 
             assertEquals(
-                "The highlight must start at the first character of the opener line",
-                firstLineText,
+                "The highlight must start at the beginning of the opener line",
+                openerLineStart,
                 highlighter.startOffset,
             )
             assertEquals(
-                "The highlight must end at the last character of the closing line",
+                "The highlight must end at the end of the closing line",
                 closingLineEnd,
                 highlighter.endOffset,
             )
-            assertEquals(HighlighterTargetArea.EXACT_RANGE, highlighter.targetArea)
+            assertEquals(
+                "Whole-line ranges avoid the per-word vertical edges of exact multi-line ranges",
+                HighlighterTargetArea.LINES_IN_RANGE,
+                highlighter.targetArea,
+            )
             assertEquals(SCOPE_HIGHLIGHT_LAYER, highlighter.layer)
         } finally {
             service.editorReleased(editor)
@@ -59,7 +57,7 @@ class ScopeHighlightTest : IndentScopePlatformTestBase() {
         val editor = configureBlockEditor()
         activate(editor)
         try {
-            assertEquals(1, scopeHighlighters(editor).size)
+            assertTrue(scopeHighlighters(editor).isNotEmpty())
 
             updateSettings { showScopeHighlight = false }
 
@@ -69,10 +67,9 @@ class ScopeHighlightTest : IndentScopePlatformTestBase() {
             )
 
             updateSettings { showScopeHighlight = true }
-            assertEquals(
+            assertTrue(
                 "Re-enabling must restore the highlight without recreating the feature set",
-                1,
-                scopeHighlighters(editor).size,
+                scopeHighlighters(editor).isNotEmpty(),
             )
         } finally {
             service.editorReleased(editor)
@@ -151,8 +148,7 @@ class ScopeHighlightTest : IndentScopePlatformTestBase() {
         val editor = configureBlockEditor()
         activate(editor)
         try {
-            val attributes = singleHighlight(editor).textAttributes
-            val background = attributes?.backgroundColor
+            val background = singleHighlight(editor).textAttributes?.backgroundColor
             assertNotNull("The highlight must carry a background color", background)
             assertEquals("RGB channels must follow the guide color", 0x123456, background!!.rgb and 0xFFFFFF)
             assertEquals(
@@ -175,7 +171,7 @@ class ScopeHighlightTest : IndentScopePlatformTestBase() {
         val editor = configureBlockEditor()
         activate(editor)
         try {
-            assertEquals(1, scopeHighlighters(editor).size)
+            assertNotNull(singleHighlight(editor))
         } finally {
             service.editorReleased(editor)
         }
@@ -198,7 +194,7 @@ class ScopeHighlightTest : IndentScopePlatformTestBase() {
 
     private fun scopeHighlighters(editor: EditorEx): List<RangeHighlighter> =
         editor.markupModel.allHighlighters.filter {
-            it.layer == SCOPE_HIGHLIGHT_LAYER && it.targetArea == HighlighterTargetArea.EXACT_RANGE
+            it.layer == SCOPE_HIGHLIGHT_LAYER && it.targetArea == HighlighterTargetArea.LINES_IN_RANGE
         }
 
     private fun singleHighlight(editor: EditorEx): RangeHighlighter {

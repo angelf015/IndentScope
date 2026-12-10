@@ -36,12 +36,12 @@ virtual o una instalación secundaria de IntelliJ IDEA 2025.2.6.3.
    - `~/.zencode-test/config/options/indentScope.xml`
    - `<proyecto>/.idea/indentScopeProject.xml`
 4. Cierra el IDE.
-5. Instala `ZenCode-2.0.0.2.zip` con **Settings → Plugins → ⚙ → Install Plugin from Disk...**.
+5. Instala `ZenCode-2.0.0.3.zip` con **Settings → Plugins → ⚙ → Install Plugin from Disk...**.
 6. Reinicia y revisa la lista de plugins.
 
 ### Resultado esperado
 
-- [ ] Aparece **ZenCode**, versión `2.0.0.2`, vendor **NeoPlus**.
+- [ ] Aparece **ZenCode**, versión `2.0.0.3`, vendor **NeoPlus**.
 - [ ] No aparece una segunda entrada llamada IndentScope.
 - [ ] El ID sigue siendo `com.access.IndentScope` (visible en los detalles del plugin).
 - [ ] Los ajustes están en **Settings → Editor → ZenCode** y **ZenCode (Project)**.
@@ -94,12 +94,14 @@ brazo de cierre. No son una referencia válida para revisar ese detalle hasta qu
 
 ## 7. Scope Highlight (Fase 2)
 
-Con el candidato `2.0.0.2`:
+Con el candidato `2.0.0.3`:
 
 - [ ] **Settings → Editor → ZenCode** muestra el grupo **Scope highlight**.
 - [ ] **Highlight the current scope** está desactivado por defecto; al activarlo aparece un fondo tenue.
 - [ ] El fondo cubre el ámbito del cursor, desde la línea de apertura hasta la de cierre, y se actualiza al mover el
       cursor entre ámbitos hermanos.
+- [ ] El fondo es una banda continua por línea: no aparecen bordes verticales después de palabras ni bloques que
+      terminen en mitad de la línea.
 - [ ] Con varios cursores, el resaltado sigue al cursor primario.
 - [ ] Al cambiar la opacidad (5 %, 12 %, 40 %) el fondo cambia de intensidad sin recolorear el texto.
 - [ ] Con un color personalizado de guía, el fondo usa ese mismo tono.

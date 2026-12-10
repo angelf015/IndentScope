@@ -176,8 +176,8 @@ romper la guía actual.
 
 **Objetivo:** resaltar visualmente el rango del scope actual con el color del esquema, sin sustituir la guía.
 
-- [x] Definir el comportamiento exacto: rango de texto del ámbito activo, desde el primer carácter de la línea de
-      apertura hasta el último de la línea de cierre.
+- [x] Definir el comportamiento exacto: bandas de línea completa desde la línea de apertura hasta la de cierre. Las
+      bandas evitan los bordes verticales que deja un rango de texto multilínea en cada línea.
 - [x] Implementar el highlighter opt-in, desactivado por defecto (`ScopeHighlightFeature`).
 - [x] Respetar el color del esquema y la opacidad; capa 2999, por debajo de diagnósticos y selección.
 - [x] Integrarlo con `ScopeAnalysisCache` sin duplicar el escaneo.
