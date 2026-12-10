@@ -79,6 +79,8 @@ personalizada está activa.
   edición de archivos grandes.
 - Los editores de consola, de diferencias y de vista previa son superficies opcionales.
 - Panel de ajustes en **Ajustes → Editor → ZenCode** para el comportamiento y la apariencia.
+- **Resaltado del ámbito** opcional: un fondo tenue sobre el ámbito que contiene el cursor, con el color de la guía y
+  una opacidad configurable.
 - Preajustes de apariencia (Predeterminado, Compacto, Alto contraste) y opacidad ajustable de la guía.
 - Configuración opcional por proyecto con herencia de la configuración global.
 - Color de la guía adaptado al tema y personalizable por esquema de colores.
@@ -140,6 +142,8 @@ Abre **Ajustes → Editor → ZenCode** para personalizar el plugin:
 | Mostrar la guía para ámbitos que empiezan en la columna 0 | Desactivado | Dibuja guías para ámbitos cuyo inicio está en la columna 0, como DTO de nivel superior. |
 | Mostrar ámbitos contenedores | Desactivado | Dibuja las guías de los ámbitos padres alrededor del actual. |
 | Número máximo de guías | 3 | Cantidad de guías anidadas, de 1 a 10, cuando los ámbitos contenedores están activados. |
+| Resaltar el ámbito actual | Desactivado | Añade un fondo tenue al ámbito que contiene el cursor. Usa el color de la guía y nunca tapa la selección ni los diagnósticos. |
+| Opacidad del resaltado | 12 % | Opacidad del fondo del 5 % al 40 %. |
 | Bloques `{ }` | Activado | Habilita guías para ámbitos delimitados por llaves, incluidos los bloques de Python basados solo en indentación. |
 | Paréntesis `( )` | Activado | Habilita guías para paréntesis de varias líneas. |
 | Corchetes `[ ]` | Activado | Habilita guías para corchetes de varias líneas. |
@@ -378,7 +382,7 @@ entorno y el informe del diagnóstico.
 Las pruebas puras cubren el detector de ámbitos, la visibilidad de pliegues, el filtrado por tipo de editor, la
 segmentación de rutas con ajuste de línea y la geometría de la guía sin arrancar el IDE. Una prueba de recursos comprueba
 la paridad de claves, los marcadores y la ausencia de valores vacíos en inglés y español. El conjunto tiene actualmente
-**190 pruebas** (108 de plataforma/integración, 77 puras y 5 de recursos). Los benchmarks de archivos grandes viven en un
+**208 pruebas** (124 de plataforma/integración, 79 puras y 5 de recursos). Los benchmarks de archivos grandes viven en un
 source set separado, `performanceTest`, con **3 pruebas**:
 
 ```bash
@@ -414,6 +418,7 @@ src/main/kotlin/
 ├── EditorFeature.kt                           Contrato mínimo y contexto de una feature de editor
 ├── FeatureRegistry.kt                         Creación, aislamiento y ciclo de vida de features
 ├── ActiveScopeFeature.kt                      La guía actual como primera feature
+├── ScopeHighlightFeature.kt                   Fondo opcional sobre el ámbito actual
 ├── CurrentScopeIndentGuideController.kt       Estado por editor, ciclo de vida y actualizaciones
 ├── ActiveIndentGuideRenderer.kt               Renderer del resaltador y geometría redondeada
 ├── ScopeAnalysis.kt                           Detector e índice de corchetes de una instantánea
@@ -461,6 +466,8 @@ src/test/kotlin/com/access/
 ├── GuideDiagnosticsTest.kt                    Pruebas puras de las comprobaciones del diagnóstico
 ├── ScopeDetectorTest.kt                       Pruebas puras del detector y la visibilidad
 ├── PluginIconTest.kt                          Dimensiones y glifo de los iconos
+├── ScopeHighlightTest.kt                      Rango, opacidad, cursor y overrides del resaltado
+├── ScopeAnalysisCacheTest.kt                  Reutilización e invalidación del análisis compartido
 └── IndentScopeBundleTest.kt                   Pruebas de recursos en inglés y español
 
 src/performanceTest/kotlin/com/access/

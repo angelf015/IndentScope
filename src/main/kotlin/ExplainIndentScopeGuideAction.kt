@@ -69,6 +69,14 @@ class ExplainIndentScopeGuideAction : AnAction(), DumbAware {
             val native = IndentScopeBundle.message(
                 if (diagnosis.nativeGuidesHidden) "diagnostics.native.hidden" else "diagnostics.native.visible",
             )
+            val highlight = when (diagnosis.highlightState) {
+                ScopeHighlightState.DISABLED -> IndentScopeBundle.message("diagnostics.highlight.disabled")
+                ScopeHighlightState.HIDDEN -> IndentScopeBundle.message("diagnostics.highlight.hidden")
+                ScopeHighlightState.VISIBLE -> IndentScopeBundle.message(
+                    "diagnostics.highlight.visible",
+                    diagnosis.highlightOpacityPercent,
+                )
+            }
 
             return buildList {
                 add(title)
@@ -80,6 +88,7 @@ class ExplainIndentScopeGuideAction : AnAction(), DumbAware {
                 add(IndentScopeBundle.message("diagnostics.caretLine", diagnosis.caretLine + 1))
                 add(settings)
                 add(native)
+                add(highlight)
                 diagnosis.environment?.let { environment ->
                     add(
                         IndentScopeBundle.message(

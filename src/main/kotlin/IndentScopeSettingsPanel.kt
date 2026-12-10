@@ -50,6 +50,26 @@ internal fun Panel.indentScopeSettingsGroups(
                 .enabledIf(showEnclosingScopes.selected)
         }
     }
+    val highlightOpacityRange = IntRange(
+        IndentScopeSettings.MIN_SCOPE_HIGHLIGHT_OPACITY_PERCENT,
+        IndentScopeSettings.MAX_SCOPE_HIGHLIGHT_OPACITY_PERCENT,
+    )
+    group(IndentScopeBundle.message("settings.group.scopeHighlight")) {
+        lateinit var scopeHighlight: Cell<JBCheckBox>
+        row {
+            scopeHighlight = checkBox(IndentScopeBundle.message("settings.scopeHighlightEnabled"))
+                .bindSelected(draft::showScopeHighlight)
+        }
+        row(IndentScopeBundle.message("settings.scopeHighlightOpacity")) {
+            spinner(highlightOpacityRange, 5)
+                .bindIntValue(draft::scopeHighlightOpacityPercent)
+                .comment(IndentScopeBundle.message("settings.percent"))
+                .enabledIf(scopeHighlight.selected)
+        }
+        row {
+            comment(IndentScopeBundle.message("settings.scopeHighlightHint"))
+        }
+    }
     group(IndentScopeBundle.message("settings.group.scopeTypes")) {
         row {
             checkBox(IndentScopeBundle.message("settings.scopeBlocks"))

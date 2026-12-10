@@ -8,6 +8,8 @@
 
 - Internal `EditorFeature` / `FeatureRegistry` architecture with a scope-analysis cache shared by editor features. The
   existing guide is now the first feature and keeps the same behavior.
+- Optional **Scope Highlight** that adds a subtle background over the scope containing the caret. It is off by default,
+  uses the guide color at a configurable opacity and shares the scope analysis with the guide.
 
 ### Fixed
 

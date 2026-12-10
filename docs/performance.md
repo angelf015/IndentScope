@@ -46,6 +46,13 @@ for case in r.findall('testcase'):
 PY
 ```
 
+## Scope Highlight (Fase 2)
+
+Scope Highlight no añade un escaneo: pide el `ScopeAnalysis` a la misma caché por editor que usa la guía y solo crea
+`TextAttributes` e intervalos de resaltado. Un movimiento de caret dentro de la misma línea no actualiza nada, y los
+cambios de ámbito se agrupan con un alarm de 30 ms. La caché se prueba explícitamente en
+`ScopeAnalysisCacheTest`: dos peticiones con el mismo snapshot y configuración producen **un solo** análisis.
+
 ## Qué se conserva de 1.5.0
 
 - El índice de brackets se construye una vez por snapshot del documento y se reutiliza.

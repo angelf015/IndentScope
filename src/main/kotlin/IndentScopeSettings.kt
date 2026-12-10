@@ -48,6 +48,8 @@ class IndentScopeSettings : PersistentStateComponent<IndentScopeSettings.State> 
         var opacityPercent: Int = DEFAULT_OPACITY_PERCENT,
         var customColorEnabled: Boolean = false,
         var customColorRgb: Int = DEFAULT_CUSTOM_COLOR_RGB,
+        var showScopeHighlight: Boolean = false,
+        var scopeHighlightOpacityPercent: Int = DEFAULT_SCOPE_HIGHLIGHT_OPACITY_PERCENT,
     )
 
     private var myState = State()
@@ -159,6 +161,9 @@ class IndentScopeSettings : PersistentStateComponent<IndentScopeSettings.State> 
         const val DEFAULT_STROKE_WIDTH = 1.5
         const val DEFAULT_CORNER_RADIUS = 4
         const val DEFAULT_OPACITY_PERCENT = 100
+        const val MIN_SCOPE_HIGHLIGHT_OPACITY_PERCENT = 5
+        const val MAX_SCOPE_HIGHLIGHT_OPACITY_PERCENT = 40
+        const val DEFAULT_SCOPE_HIGHLIGHT_OPACITY_PERCENT = 12
         const val DEFAULT_MAX_ENCLOSING_SCOPES = 3
         const val DEFAULT_CUSTOM_COLOR_RGB = 0x4A88C7
 
@@ -168,6 +173,11 @@ class IndentScopeSettings : PersistentStateComponent<IndentScopeSettings.State> 
             strokeWidth = strokeWidth.coerceIn(MIN_STROKE_WIDTH, MAX_STROKE_WIDTH)
             cornerRadius = cornerRadius.coerceIn(MIN_CORNER_RADIUS, MAX_CORNER_RADIUS)
             opacityPercent = opacityPercent.coerceIn(MIN_OPACITY_PERCENT, MAX_OPACITY_PERCENT)
+            scopeHighlightOpacityPercent =
+                scopeHighlightOpacityPercent.coerceIn(
+                    MIN_SCOPE_HIGHLIGHT_OPACITY_PERCENT,
+                    MAX_SCOPE_HIGHLIGHT_OPACITY_PERCENT,
+                )
             maxEnclosingScopes = maxEnclosingScopes.coerceIn(MIN_ENCLOSING_SCOPES, MAX_ENCLOSING_SCOPES)
             customColorRgb = customColorRgb and 0xFFFFFF
         }
@@ -200,6 +210,8 @@ internal fun IndentScopeSettings.State.copyFrom(source: IndentScopeSettings.Stat
     opacityPercent = source.opacityPercent
     customColorEnabled = source.customColorEnabled
     customColorRgb = source.customColorRgb
+    showScopeHighlight = source.showScopeHighlight
+    scopeHighlightOpacityPercent = source.scopeHighlightOpacityPercent
 }
 
 internal fun publishIndentScopeSettingsChanged() {

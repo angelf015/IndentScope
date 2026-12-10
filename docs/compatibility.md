@@ -41,7 +41,7 @@ esperado para cada IDE.
 | Feature | Disponibilidad | Notas |
 | --- | --- | --- |
 | Active Scope | Todos los IDE compatibles | Detector textual + brace matcher; fallback sin PSI. |
-| Scope Highlight | Todos los IDE compatibles | Highlighter de rango; no requiere PSI específico. |
+| Scope Highlight | Todos los IDE compatibles | Implementado como feature opt-in; reutiliza la caché de `ScopeAnalysis` y no requiere PSI específico. |
 | Scope Navigation | Todos los IDE compatibles | Acciones sobre el detector actual. |
 | Smart Folding | Todos los IDE, con matices por lenguaje | El plegado manual es viable; la restauración automática depende del lenguaje. |
 | Cursor Focus | Todos los IDE compatibles | Highlighter de rango; cuidado con selección y búsqueda. |

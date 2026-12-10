@@ -36,12 +36,12 @@ virtual o una instalación secundaria de IntelliJ IDEA 2025.2.6.3.
    - `~/.zencode-test/config/options/indentScope.xml`
    - `<proyecto>/.idea/indentScopeProject.xml`
 4. Cierra el IDE.
-5. Instala `ZenCode-2.0.0.1.zip` con **Settings → Plugins → ⚙ → Install Plugin from Disk...**.
+5. Instala `ZenCode-2.0.0.2.zip` con **Settings → Plugins → ⚙ → Install Plugin from Disk...**.
 6. Reinicia y revisa la lista de plugins.
 
 ### Resultado esperado
 
-- [ ] Aparece **ZenCode**, versión `2.0.0.1`, vendor **NeoPlus**.
+- [ ] Aparece **ZenCode**, versión `2.0.0.2`, vendor **NeoPlus**.
 - [ ] No aparece una segunda entrada llamada IndentScope.
 - [ ] El ID sigue siendo `com.access.IndentScope` (visible en los detalles del plugin).
 - [ ] Los ajustes están en **Settings → Editor → ZenCode** y **ZenCode (Project)**.
@@ -92,7 +92,26 @@ Repite la comprobación visual en:
 Las imágenes de `docs/images/` se tomaron con 1.5.0 y todavía muestran el pie vertical que sobresalía por debajo del
 brazo de cierre. No son una referencia válida para revisar ese detalle hasta que se regeneren con el candidato.
 
-## 7. Evidencia automatizada ya disponible
+## 7. Scope Highlight (Fase 2)
+
+Con el candidato `2.0.0.2`:
+
+- [ ] **Settings → Editor → ZenCode** muestra el grupo **Scope highlight**.
+- [ ] **Highlight the current scope** está desactivado por defecto; al activarlo aparece un fondo tenue.
+- [ ] El fondo cubre el ámbito del cursor, desde la línea de apertura hasta la de cierre, y se actualiza al mover el
+      cursor entre ámbitos hermanos.
+- [ ] Con varios cursores, el resaltado sigue al cursor primario.
+- [ ] Al cambiar la opacidad (5 %, 12 %, 40 %) el fondo cambia de intensidad sin recolorear el texto.
+- [ ] Con un color personalizado de guía, el fondo usa ese mismo tono.
+- [ ] La selección de texto se sigue viendo por encima del resaltado.
+- [ ] Los subrayados y colores de diagnósticos se siguen viendo por encima.
+- [ ] Tema claro y oscuro: el contraste es suficiente sin resultar intrusivo.
+- [ ] El override de proyecto puede activar el resaltado de forma independiente.
+- [ ] El diagnóstico indica si el resaltado está desactivado, oculto o activo y con qué opacidad.
+- [ ] En un archivo de 100 000 líneas, mover el cursor no produce tirones perceptibles.
+- [ ] Al desactivar la opción, el fondo desaparece sin recrear el editor.
+
+## 8. Evidencia automatizada ya disponible
 
 - 187 tests, 0 fallos.
 - 3 benchmarks en verde; sin regresión.
@@ -102,7 +121,7 @@ brazo de cierre. No son una referencia válida para revisar ese detalle hasta qu
 
 Esto no sustituye la actualización real desde 1.5.0 ni la revisión visual.
 
-## 8. Qué reportar
+## 9. Qué reportar
 
 Para cada fallo, incluye:
 
@@ -112,7 +131,7 @@ Para cada fallo, incluye:
 4. Resultado esperado y resultado real.
 5. Captura o fragmento del log (`~/.zencode-test/log/idea.log`).
 
-## 9. Rollback
+## 10. Rollback
 
 1. Desinstala **ZenCode** desde **Settings → Plugins**.
 2. Reinstala **IndentScope 1.5.0** desde Marketplace.
@@ -120,13 +139,14 @@ Para cada fallo, incluye:
 
 Al conservar el mismo ID, el rollback no requiere convertir archivos ni renombrar el proyecto.
 
-## 10. Criterio de salida
+## 11. Criterio de salida
 
 La Fase 1 se considera cerrada cuando:
 
 - [ ] La actualización desde 1.5.0 conserva ajustes, override e IDs.
 - [ ] El nombre y el icono nuevos se ven correctamente en claro y oscuro.
 - [ ] No hay regresiones funcionales ni excepciones en el log.
-- [ ] Las capturas y el GIF se actualizan con el nombre y la ubicación nuevos.
+- [ ] Scope Highlight es útil, opt-in y no interfiere con la selección ni los diagnósticos.
+- [ ] Las capturas y el GIF se actualizan con el nombre, la ubicación y el codo inferior corregidos.
 
 Solo entonces se inicia la Fase 2 (Scope Highlight).

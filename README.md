@@ -75,6 +75,8 @@ innermost enabled scope that contains the caret, and native indent guides stay h
 - Reuses the scope analysis and highlighter while the document and scope are unchanged, keeping large files responsive.
 - Console, diff and preview editors are supported as opt-in surfaces.
 - Settings panel in **Settings → Editor → ZenCode** for behavior and appearance.
+- Optional **Scope Highlight**: a subtle background over the scope that contains the caret, using the guide color at a
+  configurable opacity.
 - Appearance presets (Default, Compact, High contrast) and an adjustable guide opacity.
 - Optional per-project settings with inheritance from the global configuration.
 - Theme-aware guide color, also customizable per color scheme.
@@ -135,6 +137,8 @@ Open **Settings → Editor → ZenCode** to customize the plugin:
 | Show the guide for scopes that start at column 0 | Off | Draws guides for scopes whose opener starts at column 0, such as top-level DTOs. |
 | Show enclosing scopes | Off | Draws the guides of the parent scopes around the current one. |
 | Maximum number of guides | 3 | Number of nested guides, from 1 to 10, when enclosing scopes are enabled. |
+| Highlight the current scope | Off | Adds a subtle background over the scope that contains the caret. It uses the guide color and never covers the selection or diagnostics. |
+| Highlight opacity | 12 % | Background opacity from 5 % to 40 %. |
 | Blocks `{ }` | On | Enables guides for brace-delimited scopes, including indentation-only Python blocks. |
 | Parentheses `( )` | On | Enables guides for multi-line parentheses. |
 | Brackets `[ ]` | On | Enables guides for multi-line brackets. |
@@ -363,7 +367,7 @@ appearance presets with opacity composition, and the diagnostic environment and 
 
 Pure tests cover the scope detector, fold visibility, editor-kind filtering, soft-wrap path segmentation and guide
 geometry without starting the IDE. A bundle test checks English/Spanish key parity, placeholders and non-blank values.
-The suite currently has **190 tests** (108 platform/integration, 77 pure and 5 resource tests). Large-file benchmarks live
+The suite currently has **208 tests** (124 platform/integration, 79 pure and 5 resource tests). Large-file benchmarks live
 in a separate `performanceTest` source set with **3 tests**:
 
 ```bash
@@ -399,6 +403,7 @@ src/main/kotlin/
 ├── EditorFeature.kt                           Minimal editor-feature contract and context
 ├── FeatureRegistry.kt                         Feature creation, isolation and lifecycle
 ├── ActiveScopeFeature.kt                      The current-scope guide as the first feature
+├── ScopeHighlightFeature.kt                   Optional background over the current scope
 ├── CurrentScopeIndentGuideController.kt       Per-editor state, lifecycle and guide updates
 ├── ActiveIndentGuideRenderer.kt               Highlighter renderer and rounded path geometry
 ├── ScopeAnalysis.kt                           Detector and bracket index for one document snapshot
@@ -446,6 +451,8 @@ src/test/kotlin/com/access/
 ├── GuideDiagnosticsTest.kt                    Pure diagnostic-check tests
 ├── ScopeDetectorTest.kt                       Pure detector and visibility tests
 ├── PluginIconTest.kt                          Plugin icon dimensions and glyph checks
+├── ScopeHighlightTest.kt                      Scope Highlight range, opacity, caret and overrides
+├── ScopeAnalysisCacheTest.kt                  Shared analysis reuse and invalidation
 └── IndentScopeBundleTest.kt                   English/Spanish resource tests
 
 src/performanceTest/kotlin/com/access/

@@ -1,7 +1,7 @@
 # Plan de implementación — ZenCode 2.0
 
 **Fecha:** 2026-12-10
-**Estado:** Fase 0 completada; Fase 1 en curso (rebranding, features y ajustes hechos; verificación pendiente)
+**Estado:** Fase 1 verificada técnicamente (validación manual de migración pendiente); Fase 2 implementada y pendiente de validación visual
 **Versión objetivo:** `2.0.0`
 **Rama de trabajo:** `feat/zencode-2.0`
 **Referencias:** [Visión](vision.md) · [Auditoría](audit.md) · [ADR 0001](../adr/0001-zencode-identity.md) ·
@@ -176,14 +176,15 @@ romper la guía actual.
 
 **Objetivo:** resaltar visualmente el rango del scope actual con el color del esquema, sin sustituir la guía.
 
-- [ ] Definir el comportamiento exacto: rango completo, solo líneas interiores o solo el ámbito activo.
-- [ ] Implementar el highlighter opt-in, desactivado por defecto.
-- [ ] Respetar el color del esquema y la opacidad; no tapar texto ni diagnósticos.
-- [ ] Integrarlo con `ScopeAnalysis` sin duplicar el escaneo.
-- [ ] Añadir ajuste en **Settings → Editor → ZenCode**.
-- [ ] Añadir tests de rango, color, solapamiento y rendimiento.
-- [ ] Actualizar diagnóstico y documentación.
-- [ ] Revisar accesibilidad y contraste.
+- [x] Definir el comportamiento exacto: rango de texto del ámbito activo, desde el primer carácter de la línea de
+      apertura hasta el último de la línea de cierre.
+- [x] Implementar el highlighter opt-in, desactivado por defecto (`ScopeHighlightFeature`).
+- [x] Respetar el color del esquema y la opacidad; capa 2999, por debajo de diagnósticos y selección.
+- [x] Integrarlo con `ScopeAnalysisCache` sin duplicar el escaneo.
+- [x] Añadir ajuste en **Settings → Editor → ZenCode** (global y por proyecto).
+- [x] Añadir tests de rango, color, solapamiento, caret primario, override de proyecto y caché compartida.
+- [x] Actualizar diagnóstico y documentación.
+- [x] Revisar accesibilidad y contraste (opacidad 5–40 %, capa bajo diagnósticos y selección).
 
 **Puerta de salida:** Scope Highlight es útil, opt-in, no interfiere con la guía y no añade un escaneo por caret.
 
@@ -309,7 +310,7 @@ Si un spike no demuestra viabilidad y valor, se documenta como descartado. No se
 
 ### Tests existentes
 
-- 190 tests: 108 de plataforma, 77 puros y 5 de recursos.
+- 208 tests: 124 de plataforma, 79 puros y 5 de recursos.
 - 3 benchmarks en `performanceTest`.
 - Cobertura mínima: 80 % líneas / 50 % ramas.
 

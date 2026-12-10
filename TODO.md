@@ -19,7 +19,7 @@ Seguimiento de la revisión de la versión **1.5.0** y de la evolución a **ZenC
 - [x] Fase 1.5: matriz 5/5 compatible; la actualización real desde 1.5.0 está pendiente de validación manual.
 - [x] Corregir el pie vertical que sobresalía en el codo inferior de la guía (commit `df132bc`).
 - [ ] Regenerar las capturas y el GIF: los actuales aún muestran el codo inferior antiguo.
-- [ ] Fase 2: Scope Highlight.
+- [x] Fase 2: Scope Highlight opt-in con opacidad, caché compartida, ajustes y diagnóstico; validación visual pendiente.
 - [ ] Fase 3: Scope Navigation.
 - [ ] Fase 4: estabilización, changelog y release 2.0.0.
 - [ ] Comprobación legal de la marca ZenCode antes de publicar.

@@ -47,6 +47,45 @@ class IndentScopeSettingsTest : IndentScopePlatformTestBase() {
         assertEquals(IndentScopeSettings.MAX_OPACITY_PERCENT, tooHigh.opacityPercent)
     }
 
+    fun testScopeHighlightIsOptInAndItsOpacityIsNormalized() {
+        val defaults = IndentScopeSettings.State()
+
+        assertFalse("Scope Highlight must be off by default", defaults.showScopeHighlight)
+        assertEquals(
+            IndentScopeSettings.DEFAULT_SCOPE_HIGHLIGHT_OPACITY_PERCENT,
+            defaults.scopeHighlightOpacityPercent,
+        )
+
+        val tooLow = IndentScopeSettings.normalizeState(
+            IndentScopeSettings.State(scopeHighlightOpacityPercent = 0),
+        )
+        assertEquals(
+            IndentScopeSettings.MIN_SCOPE_HIGHLIGHT_OPACITY_PERCENT,
+            tooLow.scopeHighlightOpacityPercent,
+        )
+
+        val tooHigh = IndentScopeSettings.normalizeState(
+            IndentScopeSettings.State(scopeHighlightOpacityPercent = 90),
+        )
+        assertEquals(
+            IndentScopeSettings.MAX_SCOPE_HIGHLIGHT_OPACITY_PERCENT,
+            tooHigh.scopeHighlightOpacityPercent,
+        )
+    }
+
+    fun testScopeHighlightSurvivesTheDraftCopy() {
+        val source = IndentScopeSettings.State(
+            showScopeHighlight = true,
+            scopeHighlightOpacityPercent = 25,
+        )
+        val target = IndentScopeSettings.State()
+
+        target.copyFrom(source)
+
+        assertTrue(target.showScopeHighlight)
+        assertEquals(25, target.scopeHighlightOpacityPercent)
+    }
+
     fun testAppearancePresetsApplyGeometryAndOpacity() {
         val state = IndentScopeSettings.State(
             customColorEnabled = true,
@@ -528,6 +567,12 @@ class IndentScopeSettingsTest : IndentScopePlatformTestBase() {
             IndentScopeSettings.DEFAULT_MAX_ENCLOSING_SCOPES,
             state.maxEnclosingScopes,
         )
+        assertFalse("Scope Highlight must stay off when upgrading", state.showScopeHighlight)
+        assertEquals(
+            "The highlight opacity must default when upgrading",
+            IndentScopeSettings.DEFAULT_SCOPE_HIGHLIGHT_OPACITY_PERCENT,
+            state.scopeHighlightOpacityPercent,
+        )
     }
 
     fun testLegacyEnabledValueIsMigrated() {
@@ -644,6 +689,31 @@ class IndentScopeSettingsTest : IndentScopePlatformTestBase() {
             assertTrue("Native guides must stay visible when requested", editor.settings.isIndentGuidesShown)
         } finally {
             service.editorReleased(editor)
+        }
+    }
+
+    fun testSettingsConfigurableAppliesScopeHighlight() {
+        val settings = IndentScopeSettings.getInstance()
+        settings.apply(IndentScopeSettings.State())
+        val configurable = IndentScopeConfigurable()
+        try {
+            val component = configurable.createComponent()
+            val highlight = findComponent(component) {
+                it is JBCheckBox &&
+                    it.text == IndentScopeBundle.message("settings.scopeHighlightEnabled")
+            } as JBCheckBox?
+            assertNotNull("The panel must expose the Scope Highlight option", highlight)
+
+            highlight!!.isSelected = true
+            assertTrue("Toggling the highlight must mark the panel as modified", configurable.isModified())
+            configurable.apply()
+
+            assertTrue(
+                "Applying the panel must persist the Scope Highlight option",
+                settings.getState().showScopeHighlight,
+            )
+        } finally {
+            configurable.disposeUIResources()
         }
     }
 

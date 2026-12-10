@@ -16,6 +16,10 @@ internal class ScopeAnalysisCache(
     private var cachedOpeners: Set<Char> = emptySet()
     private var cachedFileKey: String? = null
 
+    /** Number of analyses built. Tests use it to prove that features share one scan. */
+    internal var analysisBuilds: Int = 0
+        private set
+
     fun get(tabSize: Int, openers: Set<Char>): ScopeAnalysis {
         val document = editor.document
         val stamp = document.modificationStamp
@@ -31,6 +35,7 @@ internal class ScopeAnalysisCache(
         }
 
         val analysis = ScopeAnalysis.create(editor, tabSize, openers)
+        analysisBuilds++
         cached = analysis
         cachedStamp = stamp
         cachedTabSize = tabSize

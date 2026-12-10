@@ -89,6 +89,33 @@ class IndentScopeDiagnosticsTest : IndentScopePlatformTestBase() {
         assertTrue(action is ExplainIndentScopeGuideAction)
     }
 
+    fun testDiagnosisReportsScopeHighlightState() {
+        val editor = configureBlockEditor()
+        activate(editor)
+        try {
+            val disabled = GuideDiagnostics.diagnose(editor)
+            assertEquals(ScopeHighlightState.DISABLED, disabled.highlightState)
+
+            updateSettings {
+                showScopeHighlight = true
+                scopeHighlightOpacityPercent = 12
+            }
+            val enabled = GuideDiagnostics.diagnose(editor)
+            assertEquals(ScopeHighlightState.VISIBLE, enabled.highlightState)
+            assertEquals(12, enabled.highlightOpacityPercent)
+
+            val report = ExplainIndentScopeGuideAction.format(enabled)
+            assertTrue(
+                report.contains(
+                    IndentScopeBundle.message("diagnostics.highlight.visible", 12),
+                ),
+            )
+        } finally {
+            updateSettings { showScopeHighlight = false }
+            service.editorReleased(editor)
+        }
+    }
+
     fun testDiagnosticFormatListsChecksAndEnvironment() {
         val editor = configureBlockEditor()
         activate(editor)

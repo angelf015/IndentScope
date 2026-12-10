@@ -32,6 +32,12 @@ internal enum class GuideSettingsSource {
     PROJECT_OVERRIDE,
 }
 
+internal enum class ScopeHighlightState {
+    DISABLED,
+    HIDDEN,
+    VISIBLE,
+}
+
 /**
  * Stable environment fields that make a copied diagnostic report actionable without
  * exposing the file path or its contents. The values are filled only by
@@ -64,6 +70,8 @@ internal data class GuideDiagnosticContext(
     val folds: List<FoldedLineRange>,
     val settingsSource: GuideSettingsSource,
     val nativeGuidesVisible: Boolean,
+    val scopeHighlightEnabled: Boolean = false,
+    val scopeHighlightOpacityPercent: Int = 0,
 )
 
 internal data class GuideDiagnosticLine(
@@ -81,6 +89,8 @@ internal data class GuideDiagnosis(
     val nativeGuidesHidden: Boolean,
     val lines: List<GuideDiagnosticLine>,
     val environment: GuideEnvironment? = null,
+    val highlightState: ScopeHighlightState = ScopeHighlightState.DISABLED,
+    val highlightOpacityPercent: Int = 0,
 )
 
 internal object GuideDiagnostics {
@@ -97,6 +107,20 @@ internal object GuideDiagnostics {
             guides.isEmpty() ||
             foldVisibleGuides.any { !it.columnZero }
         val foldOk = guides.isEmpty() || foldVisibleGuides.isNotEmpty()
+
+        val highlightVisible = context.scopeHighlightEnabled &&
+            !context.disposed &&
+            !context.oneLineMode &&
+            context.editorKindEnabled &&
+            context.controllerRegistered &&
+            activeEditorOk &&
+            scopeTypesOk &&
+            foldVisibleGuides.isNotEmpty()
+        val highlightState = when {
+            !context.scopeHighlightEnabled -> ScopeHighlightState.DISABLED
+            highlightVisible -> ScopeHighlightState.VISIBLE
+            else -> ScopeHighlightState.HIDDEN
+        }
 
         val visible = context.enabled &&
             !context.disposed &&
@@ -193,6 +217,8 @@ internal object GuideDiagnostics {
             settingsSource = context.settingsSource,
             nativeGuidesHidden = !context.nativeGuidesVisible,
             lines = lines,
+            highlightState = highlightState,
+            highlightOpacityPercent = context.scopeHighlightOpacityPercent,
         )
     }
 
@@ -237,6 +263,8 @@ internal object GuideDiagnostics {
                 folds = folds,
                 settingsSource = settingsSource(project),
                 nativeGuidesVisible = !disposed && editor.settings.isIndentGuidesShown,
+                scopeHighlightEnabled = state.showScopeHighlight,
+                scopeHighlightOpacityPercent = state.scopeHighlightOpacityPercent,
             ),
         ).copy(environment = environmentFor(editor))
     }

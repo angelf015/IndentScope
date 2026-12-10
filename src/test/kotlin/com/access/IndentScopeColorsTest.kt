@@ -61,6 +61,22 @@ class IndentScopeColorsTest {
         assertEquals("INDENT_SCOPE_GUIDE", IndentScopeColors.GUIDE.externalName)
     }
 
+    @Test
+    fun scopeHighlightKeepsTheGuideRgbAndAppliesOnlyAlpha() {
+        val color = scopeHighlightColor(Color(0x12, 0x34, 0x56), opacityPercent = 20)
+
+        assertEquals(0x123456, color.rgb and 0xFFFFFF)
+        assertEquals("20 % of 255", 51, color.alpha)
+    }
+
+    @Test
+    fun scopeHighlightClampsTheOpacity() {
+        assertEquals(0, scopeHighlightColor(Color.RED, opacityPercent = 0).alpha)
+        assertEquals(255, scopeHighlightColor(Color.RED, opacityPercent = 100).alpha)
+        assertEquals(255, scopeHighlightColor(Color.RED, opacityPercent = 250).alpha)
+        assertEquals(0, scopeHighlightColor(Color.RED, opacityPercent = -10).alpha)
+    }
+
     /**
      * Minimal scheme used by the pure tests. It only answers the two lookups that
      * [IndentScopeColors.guideColor] performs, avoiding the platform services that a

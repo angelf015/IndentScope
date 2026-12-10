@@ -30,7 +30,10 @@ internal class FeatureRegistry(
 
     companion object {
         private val LOG = Logger.getInstance(FeatureRegistry::class.java)
-        private val DEFAULT_FACTORIES: List<EditorFeatureFactory> = listOf(ActiveScopeFeatureFactory)
+        private val DEFAULT_FACTORIES: List<EditorFeatureFactory> = listOf(
+            ActiveScopeFeatureFactory,
+            ScopeHighlightFeatureFactory,
+        )
     }
 }
 
