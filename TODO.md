@@ -15,8 +15,10 @@ Seguimiento de la revisión de la versión **1.5.0** y de la evolución a **ZenC
 - [x] Fase 0: auditoría, ADR, rendimiento y compatibilidad (commit `627df26`).
 - [x] Fase 1.2: contrato `EditorFeature` / `FeatureRegistry` y guía actual como primera feature (commit `226f10c`).
 - [x] Fase 1.3: ajustes movidos a **Settings → Editor**, conservando IDs y almacenamiento (commit `226f10c`).
-- [ ] Fase 1.4: rebranding visible a ZenCode, textos, README e icono `{Z}`.
-- [ ] Fase 1.5: verificar migración desde 1.5.0 y ejecutar la matriz 5/5.
+- [x] Fase 1.4: rebranding visible a ZenCode, textos, README e icono `{Z}` (commit `d88149a`).
+- [x] Fase 1.5: matriz 5/5 compatible; la actualización real desde 1.5.0 está pendiente de validación manual.
+- [x] Corregir el pie vertical que sobresalía en el codo inferior de la guía (commit `df132bc`).
+- [ ] Regenerar las capturas y el GIF: los actuales aún muestran el codo inferior antiguo.
 - [ ] Fase 2: Scope Highlight.
 - [ ] Fase 3: Scope Navigation.
 - [ ] Fase 4: estabilización, changelog y release 2.0.0.

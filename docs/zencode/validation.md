@@ -87,7 +87,12 @@ Repite la comprobación visual en:
 - [ ] IntelliJ IDEA 2026.2.3 (si está disponible).
 - [ ] Android Studio 2026.2.1.8 (opcional; el verifier ya lo cubre).
 
-## 6. Evidencia automatizada ya disponible
+## 6. Nota sobre las capturas actuales
+
+Las imágenes de `docs/images/` se tomaron con 1.5.0 y todavía muestran el pie vertical que sobresalía por debajo del
+brazo de cierre. No son una referencia válida para revisar ese detalle hasta que se regeneren con el candidato.
+
+## 7. Evidencia automatizada ya disponible
 
 - 187 tests, 0 fallos.
 - 3 benchmarks en verde; sin regresión.
@@ -97,7 +102,7 @@ Repite la comprobación visual en:
 
 Esto no sustituye la actualización real desde 1.5.0 ni la revisión visual.
 
-## 7. Qué reportar
+## 8. Qué reportar
 
 Para cada fallo, incluye:
 
@@ -107,7 +112,7 @@ Para cada fallo, incluye:
 4. Resultado esperado y resultado real.
 5. Captura o fragmento del log (`~/.zencode-test/log/idea.log`).
 
-## 8. Rollback
+## 9. Rollback
 
 1. Desinstala **ZenCode** desde **Settings → Plugins**.
 2. Reinstala **IndentScope 1.5.0** desde Marketplace.
@@ -115,7 +120,7 @@ Para cada fallo, incluye:
 
 Al conservar el mismo ID, el rollback no requiere convertir archivos ni renombrar el proyecto.
 
-## 9. Criterio de salida
+## 10. Criterio de salida
 
 La Fase 1 se considera cerrada cuando:
 

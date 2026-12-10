@@ -159,7 +159,8 @@ romper la guía actual.
 
 - [x] Documentar la nueva ubicación de ajustes.
 - [x] Documentar la continuidad del ID y de la configuración.
-- [ ] Actualizar capturas y GIF (nombre, ajustes y barra de estado).
+- [ ] Actualizar capturas y GIF (nombre, ajustes, barra de estado y codo inferior corregido). Las imágenes actuales
+      todavía muestran el pie vertical que sobresalía por debajo del brazo de cierre.
 - [x] Revisar que el README público no prometa funciones que aún no existen.
 
 **Puerta de salida de Fase 1:**
