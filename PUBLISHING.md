@@ -3,10 +3,10 @@
 Guía para publicar ZenCode (anteriormente IndentScope) en GitHub y en JetBrains Marketplace. Todos los comandos se
 ejecutan desde la raíz del repositorio.
 
-> La versión **2.0.0** está preparada localmente (2026-12-10) pero **no publicada**. La última versión pública sigue
-> siendo **1.5.0**. No crees el tag ni subas nada hasta completar la validación manual y la comprobación legal.
-> `gradle.properties` sigue en `1.5.0` y solo cambia en el commit de release. Sustituye `<version>` por el número real
-> en los comandos y rutas.
+> La versión **2.0.0** está preparada en el commit de release local (2026-12-10) pero **no publicada**. La última
+> versión pública sigue siendo **1.5.0**. No hagas push, no crees el tag y no publiques hasta completar la validación
+> manual y la comprobación legal. `gradle.properties` ya está en `2.0.0` en ese commit. Sustituye `<version>` por el
+> número real en los comandos y rutas cuando corresponda.
 
 > El plugin está publicado en JetBrains Marketplace como **IndentScope** (ID `35438`, XML ID
 > `com.access.IndentScope`) con licencia Apache 2.0. La versión 2.0.0 se publica como **actualización de la misma

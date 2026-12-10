@@ -1,11 +1,12 @@
 # Release 2.0.0 — ZenCode
 
-**Estado:** release candidate preparado; no publicado  
-**Fecha objetivo:** 2026-12-10  
-**Versión:** `2.0.0`  
-**Tag previsto:** `v2.0.0`  
-**Rama:** `feat/zencode-2.0`  
-**Artefacto local:** `build/distributions/ZenCode-2.0.0.zip` (sin firmar)  
+**Estado:** commit de release preparado localmente; pendiente de push, tag y publicación<br>
+**Fecha objetivo:** 2026-12-10
+**Versión:** `2.0.0`
+**Tag previsto:** `v2.0.0`
+**Rama:** `feat/zencode-2.0`
+**Versión en `gradle.properties`:** `2.0.0`<br>
+**Artefacto local:** `build/distributions/ZenCode-2.0.0.zip` (sin firmar)
 **SHA-256 local:** `6c8c406df1752f26327f5000729014ce04da562b671893abd36ad9d62a658616` (ZIP sin firmar; el SHA firmado lo genera el workflow).
 
 > El agente no hace push, no crea tags y no publica. Esas acciones las ejecuta el mantenedor con los comandos de este
@@ -34,45 +35,36 @@
 
 La checklist detallada está en [validation.md](validation.md).
 
-## 3. Commit de release
+## 3. Publicar (lo ejecuta el mantenedor)
 
-El commit de release se crea solo después del go manual y de la comprobación legal.
+El commit de release ya está preparado con `gradle.properties` en `2.0.0`, `CHANGELOG.md` con la sección `[2.0.0]` y
+la puerta de release ejecutada. Antes de continuar, cierra las tareas manuales de la sección 2 y la comprobación legal.
 
-1. Cambiar la versión en `gradle.properties`:
-
-   ```properties
-   version=2.0.0
-   ```
-
-2. Confirmar que `CHANGELOG.md` tiene la sección `## [2.0.0]` con la fecha real del release.
-
-3. Revisar el diff y crear el commit:
+1. Confirmar el commit y el estado limpio:
 
    ```bash
+   git log --oneline -3
    git status
-   git diff
-   git add gradle.properties CHANGELOG.md
-   git commit -m "release: ZenCode 2.0.0"
    ```
 
-4. Repetir la puerta con la versión definitiva:
+2. Llevar el commit a `main` mediante fast-forward y subirlo:
 
    ```bash
-   ./gradlew clean build buildPlugin verifyPluginStructure ktlintCheck koverVerify
-   ./gradlew verifyPlugin -PverifyAndroidStudio
+   git switch main
+   git merge --ff-only feat/zencode-2.0
+   git push origin main
    ```
 
-5. Crear el tag y subir main y el tag:
+3. Crear el tag y subirlo:
 
    ```bash
    git tag -a v2.0.0 -m "ZenCode 2.0.0"
-   git push origin main
    git push origin v2.0.0
    ```
 
 El tag dispara `.github/workflows/release.yml`, que comprueba que el tag coincide con `gradle.properties`, repite build,
 tests, cobertura y verifier, firma el ZIP, lo publica en Marketplace y crea la GitHub Release con el ZIP firmado y su
-`.sha256`.
+`.sha256`. El SHA del ZIP firmado será distinto del SHA local sin firmar.
 
 ## 4. Ficha de Marketplace
 

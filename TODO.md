@@ -23,7 +23,8 @@ Seguimiento de la revisión de la versión **1.5.0** y de la evolución a **ZenC
 - [x] Fase 3: acciones de navegación (inicio, final, padre y hermanos) con IDs `ZenCode.*`; validación manual pendiente.
 - [x] Fase 4 (técnica): features congeladas, suite completa, matriz 5/5, benchmarks, cobertura y changelog 2.0.0.
 - [ ] Fase 4 (manual): instancia limpia, actualización desde 1.5.0 y comprobación legal.
-- [ ] Commit de release, tag `v2.0.0`, push y publicación, solo con autorización.
+- [x] Commit de release local con `gradle.properties` en `2.0.0`.
+- [ ] Tag `v2.0.0`, push y publicación, solo con autorización y tras la validación manual.
 - [ ] Comprobación legal de la marca ZenCode antes de publicar.
 - [ ] Renombrar la ficha de Marketplace, actualizar capturas, tags y metadatos de GitHub.
 

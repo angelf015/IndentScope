@@ -20,7 +20,7 @@ público hasta que el producto esté implementado y verificado.
 
 - **Fase 0:** completada (auditoría, ADR, plan).
 - **Fases 1–3:** implementadas y verificadas técnicamente; validación manual pendiente.
-- **Fase 4:** release candidate 2.0.0 preparado; commit de release, tag y publicación pendientes de autorización.
+- **Fase 4:** commit de release 2.0.0 preparado; validación manual, tag, push y publicación pendientes.
 - **Versión objetivo:** 2.0.0.
 - **Publicación:** ninguna hasta pasar la puerta de release de 2.0.0.
 

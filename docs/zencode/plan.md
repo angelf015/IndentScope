@@ -1,7 +1,7 @@
 # Plan de implementación — ZenCode 2.0
 
 **Fecha:** 2026-12-10
-**Estado:** Fase 4 en curso: release candidate 2.0.0 verificado; validación manual, commit de release, tag y publicación pendientes
+**Estado:** Fase 4: commit de release 2.0.0 preparado; validación manual, tag, push y publicación pendientes
 **Versión objetivo:** `2.0.0`
 **Rama de trabajo:** `feat/zencode-2.0`
 **Referencias:** [Visión](vision.md) · [Auditoría](audit.md) · [ADR 0001](../adr/0001-zencode-identity.md) ·
@@ -227,8 +227,9 @@ soportados por el detector.
 - [ ] Probar en una instancia limpia de IntelliJ IDEA 2025.2.6.3 y 2026.2.3.
 - [ ] Probar la actualización desde 1.5.0 con settings reales.
 - [x] Actualizar `CHANGELOG.md` con `[2.0.0]`.
-- [ ] Actualizar `gradle.properties` a `2.0.0` solo en el commit de release.
-- [ ] Crear el commit de release y el tag `v2.0.0` **solo con autorización del usuario**.
+- [x] Actualizar `gradle.properties` a `2.0.0` en el commit de release.
+- [x] Crear el commit de release local.
+- [ ] Crear el tag `v2.0.0`, hacer push y publicar **solo con autorización del usuario**.
 - [ ] Publicar en Marketplace y GitHub Release **solo con autorización del usuario**.
 
 **Puerta de release:**
