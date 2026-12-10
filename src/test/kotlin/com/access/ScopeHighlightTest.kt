@@ -5,6 +5,7 @@ import com.intellij.openapi.editor.ex.EditorEx
 import com.intellij.openapi.editor.markup.HighlighterTargetArea
 import com.intellij.openapi.editor.markup.RangeHighlighter
 import com.intellij.testFramework.PlatformTestUtil
+import java.awt.Color
 
 class ScopeHighlightTest : IndentScopePlatformTestBase() {
 
@@ -150,11 +151,20 @@ class ScopeHighlightTest : IndentScopePlatformTestBase() {
         try {
             val background = singleHighlight(editor).textAttributes?.backgroundColor
             assertNotNull("The highlight must carry a background color", background)
-            assertEquals("RGB channels must follow the guide color", 0x123456, background!!.rgb and 0xFFFFFF)
+            val expected = scopeHighlightColor(
+                guideColor = Color(0x123456),
+                opacityPercent = 20,
+                backgroundColor = editor.colorsScheme.defaultBackground,
+            )
             assertEquals(
-                "20 % opacity must map to 51/255 alpha",
-                51,
-                background.alpha,
+                "The highlight must blend the guide color with the editor background",
+                expected,
+                background,
+            )
+            assertEquals(
+                "The background must be opaque so text fragments leave no vertical seams",
+                255,
+                background!!.alpha,
             )
         } finally {
             service.editorReleased(editor)

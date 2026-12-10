@@ -17,6 +17,8 @@
 
 - The bottom corner of the guide no longer leaves a vertical stub below the closing arm. The vertical stroke now stops
   where the rounded curve starts instead of running to the closing line center and backtracking.
+- Scope Highlight now blends its background to an opaque colour. Text fragments no longer leave thin vertical seams
+  inside the highlighted scope.
 
 ### Changed
 

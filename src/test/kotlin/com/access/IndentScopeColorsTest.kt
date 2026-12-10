@@ -62,19 +62,19 @@ class IndentScopeColorsTest {
     }
 
     @Test
-    fun scopeHighlightKeepsTheGuideRgbAndAppliesOnlyAlpha() {
-        val color = scopeHighlightColor(Color(0x12, 0x34, 0x56), opacityPercent = 20)
+    fun scopeHighlightBlendsTheGuideWithTheEditorBackground() {
+        val color = scopeHighlightColor(Color(0x12, 0x34, 0x56), opacityPercent = 20, backgroundColor = Color.WHITE)
 
-        assertEquals(0x123456, color.rgb and 0xFFFFFF)
-        assertEquals("20 % of 255", 51, color.alpha)
+        assertEquals(0xD0D6DD, color.rgb and 0xFFFFFF)
+        assertEquals("The blended background must be opaque to avoid fragment seams", 255, color.alpha)
     }
 
     @Test
     fun scopeHighlightClampsTheOpacity() {
-        assertEquals(0, scopeHighlightColor(Color.RED, opacityPercent = 0).alpha)
-        assertEquals(255, scopeHighlightColor(Color.RED, opacityPercent = 100).alpha)
-        assertEquals(255, scopeHighlightColor(Color.RED, opacityPercent = 250).alpha)
-        assertEquals(0, scopeHighlightColor(Color.RED, opacityPercent = -10).alpha)
+        assertEquals(0xFFFFFF, scopeHighlightColor(Color.RED, 0, Color.WHITE).rgb and 0xFFFFFF)
+        assertEquals(0xFF0000, scopeHighlightColor(Color.RED, 100, Color.WHITE).rgb and 0xFFFFFF)
+        assertEquals(0xFF0000, scopeHighlightColor(Color.RED, 250, Color.WHITE).rgb and 0xFFFFFF)
+        assertEquals(0xFFFFFF, scopeHighlightColor(Color.RED, -10, Color.WHITE).rgb and 0xFFFFFF)
     }
 
     /**

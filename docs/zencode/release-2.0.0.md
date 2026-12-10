@@ -6,7 +6,7 @@
 **Tag previsto:** `v2.0.0`  
 **Rama:** `feat/zencode-2.0`  
 **Artefacto local:** `build/distributions/ZenCode-2.0.0.zip` (sin firmar)  
-**SHA-256 local:** `12c23d3ca7f3fd39534374806477d88c8c0ddd1dff5d436f43d68accdf37854f` (ZIP sin firmar; el SHA firmado lo genera el workflow).
+**SHA-256 local:** `6c8c406df1752f26327f5000729014ce04da562b671893abd36ad9d62a658616` (ZIP sin firmar; el SHA firmado lo genera el workflow).
 
 > El agente no hace push, no crea tags y no publica. Esas acciones las ejecuta el mantenedor con los comandos de este
 > documento.

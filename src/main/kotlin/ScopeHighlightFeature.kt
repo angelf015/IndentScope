@@ -141,11 +141,15 @@ internal class ScopeHighlightFeature(
             clearHighlight()
             return
         }
-        val color = scopeHighlightColor(baseColor, state.scopeHighlightOpacityPercent)
-        if (color.alpha == 0) {
+        if (state.scopeHighlightOpacityPercent <= 0) {
             clearHighlight()
             return
         }
+        val color = scopeHighlightColor(
+            guideColor = baseColor,
+            opacityPercent = state.scopeHighlightOpacityPercent,
+            backgroundColor = editor.colorsScheme.defaultBackground,
+        )
 
         if (highlighter?.isValid == true &&
             range == highlightedRange &&
@@ -243,12 +247,25 @@ internal object ScopeHighlightFeatureFactory : EditorFeatureFactory {
 internal const val SCOPE_HIGHLIGHT_LAYER: Int = HighlighterLayer.ADDITIONAL_SYNTAX - 1
 
 /**
- * Theme colour of the scope highlight at the configured opacity. The RGB channels
- * come from the scheme so every theme keeps its own hue; only the alpha changes.
+ * Opaque colour of the scope highlight. The guide colour is blended with the
+ * editor background at the configured ratio. The result must be opaque: an
+ * alpha background is painted per text fragment by the platform, and the
+ * fragment boundaries show up as thin vertical seams.
  */
-internal fun scopeHighlightColor(guideColor: Color, opacityPercent: Int): Color {
-    val alpha = (guideColor.alpha * opacityPercent.coerceIn(0, 100) / 100f)
+internal fun scopeHighlightColor(
+    guideColor: Color,
+    opacityPercent: Int,
+    backgroundColor: Color,
+): Color {
+    val ratio = opacityPercent.coerceIn(0, 100) / 100f
+    return Color(
+        blendChannel(guideColor.red, backgroundColor.red, ratio),
+        blendChannel(guideColor.green, backgroundColor.green, ratio),
+        blendChannel(guideColor.blue, backgroundColor.blue, ratio),
+    )
+}
+
+private fun blendChannel(foreground: Int, background: Int, ratio: Float): Int =
+    (foreground * ratio + background * (1f - ratio))
         .roundToInt()
         .coerceIn(0, 255)
-    return Color(guideColor.red, guideColor.green, guideColor.blue, alpha)
-}
