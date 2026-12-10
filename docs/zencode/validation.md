@@ -36,12 +36,12 @@ virtual o una instalación secundaria de IntelliJ IDEA 2025.2.6.3.
    - `~/.zencode-test/config/options/indentScope.xml`
    - `<proyecto>/.idea/indentScopeProject.xml`
 4. Cierra el IDE.
-5. Instala `ZenCode-2.0.0.4.zip` con **Settings → Plugins → ⚙ → Install Plugin from Disk...**.
+5. Instala `ZenCode-2.0.0.zip` con **Settings → Plugins → ⚙ → Install Plugin from Disk...**.
 6. Reinicia y revisa la lista de plugins.
 
 ### Resultado esperado
 
-- [ ] Aparece **ZenCode**, versión `2.0.0.4`, vendor **NeoPlus**.
+- [ ] Aparece **ZenCode**, versión `2.0.0`, vendor **NeoPlus**.
 - [ ] No aparece una segunda entrada llamada IndentScope.
 - [ ] El ID sigue siendo `com.access.IndentScope` (visible en los detalles del plugin).
 - [ ] Los ajustes están en **Settings → Editor → ZenCode** y **ZenCode (Project)**.
@@ -94,7 +94,7 @@ brazo de cierre. No son una referencia válida para revisar ese detalle hasta qu
 
 ## 7. Scope Highlight (Fase 2)
 
-Con el candidato `2.0.0.4`:
+Con el candidato `2.0.0`:
 
 - [ ] **Settings → Editor → ZenCode** muestra el grupo **Scope highlight**.
 - [ ] **Highlight the current scope** está desactivado por defecto; al activarlo aparece un fondo tenue.
@@ -115,7 +115,7 @@ Con el candidato `2.0.0.4`:
 
 ## 8. Scope Navigation (Fase 3)
 
-Con el candidato `2.0.0.4`:
+Con el candidato `2.0.0`:
 
 - [ ] **Find Action** muestra las cinco acciones: Move to Scope Start/End/Parent, Previous/Next Sibling Scope.
 - [ ] **Settings → Keymap** las lista sin atajos predeterminados.

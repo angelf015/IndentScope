@@ -1,7 +1,7 @@
 # Plan de implementación — ZenCode 2.0
 
 **Fecha:** 2026-12-10
-**Estado:** Fases 1–3 implementadas y verificadas técnicamente; validación manual de migración y de las nuevas features pendiente
+**Estado:** Fase 4 en curso: release candidate 2.0.0 verificado; validación manual, commit de release, tag y publicación pendientes
 **Versión objetivo:** `2.0.0`
 **Rama de trabajo:** `feat/zencode-2.0`
 **Referencias:** [Visión](vision.md) · [Auditoría](audit.md) · [ADR 0001](../adr/0001-zencode-identity.md) ·
@@ -221,26 +221,26 @@ soportados por el detector.
 
 **Objetivo:** congelar, verificar y preparar el primer release público.
 
-- [ ] Congelar features; solo correcciones.
-- [ ] Ejecutar la suite completa y la matriz 5/5.
-- [ ] Medir benchmarks y comparar con 1.5.0.
-- [ ] Revisar accesibilidad, textos y capturas.
+- [x] Congelar features; solo correcciones.
+- [x] Ejecutar la suite completa y la matriz 5/5.
+- [x] Medir benchmarks y comparar con 1.5.0.
+- [x] Revisar accesibilidad y textos; capturas pendientes de regenerar.
 - [ ] Probar en una instancia limpia de IntelliJ IDEA 2025.2.6.3 y 2026.2.3.
 - [ ] Probar la actualización desde 1.5.0 con settings reales.
-- [ ] Actualizar `CHANGELOG.md` con `[2.0.0]`.
+- [x] Actualizar `CHANGELOG.md` con `[2.0.0]`.
 - [ ] Actualizar `gradle.properties` a `2.0.0` solo en el commit de release.
 - [ ] Crear el commit de release y el tag `v2.0.0` **solo con autorización del usuario**.
 - [ ] Publicar en Marketplace y GitHub Release **solo con autorización del usuario**.
 
 **Puerta de release:**
 
-- [ ] `./gradlew clean build buildPlugin verifyPluginStructure ktlintCheck koverVerify`
-- [ ] `./gradlew verifyPlugin -PverifyAndroidStudio`
-- [ ] 177+ tests y benchmarks en verde.
-- [ ] Sin APIs internas/deprecated.
+- [x] `./gradlew clean build buildPlugin verifyPluginStructure ktlintCheck koverVerify`
+- [x] `./gradlew verifyPlugin -PverifyAndroidStudio`
+- [x] 221 tests y 3 benchmarks en verde.
+- [x] Sin APIs internas/deprecated.
 - [ ] Instancia limpia y actualización desde 1.5.0 verificadas.
-- [ ] README, README.es, CHANGELOG y ficha coherentes.
-- [ ] ZIP firmado y SHA-256 generados y verificados.
+- [x] README, README.es, CHANGELOG y ficha coherentes.
+- [ ] ZIP firmado y SHA-256 generados y verificados por el workflow de release.
 
 ---
 

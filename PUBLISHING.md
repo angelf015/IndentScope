@@ -3,9 +3,10 @@
 Guía para publicar ZenCode (anteriormente IndentScope) en GitHub y en JetBrains Marketplace. Todos los comandos se
 ejecutan desde la raíz del repositorio.
 
-> La versión **1.5.0** está publicada y aprobada en JetBrains Marketplace (2026-12-08). Esta guía queda preparada para
-> la siguiente versión: revisa que el número coincida con `gradle.properties` antes de usarla y no reutilices artefactos
-> de versiones anteriores. Sustituye `<version>` por el número real en los comandos y rutas.
+> La versión **2.0.0** está preparada localmente (2026-12-10) pero **no publicada**. La última versión pública sigue
+> siendo **1.5.0**. No crees el tag ni subas nada hasta completar la validación manual y la comprobación legal.
+> `gradle.properties` sigue en `1.5.0` y solo cambia en el commit de release. Sustituye `<version>` por el número real
+> en los comandos y rutas.
 
 > El plugin está publicado en JetBrains Marketplace como **IndentScope** (ID `35438`, XML ID
 > `com.access.IndentScope`) con licencia Apache 2.0. La versión 2.0.0 se publica como **actualización de la misma
@@ -116,8 +117,9 @@ Highlights the indentation guide of the current scope with a rounded bracket and
 ### Inglés (larga)
 
 ```
-ZenCode (formerly IndentScope) draws a rounded bracket on the indent guide of the scope that contains the caret, from the line that opens
-the scope through its closing }, ) or ].
+ZenCode (formerly IndentScope) draws a rounded bracket on the indent guide of the scope that contains the caret, from
+the line that opens the scope through its closing }, ) or ]. An optional Scope Highlight adds a subtle background over
+the current scope, and five navigation actions move the caret to the scope start, end, parent or previous/next sibling.
 
 It supports nested blocks, multi-line parentheses and brackets. Native indent guides are hidden only while the custom
 guide is active, and each editor's original setting is restored when the feature is disabled. The guide also copes with
@@ -151,8 +153,9 @@ Resalta con un corchete redondeado la guía de indentación del ámbito actual y
 ### Español (larga)
 
 ```
-ZenCode (anteriormente IndentScope) dibuja un corchete redondeado sobre la guía de indentación del ámbito que contiene el cursor, desde la línea
-que abre el ámbito hasta su cierre }, ) o ].
+ZenCode (anteriormente IndentScope) dibuja un corchete redondeado sobre la guía de indentación del ámbito que contiene
+el cursor, desde la línea que abre el ámbito hasta su cierre }, ) o ]. Un resaltado del ámbito opcional añade un fondo
+tenue sobre el ámbito actual, y cinco acciones mueven el cursor al inicio, final, padre o hermano anterior/siguiente.
 
 Admite bloques anidados, paréntesis y corchetes de varias líneas. Las guías de indentación nativas se ocultan solo
 mientras la guía personalizada está activa, y la configuración original de cada editor se restaura al desactivar la

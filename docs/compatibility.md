@@ -18,6 +18,11 @@
 No se reportaron usos de API interna ni deprecated en los informes del verifier. El verifier incluye siempre el build
 más antiguo soportado y el más reciente.
 
+## Cierre de 2.0.0
+
+El artefacto `ZenCode-2.0.0.zip` pasó la matriz completa el 2026-12-10: IC-252, IU-253, IU-261, IU-262 y AI-262, los
+cinco con resultado **Compatible**. El ID XML, las dependencias y `sinceBuild=252` no cambiaron.
+
 ## Fase 1 de ZenCode
 
 El artefacto de desarrollo `ZenCode-1.5.0.zip` pasó la matriz completa el 2026-12-10: IC-252, IU-253, IU-261, IU-262 y

@@ -53,6 +53,13 @@ Scope Highlight no añade un escaneo: pide el `ScopeAnalysis` a la misma caché 
 cambios de ámbito se agrupan con un alarm de 30 ms. La caché se prueba explícitamente en
 `ScopeAnalysisCacheTest`: dos peticiones con el mismo snapshot y configuración producen **un solo** análisis.
 
+## Cierre de 2.0.0 (Fase 4)
+
+La ejecución en frío sobre el código congelado dio **142 ms, 298 ms y 88 ms**. La de Kotlin es superior a los 217 ms
+originales pero entra dentro del rango de primera ejecución ya registrado (146–302 ms) y sigue muy por debajo del límite
+de 3 s. No hay un escaneo nuevo por caret: Scope Highlight reutiliza la caché y las acciones de navegación solo analizan
+cuando se invocan. No se aprecia regresión de orden de magnitud.
+
 ## Scope Navigation (Fase 3)
 
 Las acciones de navegación construyen un `ScopeAnalysis` una vez por invocación y lo descartan al terminar. No hay
