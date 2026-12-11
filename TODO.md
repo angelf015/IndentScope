@@ -35,7 +35,8 @@ Seguimiento de **ZenCode 2.0.0** y de la evolución a 2.1+.
 - [x] Roadmap `roadmap-2.1.md` revisado: split 2.1.0/2.1.x, acciones semánticas, catálogo y gates de rendimiento.
 - [x] Aprobar el orden y el alcance de 2.1 (2026-12-10).
 - [x] ZC-2101: inventario del detector y la caché ([informe](docs/zencode/zc-2101-inventory.md), 2026-12-10).
-- [ ] ZC-2102: definir `SemanticScope` y el contrato `ScopeProvider`.
+- [x] ZC-2102: `SemanticScope`, `ScopeProvider`, `TextualScopeProvider` y ADR 0004 (2026-12-10).
+- [ ] ZC-2103: caracterizar el proveedor textual e integrarlo en consumidores sin cambiar la guía.
 - [ ] Corregir y probar los mappings IdeaVim en `main`.
 
 ## Convenciones

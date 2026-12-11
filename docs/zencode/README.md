@@ -15,6 +15,7 @@ público hasta que el producto esté implementado y verificado.
 | [../adr/0001-zencode-identity.md](../adr/0001-zencode-identity.md) | Nombre, ID, versiones e icono. |
 | [../adr/0002-editor-feature-architecture.md](../adr/0002-editor-feature-architecture.md) | Contrato de features y settings. |
 | [../adr/0003-psi-language-strategy.md](../adr/0003-psi-language-strategy.md) | PSI, lenguajes y compatibilidad. |
+| [../adr/0004-semantic-scope-contract.md](../adr/0004-semantic-scope-contract.md) | Modelo semántico y proveedor textual. |
 | [../performance.md](../performance.md) | Línea base de rendimiento y presupuesto. |
 | [../compatibility.md](../compatibility.md) | Matriz de compatibilidad y límites. |
 
@@ -23,7 +24,7 @@ público hasta que el producto esté implementado y verificado.
 - **Fase 0:** completada (auditoría, ADR, plan).
 - **Fases 1–3:** implementadas y verificadas técnicamente; validación manual pendiente.
 - **Fase 4:** 2.0.0 publicada y en revisión de Marketplace; quedan validación manual y aceptación.
-- **Siguiente:** [roadmap 2.1+](roadmap-2.1.md) aprobado; ZC-2101 completado, ZC-2102 pendiente.
+- **Siguiente:** [roadmap 2.1+](roadmap-2.1.md) aprobado; ZC-2101/2102 completados, ZC-2103 en curso.
 
 ## Reglas
 

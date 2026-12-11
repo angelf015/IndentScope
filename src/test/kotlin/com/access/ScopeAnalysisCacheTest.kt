@@ -40,6 +40,18 @@ class ScopeAnalysisCacheTest : IndentScopePlatformTestBase() {
         assertEquals("A modified document needs a new analysis", 2, cache.analysisBuilds)
     }
 
+    fun testAnalysisExposesTheTextualProvider() {
+        val editor = configureBlockEditor()
+        val analysis = ScopeAnalysis.create(editor, tabSize = 4, allowedOpeners = setOf('{'))
+        val provider = analysis.textualProvider
+
+        assertEquals(ScopeSource.TEXTUAL, provider.source)
+        val scope = provider.scopeAt(editor.document.getLineStartOffset(2) + 8)
+        assertNotNull("The provider must resolve the scope at the caret", scope)
+        assertEquals(ScopeKind.UNKNOWN, scope!!.kind)
+        assertEquals(ScopeQuality.HEURISTIC, scope.quality)
+    }
+
     fun testGuideAndHighlightShareTheSameCacheKey() {
         val editor: EditorEx = configureBlockEditor()
         val cache = ScopeAnalysisCache(editor)

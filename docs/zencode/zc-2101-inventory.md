@@ -1,9 +1,9 @@
 # ZC-2101 — Inventario del detector y la caché
 
-**Estado:** completado (2026-12-10)  
-**Alcance:** lectura de código y tests; sin cambios de comportamiento  
-**Base:** ZenCode 2.0.0 (commit de release `628d821`)  
-**Siguiente:** ZC-2102 — contrato común de scopes  
+**Estado:** completado (2026-12-10)
+**Alcance:** lectura de código y tests; sin cambios de comportamiento
+**Base:** ZenCode 2.0.0 (commit de release `628d821`)
+**Siguiente:** ZC-2102 — contrato común de scopes (completado; ver [ADR 0004](../adr/0004-semantic-scope-contract.md))<br>
 **Referencias:** [Roadmap 2.1+](roadmap-2.1.md) · [Plan 2.0](plan.md) · [ADR 0002](../adr/0002-editor-feature-architecture.md) ·
 [ADR 0003](../adr/0003-psi-language-strategy.md)
 

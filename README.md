@@ -400,7 +400,7 @@ appearance presets with opacity composition, and the diagnostic environment and 
 
 Pure tests cover the scope detector, fold visibility, editor-kind filtering, soft-wrap path segmentation and guide
 geometry without starting the IDE. A bundle test checks English/Spanish key parity, placeholders and non-blank values.
-The suite currently has **221 tests** (137 platform/integration, 79 pure and 5 resource tests). Large-file benchmarks live
+The suite currently has **231 tests** (138 platform/integration, 88 pure and 5 resource tests). Large-file benchmarks live
 in a separate `performanceTest` source set with **3 tests**:
 
 ```bash
@@ -443,6 +443,8 @@ src/main/kotlin/
 ├── ActiveIndentGuideRenderer.kt               Highlighter renderer and rounded path geometry
 ├── ScopeAnalysis.kt                           Detector and bracket index for one document snapshot
 ├── ScopeAnalysisCache.kt                      Per-editor cache shared by every feature
+├── SemanticScope.kt                           Semantic scope model and provider contract
+├── TextualScopeProvider.kt                    Textual adapter over the existing detector
 ├── BracketScanner.kt                          Language-aware bracket scanner and plain-text fallback
 ├── TextBracketIndex.kt                        One-pass lexical and bracket index for the fallback
 ├── ScopeDetector.kt                           Pure scope resolution, line map and guide model
@@ -489,6 +491,7 @@ src/test/kotlin/com/access/
 ├── ScopeHighlightTest.kt                      Scope Highlight range, opacity, caret and overrides
 ├── ScopeNavigationTest.kt                     Navigation targets, siblings, folds and carets
 ├── ScopeAnalysisCacheTest.kt                  Shared analysis reuse and invalidation
+├── SemanticScopeTest.kt                       Semantic model, provider contract and textual adapter
 └── IndentScopeBundleTest.kt                   English/Spanish resource tests
 
 src/performanceTest/kotlin/com/access/

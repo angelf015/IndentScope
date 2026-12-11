@@ -12,6 +12,7 @@ import com.intellij.openapi.editor.ex.EditorEx
  */
 internal class ScopeAnalysis(
     val detector: ScopeDetector,
+    val textualProvider: ScopeProvider,
 ) {
     companion object {
         fun create(
@@ -23,8 +24,10 @@ internal class ScopeAnalysis(
             val chars = document.charsSequence
             val lines = DocumentLineMap(document)
             val brackets = BracketScanner(editor, chars, lines)
+            val detector = ScopeDetector(chars, lines, brackets, tabSize, allowedOpeners)
             return ScopeAnalysis(
-                detector = ScopeDetector(chars, lines, brackets, tabSize, allowedOpeners),
+                detector = detector,
+                textualProvider = TextualScopeProvider(detector, chars, lines),
             )
         }
     }

@@ -415,7 +415,7 @@ entorno y el informe del diagnóstico.
 Las pruebas puras cubren el detector de ámbitos, la visibilidad de pliegues, el filtrado por tipo de editor, la
 segmentación de rutas con ajuste de línea y la geometría de la guía sin arrancar el IDE. Una prueba de recursos comprueba
 la paridad de claves, los marcadores y la ausencia de valores vacíos en inglés y español. El conjunto tiene actualmente
-**221 pruebas** (137 de plataforma/integración, 79 puras y 5 de recursos). Los benchmarks de archivos grandes viven en un
+**231 pruebas** (138 de plataforma/integración, 88 puras y 5 de recursos). Los benchmarks de archivos grandes viven en un
 source set separado, `performanceTest`, con **3 pruebas**:
 
 ```bash
@@ -458,6 +458,8 @@ src/main/kotlin/
 ├── ActiveIndentGuideRenderer.kt               Renderer del resaltador y geometría redondeada
 ├── ScopeAnalysis.kt                           Detector e índice de corchetes de una instantánea
 ├── ScopeAnalysisCache.kt                      Caché por editor compartida entre features
+├── SemanticScope.kt                           Modelo semántico y contrato de proveedor
+├── TextualScopeProvider.kt                    Adaptador textual sobre el detector existente
 ├── BracketScanner.kt                          Escáner de corchetes y fallback de texto plano
 ├── TextBracketIndex.kt                        Índice léxico y de corchetes en una pasada
 ├── ScopeDetector.kt                           Resolución pura de ámbitos, mapa de líneas y modelo de guía
@@ -504,6 +506,7 @@ src/test/kotlin/com/access/
 ├── ScopeHighlightTest.kt                      Rango, opacidad, cursor y overrides del resaltado
 ├── ScopeNavigationTest.kt                     Destinos, hermanos, pliegues y cursores
 ├── ScopeAnalysisCacheTest.kt                  Reutilización e invalidación del análisis compartido
+├── SemanticScopeTest.kt                       Modelo semántico, contrato y adaptador textual
 └── IndentScopeBundleTest.kt                   Pruebas de recursos en inglés y español
 
 src/performanceTest/kotlin/com/access/
