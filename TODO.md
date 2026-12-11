@@ -41,6 +41,7 @@ Seguimiento de **ZenCode 2.0.0** y de la evolución a 2.1+.
 - [x] ZC-2105: diagnóstico con proveedor, calidad, capacidades y fallback (2026-12-10).
 - [x] ZC-2106: spike PSI; Java GO condicional y Kotlin condicional ([informe](docs/zencode/zc-2106-psi-spike.md)).
 - [x] ZC-2107: proveedor Java opcional, caché PSI y ADR 0005 (2026-12-10).
+- [x] Corregir la localización de las acciones (`action.<id>.text`) detectada en la instancia limpia (2026-12-11).
 - [ ] ZC-2108: navegación a método, clase y hermanos semánticos.
 - [ ] Corregir y probar los mappings IdeaVim en `main`.
 

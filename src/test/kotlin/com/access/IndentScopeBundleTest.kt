@@ -10,7 +10,7 @@ class IndentScopeBundleTest {
     fun englishBundleContainsSettingsStrings() {
         val bundle = load("messages/IndentScopeBundle.properties")
 
-        assertEquals("ZenCode Guide", bundle.getString("action.toggle.text"))
+        assertEquals("ZenCode Guide", bundle.getString("action.IndentScope.ToggleGuide.text"))
         assertEquals("Enable ZenCode guide", bundle.getString("settings.enabled"))
     }
 
@@ -18,9 +18,36 @@ class IndentScopeBundleTest {
     fun spanishBundleContainsTranslations() {
         val bundle = load("messages/IndentScopeBundle_es.properties")
 
-        assertEquals("Guía de ZenCode", bundle.getString("action.toggle.text"))
+        assertEquals("Guía de ZenCode", bundle.getString("action.IndentScope.ToggleGuide.text"))
         assertEquals("Activar la guía de ZenCode", bundle.getString("settings.enabled"))
         assertEquals("ZenCode (desactivada)", bundle.getString("statusBar.disabled"))
+    }
+
+    @Test
+    fun everyPluginActionHasLocalizedTextAndDescription() {
+        val document = javaClass.classLoader.getResourceAsStream("META-INF/plugin.xml")
+            ?.use { stream ->
+                javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(stream)
+            }
+        requireNotNull(document) { "Missing META-INF/plugin.xml" }
+        val english = load("messages/IndentScopeBundle.properties")
+        val spanish = load("messages/IndentScopeBundle_es.properties")
+        val actions = document.getElementsByTagName("action")
+
+        for (index in 0 until actions.length) {
+            val action = actions.item(index) as org.w3c.dom.Element
+            val id = action.getAttribute("id")
+            assert(id.isNotBlank()) { "Every action must declare an id" }
+            listOf("text", "description").forEach { attribute ->
+                val inline = action.getAttribute(attribute)
+                assert(!inline.startsWith("%")) {
+                    "Action $id must not use a %-key in $attribute; use action.<id>.<attribute> in the bundle"
+                }
+                val key = "action.$id.$attribute"
+                assert(english.containsKey(key)) { "Missing English $key" }
+                assert(spanish.containsKey(key)) { "Missing Spanish $key" }
+            }
+        }
     }
 
     @Test

@@ -26,7 +26,7 @@ público hasta que el producto esté implementado y verificado.
 - **Fase 0:** completada (auditoría, ADR, plan).
 - **Fases 1–3:** implementadas y verificadas técnicamente; validación manual pendiente.
 - **Fase 4:** 2.0.0 publicada y en revisión de Marketplace; quedan validación manual y aceptación.
-- **Siguiente:** [roadmap 2.1+](roadmap-2.1.md) aprobado; ZC-2101–2107 completados, ZC-2108 en curso.
+- **Siguiente:** [roadmap 2.1+](roadmap-2.1.md) aprobado; ZC-2101–2107 completados y localización de acciones corregida; ZC-2108 en curso.
 
 ## Reglas
 

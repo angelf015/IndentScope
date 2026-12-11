@@ -84,46 +84,30 @@
                                 implementation="com.access.IndentScopeStatusBarWidgetFactory"/>
     </extensions>
 
-    <actions>
+    <actions resource-bundle="messages.IndentScopeBundle">
         <action id="IndentScope.ToggleGuide"
-                class="com.access.ToggleIndentScopeGuideAction"
-                text="%action.toggle.text"
-                description="%action.toggle.description">
+                class="com.access.ToggleIndentScopeGuideAction">
             <keyboard-shortcut keymap="$default" first-keystroke="control alt G"/>
             <keyboard-shortcut keymap="Mac OS X" first-keystroke="meta alt G"/>
             <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="meta alt G"/>
             <add-to-group group-id="ViewAppearanceGroup" anchor="last"/>
         </action>
         <action id="IndentScope.DiagnoseGuide"
-                class="com.access.ExplainIndentScopeGuideAction"
-                text="%action.diagnose.text"
-                description="%action.diagnose.description">
+                class="com.access.ExplainIndentScopeGuideAction">
             <add-to-group group-id="ToolsMenu" anchor="last"/>
         </action>
         <action id="ZenCode.MoveToScopeStart"
-                class="com.access.MoveToScopeStartAction"
-                text="%action.scopeStart.text"
-                description="%action.scopeStart.description"/>
+                class="com.access.MoveToScopeStartAction"/>
         <action id="ZenCode.MoveToScopeEnd"
-                class="com.access.MoveToScopeEndAction"
-                text="%action.scopeEnd.text"
-                description="%action.scopeEnd.description"/>
+                class="com.access.MoveToScopeEndAction"/>
         <action id="ZenCode.MoveToParentScope"
-                class="com.access.MoveToParentScopeAction"
-                text="%action.parentScope.text"
-                description="%action.parentScope.description"/>
+                class="com.access.MoveToParentScopeAction"/>
         <action id="ZenCode.MoveToPreviousSiblingScope"
-                class="com.access.MoveToPreviousSiblingScopeAction"
-                text="%action.previousSibling.text"
-                description="%action.previousSibling.description"/>
+                class="com.access.MoveToPreviousSiblingScopeAction"/>
         <action id="ZenCode.MoveToNextSiblingScope"
-                class="com.access.MoveToNextSiblingScopeAction"
-                text="%action.nextSibling.text"
-                description="%action.nextSibling.description"/>
+                class="com.access.MoveToNextSiblingScopeAction"/>
         <action id="ZenCode.MoveToChildScope"
-                class="com.access.MoveToChildScopeAction"
-                text="%action.childScope.text"
-                description="%action.childScope.description"/>
+                class="com.access.MoveToChildScopeAction"/>
     </actions>
 
 </idea-plugin>

@@ -152,14 +152,37 @@ método, clase y hermanos queda para ZC-2108.
 - [x] No se retienen `PsiFile` ni `PsiElement` en la caché.
 - [x] `test performanceTest koverVerify ktlintCheck buildPlugin verifyPluginStructure` pasan.
 - [x] `verifyPlugin -PverifyAndroidStudio` da 5/5 compatible sin avisos de API obsoleta ni defectos de configuración.
+- [x] Una instancia limpia de IC-2025.2.6.3 carga ZenCode y el diagnóstico muestra `Scope provider: PSI (exact)` en Java.
+- [x] Las acciones muestran su texto localizado, no claves `%action.*`.
 
 ## Evidencia
 
-- **Tests:** 248 (150 de plataforma, 93 puros, 5 de recursos); 3 benchmarks.
+- **Tests:** 249 (150 de plataforma, 94 puros, 5 de recursos); 3 benchmarks.
 - **Cobertura:** gates `koverVerify` superados.
 - **Formato y estructura:** `ktlintCheck`, `buildPlugin` y `verifyPluginStructure` correctos.
 - **Verifier:** IC-252.28539.97, AI-262.9437.185.2621.16467767, IU-253.33813.55, IU-261.27258.48 e
   IU-262.10968.63 compatibles; sin usos de API obsoleta ni defectos de configuración.
 - **Tests específicos:** `JavaScopeProviderTest` cubre selección PSI, clasificación de clase, constructor, lambda,
   `try`, `switch`, bloque, `catch` y `finally`, ancestros, caché, documento sin commitear, hijos textuales, ausencia
-  simulada de Java y archivos no Java.
+  simulada de Java y archivos no Java. `IndentScopeBundleTest` comprueba que cada acción tiene texto y descripción
+  localizados con la clave `action.<id>.text` / `.description` y que no quedan claves `%` en el descriptor.
+
+## Validación en instancia limpia
+
+El 2026-12-11 se arrancó un sandbox limpio de IntelliJ IDEA Community 2025.2.6.3 con el plugin construido desde el
+árbol de trabajo:
+
+- El log registró `Loaded custom plugins: ZenCode (2.0.0)`.
+- Se abrió `Example.java` y la guía se dibujó sobre el `if` de la línea 3.
+- El diagnóstico mostró:
+
+  ```text
+  Scope provider: PSI (exact).
+  Capabilities: ancestors yes; children yes; classification yes; siblings no; editable ranges no.
+  File: Example.java (Java)
+  IDE: IntelliJ IDEA 2025.2.6.3 (IC-252.28539.97)
+  Plugin: 2.0.0
+  ```
+
+La prueba detectó que las acciones mostraban `%action.*` en el buscador. Se corrigió el descriptor para usar las
+claves de localización por ID (`action.<action-id>.text` y `.description`) y se añadió una prueba de regresión.
