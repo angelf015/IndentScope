@@ -119,6 +119,10 @@
                 class="com.access.MoveToNextSiblingScopeAction"
                 text="%action.nextSibling.text"
                 description="%action.nextSibling.description"/>
+        <action id="ZenCode.MoveToChildScope"
+                class="com.access.MoveToChildScopeAction"
+                text="%action.childScope.text"
+                description="%action.childScope.description"/>
     </actions>
 
 </idea-plugin>

@@ -27,7 +27,7 @@ internal class ScopeAnalysis(
             val detector = ScopeDetector(chars, lines, brackets, tabSize, allowedOpeners)
             return ScopeAnalysis(
                 detector = detector,
-                textualProvider = TextualScopeProvider(detector, chars, lines),
+                textualProvider = TextualScopeProvider(detector, chars, lines, tabSize),
             )
         }
     }

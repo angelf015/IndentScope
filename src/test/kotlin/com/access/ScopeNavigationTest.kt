@@ -280,6 +280,66 @@ class ScopeNavigationTest : IndentScopePlatformTestBase() {
         )
     }
 
+    fun testMoveToChildScopeActionMovesToFirstChild() {
+        myFixture.configureByText(
+            "Example.kt",
+            """
+            fun main() {
+                if (first) {
+                    work()
+                }
+                if (second) {
+                    other()
+                }
+            }
+            """.trimIndent(),
+        )
+        val editor = myFixture.editor as EditorEx
+        editor.caretModel.moveToLogicalPosition(LogicalPosition(0, 0))
+        activate(editor)
+        try {
+            val action = ActionManager.getInstance().getAction("ZenCode.MoveToChildScope")
+            assertNotNull("The child-scope action must be registered", action)
+            perform(action!!, editor)
+
+            assertEquals(
+                "The primary caret moves to the first direct child",
+                editor.document.getLineStartOffset(1) + 4,
+                editor.caretModel.primaryCaret.offset,
+            )
+        } finally {
+            service.editorReleased(editor)
+        }
+    }
+
+    fun testMoveToChildScopeActionIsANoOpWithoutChildren() {
+        myFixture.configureByText(
+            "Example.kt",
+            """
+            fun main() {
+                work()
+            }
+            """.trimIndent(),
+        )
+        val editor = myFixture.editor as EditorEx
+        editor.caretModel.moveToLogicalPosition(LogicalPosition(0, 0))
+        val before = editor.caretModel.primaryCaret.offset
+        activate(editor)
+        try {
+            val action = ActionManager.getInstance().getAction("ZenCode.MoveToChildScope")
+            assertNotNull("The child-scope action must be registered", action)
+            perform(action!!, editor)
+
+            assertEquals(
+                "Without a child scope the caret must not move",
+                before,
+                editor.caretModel.primaryCaret.offset,
+            )
+        } finally {
+            service.editorReleased(editor)
+        }
+    }
+
     fun testAllNavigationActionsAreRegistered() {
         listOf(
             "ZenCode.MoveToScopeStart" to MoveToScopeStartAction::class.java,
@@ -287,6 +347,7 @@ class ScopeNavigationTest : IndentScopePlatformTestBase() {
             "ZenCode.MoveToParentScope" to MoveToParentScopeAction::class.java,
             "ZenCode.MoveToPreviousSiblingScope" to MoveToPreviousSiblingScopeAction::class.java,
             "ZenCode.MoveToNextSiblingScope" to MoveToNextSiblingScopeAction::class.java,
+            "ZenCode.MoveToChildScope" to MoveToChildScopeAction::class.java,
         ).forEach { (id, type) ->
             val action = ActionManager.getInstance().getAction(id)
             assertNotNull("Missing action $id", action)

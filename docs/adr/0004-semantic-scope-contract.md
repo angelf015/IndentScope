@@ -31,7 +31,7 @@ guía publicada. Tampoco se quiere hacer obligatorio un plugin de lenguaje.
 4. **Capacidades explícitas.** El proveedor textual declara:
    - clasificación: no;
    - ancestros: sí;
-   - hijos: no;
+   - hijos: sí, directos y por heurística de indentación/opener;
    - hermanos: no;
    - rangos editables: no.
    Los scopes textuales son `UNKNOWN` y `HEURISTIC`; nunca se usan para edición destructiva.
@@ -54,7 +54,7 @@ guía publicada. Tampoco se quiere hacer obligatorio un plugin de lenguaje.
 
 ### Negativas y riesgos
 
-- El proveedor textual no ofrece todavía hijos ni hermanos; la navegación semántica completa espera a PSI.
+- El proveedor textual solo ofrece hijos directos; no enumera hermanos ni hijos anidados de forma semántica.
 - Hay dos modelos (`ScopeGuide` y `SemanticScope`) que deben mantenerse coherentes.
 - La caché aún no incluye proveedor, lenguaje ni modificación PSI; se ampliará en ZC-2106.
 - El adaptador textual no debe convertirse en una segunda implementación del detector.
@@ -73,7 +73,7 @@ guía publicada. Tampoco se quiere hacer obligatorio un plugin de lenguaje.
 
 - Implementar el proveedor Java/Kotlin PSI.
 - Cambiar la geometría de la guía, los IDs o los settings.
-- Navegación a hijo/método/clase (ZC-2104/ZC-2107).
+- Navegación a método/clase (ZC-2107).
 - Edición semántica o text objects.
 
 ## Criterios de aceptación
@@ -82,5 +82,5 @@ guía publicada. Tampoco se quiere hacer obligatorio un plugin de lenguaje.
 - [x] `ScopeProvider` define `scopeAt`, `ancestors`, `parent`, `children` y hermanos con valores seguros por defecto.
 - [x] `TextualScopeProvider` envuelve el detector sin cambiar la guía.
 - [x] `ScopeAnalysis` expone el proveedor textual.
-- [x] Tests puros y de plataforma cubren scope, ancestros, padre, capacidades y fallback.
+- [x] Tests puros y de plataforma cubren scope, ancestros, padre, hijos, capacidades y fallback.
 - [x] La suite y la guía siguen pasando sin cambios visibles.

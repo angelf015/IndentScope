@@ -129,12 +129,90 @@ class SemanticScopeTest {
 
         assertFalse(provider.capabilities.classification)
         assertTrue(provider.capabilities.ancestors)
-        assertFalse(provider.capabilities.children)
+        assertTrue(provider.capabilities.children)
         assertFalse(provider.capabilities.siblings)
         assertFalse(provider.capabilities.editableRanges)
         assertTrue(provider.children(scope).isEmpty())
         assertNull(provider.previousSibling(scope))
         assertNull(provider.nextSibling(scope))
+    }
+
+    @Test
+    fun textualProviderFindsDirectChildrenInDocumentOrder() {
+        val text = """
+            fun main() {
+                if (first) {
+                    work()
+                }
+                if (second) {
+                    other()
+                }
+            }
+        """.trimIndent() + "\n"
+        val lines = TextLineMap(text)
+        val provider = provider(text)
+        val function = requireNotNull(provider.scopeAt(lines.lineStartOffset(0)))
+
+        val children = provider.children(function)
+        assertEquals(2, children.size)
+        assertEquals(lines.lineStartOffset(1) + 4, children[0].fullRange.start)
+        assertEquals(lines.lineStartOffset(4) + 4, children[1].fullRange.start)
+        assertEquals(children[0], provider.firstChild(function))
+        assertTrue(provider.children(children[0]).isEmpty())
+    }
+
+    @Test
+    fun nestedChildIsNotReportedAsDirectChild() {
+        val text = """
+            fun main() {
+                if (outer) {
+                    if (inner) {
+                        work()
+                    }
+                }
+            }
+        """.trimIndent() + "\n"
+        val lines = TextLineMap(text)
+        val provider = provider(text)
+        val function = requireNotNull(provider.scopeAt(lines.lineStartOffset(0)))
+
+        val outer = provider.children(function).single()
+        assertEquals(lines.lineStartOffset(1) + 4, outer.fullRange.start)
+        val inner = provider.children(outer).single()
+        assertEquals(lines.lineStartOffset(2) + 8, inner.fullRange.start)
+        assertTrue(provider.children(inner).isEmpty())
+    }
+
+    @Test
+    fun pythonChildScopeIsResolved() {
+        val text = """
+            def greet():
+                if ready:
+                    work()
+                return
+        """.trimIndent() + "\n"
+        val lines = TextLineMap(text)
+        val provider = provider(text, fileName = "Example.py")
+        val function = requireNotNull(provider.scopeAt(lines.lineStartOffset(0)))
+
+        val child = requireNotNull(provider.firstChild(function))
+        assertEquals(lines.lineStartOffset(1) + 4, child.fullRange.start)
+        assertTrue(provider.children(child).isEmpty())
+    }
+
+    @Test
+    fun scopeWithoutNestedScopesHasNoChildren() {
+        val text = """
+            fun main() {
+                work()
+            }
+        """.trimIndent() + "\n"
+        val lines = TextLineMap(text)
+        val provider = provider(text)
+        val function = requireNotNull(provider.scopeAt(lines.lineStartOffset(0)))
+
+        assertTrue(provider.children(function).isEmpty())
+        assertNull(provider.firstChild(function))
     }
 
     @Test
@@ -158,6 +236,6 @@ class SemanticScopeTest {
         val lines = TextLineMap(text)
         val brackets = TextBracketScanner(lines, text, TextSyntax.forFileName(fileName))
         val detector = ScopeDetector(text, lines, brackets, tabSize = 4)
-        return TextualScopeProvider(detector, text, lines)
+        return TextualScopeProvider(detector, text, lines, tabSize = 4)
     }
 }

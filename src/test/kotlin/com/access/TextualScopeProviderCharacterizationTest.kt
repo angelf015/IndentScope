@@ -18,7 +18,7 @@ class TextualScopeProviderCharacterizationTest {
             val lines = TextLineMap(fixture.text)
             val brackets = TextBracketScanner(lines, fixture.text, TextSyntax.forFileName(fixture.fileName))
             val detector = ScopeDetector(fixture.text, lines, brackets, tabSize = 4)
-            val provider = TextualScopeProvider(detector, fixture.text, lines)
+            val provider = TextualScopeProvider(detector, fixture.text, lines, tabSize = 4)
             val expected = detector.findGuides(fixture.caretLine, 64)
             val actual = provider.scopeAt(lines.lineStartOffset(fixture.caretLine))
 

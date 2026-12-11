@@ -108,6 +108,8 @@ internal interface ScopeProvider {
 
     fun children(scope: SemanticScope): List<SemanticScope> = emptyList()
 
+    fun firstChild(scope: SemanticScope): SemanticScope? = children(scope).firstOrNull()
+
     fun previousSibling(scope: SemanticScope): SemanticScope? = null
 
     fun nextSibling(scope: SemanticScope): SemanticScope? = null

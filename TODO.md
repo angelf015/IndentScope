@@ -37,7 +37,8 @@ Seguimiento de **ZenCode 2.0.0** y de la evolución a 2.1+.
 - [x] ZC-2101: inventario del detector y la caché ([informe](docs/zencode/zc-2101-inventory.md), 2026-12-10).
 - [x] ZC-2102: `SemanticScope`, `ScopeProvider`, `TextualScopeProvider` y ADR 0004 (2026-12-10).
 - [x] ZC-2103: caracterización del proveedor textual y diagnóstico con caché compartida (2026-12-10).
-- [ ] ZC-2104: `Move to Child Scope` sobre el proveedor textual.
+- [x] ZC-2104: `Move to Child Scope` y `children`/`firstChild` textuales (2026-12-10).
+- [ ] ZC-2105: diagnóstico del proveedor efectivo y del fallback.
 - [ ] Corregir y probar los mappings IdeaVim en `main`.
 
 ## Convenciones
