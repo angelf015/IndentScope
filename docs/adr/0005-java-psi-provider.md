@@ -116,11 +116,12 @@ método, clase y hermanos queda para ZC-2108.
 
 - Los hijos y hermanos siguen siendo textuales; la clasificación PSI no se propaga a esas consultas.
 - El proveedor no se usa con documentos sin commitear; en ese intervalo el diagnóstico muestra el textual.
-- La ausencia real de Java no se ha probado todavía en un IDE sin el plugin; se cubre con la guarda, el descriptor
-  opcional, el verifier y un test que simula `javaAvailable=false`.
+- La ausencia real de Java ya se probó en PyCharm Community 2025.2.6.3; el proveedor textual y las acciones
+  semánticas deshabilitadas son el comportamiento esperado.
 - Cada consulta PSI resuelve el archivo de nuevo; es barato para un `findElementAt`, pero no debe convertirse en un
   escaneo por keystroke.
-- Kotlin PSI sigue pendiente de una prueba runtime antes de su proveedor.
+- Kotlin PSI ya tiene prueba runtime (2026-12-11); su proveedor de producción sigue pendiente. La navegación
+  semántica de ZC-2108 se documenta en [ADR 0006](0006-semantic-navigation.md).
 
 ## Alternativas consideradas
 
@@ -153,11 +154,12 @@ método, clase y hermanos queda para ZC-2108.
 - [x] `test performanceTest koverVerify ktlintCheck buildPlugin verifyPluginStructure` pasan.
 - [x] `verifyPlugin -PverifyAndroidStudio` da 5/5 compatible sin avisos de API obsoleta ni defectos de configuración.
 - [x] Una instancia limpia de IC-2025.2.6.3 carga ZenCode y el diagnóstico muestra `Scope provider: PSI (exact)` en Java.
+- [x] PyCharm Community 2025.2.6.3, sin el plugin Java, carga ZenCode y cae al proveedor textual.
 - [x] Las acciones muestran su texto localizado, no claves `%action.*`.
 
 ## Evidencia
 
-- **Tests:** 249 (150 de plataforma, 94 puros, 5 de recursos); 3 benchmarks.
+- **Tests:** 257 (158 de plataforma, 94 puros, 5 de recursos); 3 benchmarks.
 - **Cobertura:** gates `koverVerify` superados.
 - **Formato y estructura:** `ktlintCheck`, `buildPlugin` y `verifyPluginStructure` correctos.
 - **Verifier:** IC-252.28539.97, AI-262.9437.185.2621.16467767, IU-253.33813.55, IU-261.27258.48 e
@@ -186,3 +188,20 @@ El 2026-12-11 se arrancó un sandbox limpio de IntelliJ IDEA Community 2025.2.6.
 
 La prueba detectó que las acciones mostraban `%action.*` en el buscador. Se corrigió el descriptor para usar las
 claves de localización por ID (`action.<action-id>.text` y `.description`) y se añadió una prueba de regresión.
+
+### PyCharm Community sin Java
+
+El 2026-12-11 se instaló el ZIP local en un sandbox limpio de **PyCharm Community 2025.2.6.3**
+(PC-252.28539.145), que no incluye el plugin Java. El plugin cargó como `ZenCode (2.0.0)` y el
+diagnóstico de `Example.java` mostró:
+
+```text
+Scope provider: textual (heuristic).
+Capabilities: ancestors yes; children yes; classification no; siblings no; editable ranges no.
+Method/class navigation and editable semantic ranges need a PSI provider; the textual fallback remains active.
+IDE: PyCharm 2025.2.6.3 (PC-252.28539.145)
+Plugin: 2.0.0
+File: Example.java (textmate)
+```
+
+La guía siguió funcionando con el detector textual y no hubo excepciones de `com.access`.

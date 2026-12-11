@@ -108,6 +108,18 @@
                 class="com.access.MoveToNextSiblingScopeAction"/>
         <action id="ZenCode.MoveToChildScope"
                 class="com.access.MoveToChildScopeAction"/>
+        <action id="ZenCode.MoveToEnclosingMethod"
+                class="com.access.MoveToEnclosingMethodAction"/>
+        <action id="ZenCode.MoveToPreviousMethod"
+                class="com.access.MoveToPreviousMethodAction"/>
+        <action id="ZenCode.MoveToNextMethod"
+                class="com.access.MoveToNextMethodAction"/>
+        <action id="ZenCode.MoveToEnclosingClass"
+                class="com.access.MoveToEnclosingClassAction"/>
+        <action id="ZenCode.MoveToPreviousSemanticSibling"
+                class="com.access.MoveToPreviousSemanticSiblingAction"/>
+        <action id="ZenCode.MoveToNextSemanticSibling"
+                class="com.access.MoveToNextSemanticSiblingAction"/>
     </actions>
 
 </idea-plugin>

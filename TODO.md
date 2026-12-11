@@ -3,7 +3,7 @@
 Seguimiento de **ZenCode 2.0.0** y de la evolución a 2.1+.
 
 - **Fecha de revisión:** 2026-12-10
-- **Última actualización:** 2026-12-10
+- **Última actualización:** 2026-12-11
 - **Commit de release 2.0.0:** `628d821`
 - **Estado de Marketplace:** 2.0.0 publicada y en revisión (2026-12-10); 1.5.0 es la versión anterior.
 - **Artefacto principal de 2.0.0:** `ZenCode-2.0.0-signed.zip` (GitHub Release, generado por el workflow).
@@ -42,7 +42,10 @@ Seguimiento de **ZenCode 2.0.0** y de la evolución a 2.1+.
 - [x] ZC-2106: spike PSI; Java GO condicional y Kotlin condicional ([informe](docs/zencode/zc-2106-psi-spike.md)).
 - [x] ZC-2107: proveedor Java opcional, caché PSI y ADR 0005 (2026-12-10).
 - [x] Corregir la localización de las acciones (`action.<id>.text`) detectada en la instancia limpia (2026-12-11).
-- [ ] ZC-2108: navegación a método, clase y hermanos semánticos.
+- [x] Spike runtime de Kotlin PSI: `KtFile`, `KtClass`, `KtNamedFunction`, `KtIfExpression` y `PsiModificationTracker` (2026-12-11).
+- [x] ZC-2108: navegación a método, clase y hermanos semánticos con Java PSI y fallback textual (2026-12-11).
+- [x] Probar el artefacto en un IDE real sin el plugin Java: PyCharm Community 2025.2.6.3, fallback textual (2026-12-11).
+- [ ] ZC-2109: caché, cancelación, benchmarks y pruebas de estrés.
 - [ ] Corregir y probar los mappings IdeaVim en `main`.
 
 ## Convenciones

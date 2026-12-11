@@ -164,7 +164,7 @@ class JavaScopeProviderTest : IndentScopePlatformTestBase() {
         assertEquals(ScopeSource.PSI, committed.provider.source)
     }
 
-    fun testJavaChildrenStillUseTheTextualFallback() {
+    fun testJavaChildrenUseTheSemanticProvider() {
         val text = """
             public class Example {
                 public void run() {
@@ -181,8 +181,9 @@ class JavaScopeProviderTest : IndentScopePlatformTestBase() {
         val method = requireNotNull(provider.scopeAt(text.indexOf("void run") + 2))
         val children = provider.children(method)
 
-        assertTrue("The textual child scan must find the nested if", children.isNotEmpty())
-        assertEquals(ScopeSource.TEXTUAL, children.first().source)
+        assertEquals("The method must expose its nested if", 1, children.size)
+        assertEquals(ScopeKind.IF, children.first().kind)
+        assertEquals(ScopeSource.PSI, children.first().source)
         assertTrue(
             "The child range must start inside the method",
             children.first().fullRange.start > method.fullRange.start,

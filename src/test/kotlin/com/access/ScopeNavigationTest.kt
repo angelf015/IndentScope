@@ -348,6 +348,12 @@ class ScopeNavigationTest : IndentScopePlatformTestBase() {
             "ZenCode.MoveToPreviousSiblingScope" to MoveToPreviousSiblingScopeAction::class.java,
             "ZenCode.MoveToNextSiblingScope" to MoveToNextSiblingScopeAction::class.java,
             "ZenCode.MoveToChildScope" to MoveToChildScopeAction::class.java,
+            "ZenCode.MoveToEnclosingMethod" to MoveToEnclosingMethodAction::class.java,
+            "ZenCode.MoveToPreviousMethod" to MoveToPreviousMethodAction::class.java,
+            "ZenCode.MoveToNextMethod" to MoveToNextMethodAction::class.java,
+            "ZenCode.MoveToEnclosingClass" to MoveToEnclosingClassAction::class.java,
+            "ZenCode.MoveToPreviousSemanticSibling" to MoveToPreviousSemanticSiblingAction::class.java,
+            "ZenCode.MoveToNextSemanticSibling" to MoveToNextSemanticSiblingAction::class.java,
         ).forEach { (id, type) ->
             val action = ActionManager.getInstance().getAction(id)
             assertNotNull("Missing action $id", action)

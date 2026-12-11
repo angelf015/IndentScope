@@ -167,6 +167,8 @@ dependencies {
         // Java PSI is optional at runtime: it is only loaded when the Java
         // plugin is present. The platform remains the only hard dependency.
         bundledPlugin("com.intellij.java")
+        // Kotlin PSI is used only by the runtime spike test, not by the main plugin.
+        bundledPlugin("org.jetbrains.kotlin")
         // Marketplace ZIP Signer used by signPlugin and verifyPluginSignature.
         zipSigner()
 

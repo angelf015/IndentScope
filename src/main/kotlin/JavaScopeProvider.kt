@@ -43,7 +43,7 @@ internal class JavaScopeProvider(
         classification = true,
         ancestors = true,
         children = true,
-        siblings = false,
+        siblings = true,
         editableRanges = false,
     )
 
@@ -76,11 +76,99 @@ internal class JavaScopeProvider(
         return if (ancestors.isEmpty()) textualProvider.ancestors(scope) else ancestors
     }
 
-    override fun children(scope: SemanticScope): List<SemanticScope> =
-        textualProvider.children(scope)
+    override fun children(scope: SemanticScope): List<SemanticScope> {
+        if (scope.source != ScopeSource.PSI) return textualProvider.children(scope)
+        return readOrNull {
+            val file = psiFile() ?: return@readOrNull emptyList()
+            val element = findSemanticElementByRange(file, scope.fullRange)
+                ?: return@readOrNull emptyList()
+            semanticChildren(element).map { it.toSemanticScope() }
+        } ?: emptyList()
+    }
 
-    override fun firstChild(scope: SemanticScope): SemanticScope? =
-        textualProvider.firstChild(scope)
+    override fun firstChild(scope: SemanticScope): SemanticScope? = children(scope).firstOrNull()
+
+    override fun previousSibling(scope: SemanticScope): SemanticScope? =
+        sibling(scope, forward = false)
+
+    override fun nextSibling(scope: SemanticScope): SemanticScope? =
+        sibling(scope, forward = true)
+
+    private fun sibling(scope: SemanticScope, forward: Boolean): SemanticScope? {
+        if (scope.source != ScopeSource.PSI) {
+            return if (forward) textualProvider.nextSibling(scope) else textualProvider.previousSibling(scope)
+        }
+        return readOrNull {
+            val file = psiFile() ?: return@readOrNull null
+            val element = findSemanticElementByRange(file, scope.fullRange)
+                ?: return@readOrNull null
+            val parentElement = element.parent
+            val parent = findSemanticElement(parentElement)
+            val siblings = when {
+                parent != null -> semanticChildren(parent)
+                parentElement is PsiJavaFile -> semanticChildren(parentElement)
+                else -> return@readOrNull null
+            }
+            val index = siblings.indexOfFirst {
+                it.textRange.startOffset == element.textRange.startOffset &&
+                    it.textRange.endOffset == element.textRange.endOffset
+            }
+            if (index < 0) return@readOrNull null
+            val target = if (forward) siblings.getOrNull(index + 1) else siblings.getOrNull(index - 1)
+            target?.toSemanticScope()
+        }
+    }
+
+    /**
+     * Direct semantic descendants of [element], skipping non-semantic containers
+     * such as method bodies, statements or field declarations. The traversal stops
+     * at every semantic element so children are not mixed with deeper scopes.
+     */
+    private fun semanticChildren(element: PsiElement): List<PsiElement> {
+        val roots = when (element) {
+            is PsiMethod -> listOfNotNull(element.body)
+            is PsiLambdaExpression -> listOfNotNull(element.body)
+            is PsiIfStatement -> listOfNotNull(element.thenBranch, element.elseBranch)
+            is PsiLoopStatement -> listOfNotNull(element.body)
+            is PsiTryStatement -> buildList {
+                element.tryBlock?.let(::add)
+                addAll(element.catchSections)
+                element.finallyBlock?.let(::add)
+            }
+            is PsiCatchSection -> listOfNotNull(element.catchBlock)
+            is PsiSwitchBlock -> listOfNotNull(element.body)
+            is PsiSynchronizedStatement -> listOfNotNull(element.body)
+            is PsiCodeBlock -> element.children.toList()
+            else -> element.children.toList()
+        }
+        val result = mutableListOf<PsiElement>()
+        roots.forEach { root ->
+            if (isStructuralSemanticElement(root)) {
+                result += root
+            } else {
+                collectSemanticChildren(root, result)
+            }
+        }
+        return result.distinctBy { it.textRange.startOffset to it.textRange.endOffset }
+    }
+
+    private fun collectSemanticChildren(element: PsiElement, result: MutableList<PsiElement>) {
+        for (child in element.children) {
+            if (isStructuralSemanticElement(child)) {
+                result += child
+            } else {
+                collectSemanticChildren(child, result)
+            }
+        }
+    }
+
+    /**
+     * Argument and parameter lists are semantic scopes for `scopeAt`, but they are
+     * not structural children of a method or statement. They are traversed so a
+     * lambda inside an argument list remains discoverable.
+     */
+    private fun isStructuralSemanticElement(element: PsiElement): Boolean =
+        isSemanticElement(element) && element !is PsiExpressionList && element !is PsiParameterList
 
     private fun psiFile(): PsiJavaFile? {
         if (project.isDisposed) return null

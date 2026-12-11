@@ -18,6 +18,7 @@ público hasta que el producto esté implementado y verificado.
 | [../adr/0003-psi-language-strategy.md](../adr/0003-psi-language-strategy.md) | PSI, lenguajes y compatibilidad. |
 | [../adr/0004-semantic-scope-contract.md](../adr/0004-semantic-scope-contract.md) | Modelo semántico y proveedor textual. |
 | [../adr/0005-java-psi-provider.md](../adr/0005-java-psi-provider.md) | Proveedor Java PSI opcional, selección y caché. |
+| [../adr/0006-semantic-navigation.md](../adr/0006-semantic-navigation.md) | Navegación a método, clase y hermanos semánticos. |
 | [../performance.md](../performance.md) | Línea base de rendimiento y presupuesto. |
 | [../compatibility.md](../compatibility.md) | Matriz de compatibilidad y límites. |
 
@@ -26,7 +27,7 @@ público hasta que el producto esté implementado y verificado.
 - **Fase 0:** completada (auditoría, ADR, plan).
 - **Fases 1–3:** implementadas y verificadas técnicamente; validación manual pendiente.
 - **Fase 4:** 2.0.0 publicada y en revisión de Marketplace; quedan validación manual y aceptación.
-- **Siguiente:** [roadmap 2.1+](roadmap-2.1.md) aprobado; ZC-2101–2107 completados y localización de acciones corregida; ZC-2108 en curso.
+- **Siguiente:** [roadmap 2.1+](roadmap-2.1.md) aprobado; ZC-2101–2108 completados, Kotlin PSI verificado en runtime, PyCharm sin Java validado y localización de acciones corregida; ZC-2109 en curso.
 
 ## Reglas
 

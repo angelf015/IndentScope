@@ -165,7 +165,7 @@ Reglas:
 | --- | --- |
 | Textual | Adaptar el motor actual; conservar pruebas y comportamiento por defecto. |
 | Java PSI | Implementado en ZC-2107: proveedor opcional, clasificación y ancestros; hijos/hermanos en ZC-2108. |
-| Kotlin PSI | Condicional hasta una prueba runtime con el plugin Kotlin. |
+| Kotlin PSI | Runtime verificado el 2026-12-11; proveedor de producción pendiente. |
 | Otros | Solo con evidencia de utilidad y mantenimiento viable. |
 
 - El proveedor se selecciona **por lenguaje del archivo** y disponibilidad real del PSI; Kotlin PSI gana en `.kt` si está
@@ -200,17 +200,19 @@ su descripción, no fallar en silencio.
 - [ ] Active Scope y Scope Highlight conservan el comportamiento por defecto.
 - [ ] El proveedor textual supera la caracterización existente.
 - [ ] `Move to Child Scope` funciona en bloques, paréntesis, corchetes y Python.
-- [ ] El plugin arranca sin Java/Kotlin y cae al proveedor textual.
+- [x] El plugin arranca sin Java/Kotlin y cae al proveedor textual (PyCharm Community, 2026-12-11).
 - [ ] No hay escaneos completos por caret ni regresiones de rendimiento.
 - [ ] ADR 0004 con el contrato y el modelo de errores.
 
 **2.1.x:**
 
 - [x] Un proveedor PSI opcional resuelve métodos, clases y jerarquía con fixtures.
-- [x] La selección por lenguaje elige el proveedor correcto (Java PSI o textual; Kotlin sigue pendiente).
+- [x] La selección por lenguaje elige el proveedor correcto (Java PSI o textual; Kotlin runtime verificado).
 - [x] No hay rangos obsoletos, excepciones visibles ni retención de PSI.
 - [x] Benchmark y matriz 5/5 sin regresiones inaceptables.
 - [x] ADR 0005 con proveedor, caché, concurrencia y límites.
+- [x] Navegación a método, clase y hermanos semánticos, con acciones deshabilitadas sin PSI.
+- [x] ADR 0006 con la semántica de navegación y el fallback textual.
 
 | ID | Tarea | Entrega |
 | --- | --- | --- |
@@ -221,14 +223,15 @@ su descripción, no fallar en silencio.
 | ZC-2105 | Diagnóstico del proveedor efectivo y del fallback. | 2.1.0 |
 | ZC-2106 | Spike Java/Kotlin PSI: APIs públicas, read actions, indexación, invalidación y verifier. | 2.1.x |
 | ZC-2107 | Primer proveedor PSI opcional y selección por lenguaje. | 2.1.x |
-| ZC-2108 | Navegación a método, clase y hermanos semánticos. | 2.1.x |
+| ZC-2108 | Navegación a método, clase y hermanos semánticos. | 2.1.x (completado) |
 | ZC-2109 | Caché, cancelación, benchmarks y pruebas de estrés. | 2.1.x |
 | ZC-2110 | Documentación, compatibilidad y release candidate 2.1. | 2.1.x |
 
-**Estado:** ZC-2101–ZC-2107 completados el 2026-12-10. Inventario en
+**Estado:** ZC-2101–ZC-2108 completados (2026-12-10/11). Inventario en
 [zc-2101-inventory.md](zc-2101-inventory.md); contrato en [ADR 0004](../adr/0004-semantic-scope-contract.md); spike en
-[zc-2106-psi-spike.md](zc-2106-psi-spike.md); proveedor Java en [ADR 0005](../adr/0005-java-psi-provider.md).
-Decisión: Java PSI GO, Kotlin condicional. Siguiente: ZC-2108, navegación a método, clase y hermanos semánticos.
+[zc-2106-psi-spike.md](zc-2106-psi-spike.md); proveedor Java en [ADR 0005](../adr/0005-java-psi-provider.md);
+navegación semántica en [ADR 0006](../adr/0006-semantic-navigation.md). Decisión: Java PSI GO, Kotlin runtime
+verificado con proveedor pendiente. Siguiente: ZC-2109, caché, cancelación, benchmarks y pruebas de estrés.
 
 ## 6. Después de 2.1
 
@@ -303,8 +306,8 @@ hay una ventaja clara frente al IDE o una API pública segura, se descartan y se
 1. ~~Aprobar esta propuesta~~ (aprobada el 2026-12-10).
 2. Corregir los mappings IdeaVim en los README (hecho) y probarlos en un sandbox.
 3. Reejecutar el baseline tras 2.0.0.
-4. ZC-2101–2107 completados; abrir ZC-2108 (navegación a método, clase y hermanos).
-5. Usar ADR 0005 y el proveedor Java como base para ZC-2108; Kotlin después de su prueba runtime.
+4. ZC-2101–2108 completados; abrir ZC-2109 (caché, cancelación, benchmarks y estrés).
+5. Usar ADR 0005/0006 como base; Kotlin ya tiene runtime verificado, pero su proveedor de producción sigue pendiente.
 6. No iniciar Method Focus, IdeaVim nivel 2/3 ni edición semántica antes de la puerta correspondiente.
 
 ## Apéndice — Diferencias con el plan anterior

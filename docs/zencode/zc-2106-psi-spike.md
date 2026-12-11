@@ -1,8 +1,8 @@
 # ZC-2106 — Spike Java/Kotlin PSI
 
-**Estado:** completado (2026-12-10); implementado en ZC-2107 ([ADR 0005](../adr/0005-java-psi-provider.md)).<br>
-**Decisión:** **GO condicional para Java PSI**; Kotlin PSI queda **condicional** hasta una prueba runtime.<br>
-**Siguiente:** ZC-2108 — navegación a método, clase y hermanos semánticos.
+**Estado:** completado (2026-12-10); Java implementado en ZC-2107 ([ADR 0005](../adr/0005-java-psi-provider.md)) y navegación semántica en ZC-2108 ([ADR 0006](../adr/0006-semantic-navigation.md)).<br>
+**Decisión:** **GO para Java PSI**; Kotlin PSI tiene **GO técnico** tras la prueba runtime del 2026-12-11, con proveedor de producción pendiente.<br>
+**Siguiente:** ZC-2109 — caché, cancelación, benchmarks y pruebas de estrés.
 **Referencias:** [Roadmap 2.1+](roadmap-2.1.md) · [Inventario ZC-2101](zc-2101-inventory.md) ·
 [ADR 0003](../adr/0003-psi-language-strategy.md) · [ADR 0004](../adr/0004-semantic-scope-contract.md)
 
@@ -105,7 +105,7 @@ Pendiente de ZC-2107: confirmar el ID/módulo exacto con el verifier y con un ID
 | Proveedor | Decisión | Condición |
 | --- | --- | --- |
 | Java PSI | **GO** | Verifier con/sin Java, sin retención de PSI, read actions y caché invalidada por PSI. |
-| Kotlin PSI | **Condicional** | Repetir la prueba runtime con el plugin Kotlin antes de producción. |
+| Kotlin PSI | **GO técnico** | Runtime verificado el 2026-12-11; el proveedor de producción queda pendiente. |
 | Motor semántico | **GO** | Mantener textual como fallback y no bloquear 2.1.0. |
 
 ## 8. Recomendación para ZC-2107
@@ -128,9 +128,24 @@ Pendiente de ZC-2107: confirmar el ID/módulo exacto con el verifier y con un ID
 - Resolución de tipos en fixtures sin JDK.
 - Coste de mantenimiento de dos proveedores.
 
-## 10. Evidencia reproducible
+## 10. Prueba runtime de Kotlin PSI (2026-12-11)
+
+Se añadió una prueba de plataforma con `bundledPlugin("org.jetbrains.kotlin")` que abre
+`Example.kt` y comprueba, bajo read action:
+
+- `PsiDocumentManager` resuelve un `KtFile`;
+- `KtFile.declarations` expone la `KtClass` `Example`;
+- `KtNamedFunction` `run` y `KtIfExpression` son localizables con `PsiTreeUtil`;
+- la función expone `bodyBlockExpression` y el `if` expone su condición;
+- `PsiModificationTracker.modificationCount` cambia tras editar y commitear el documento.
+
+Resultado: **test correcto**. Kotlin PSI es viable en runtime para sintaxis y jerarquía.
+No se añadió un proveedor Kotlin de producción: ZC-2108 mantiene Java PSI y el textual
+para Kotlin. La prueba queda como evidencia y regresión en `KotlinPsiSpikeTest`.
+
+## 11. Evidencia reproducible
 
 - Compilación del probe: correcta con los jars de IC 2025.3.
 - Test runtime temporal de Java PSI: correcto; eliminado del árbol.
 - `./gradlew verifyPlugin -PverifyAndroidStudio`: 5/5 compatible con el plugin actual.
-- Suite normal: 240 tests verdes después de retirar el test temporal.
+- Suite normal: 257 tests verdes, incluido el spike runtime de Kotlin PSI.
