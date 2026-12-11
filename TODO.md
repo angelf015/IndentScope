@@ -1,16 +1,17 @@
 # TODO — ZenCode
 
-Seguimiento de la revisión de la versión **1.5.0** y de la evolución a **ZenCode 2.0.0**.
+Seguimiento de **ZenCode 2.0.0** y de la evolución a 2.1+.
 
-- **Fecha de revisión:** 2026-12-07
+- **Fecha de revisión:** 2026-12-10
 - **Última actualización:** 2026-12-10
-- **Commit base de 1.5.0:** `eac564d`
-- **Estado de Marketplace:** 1.5.0 publicada y aprobada (2026-12-08); 1.4.1 es la versión anterior.
-- **Artefacto principal de 1.5.0:** `IndentScope-1.5.0-signed.zip` (release `v1.5.0`, generado por el workflow con `signPlugin`).
-- **SHA-256:** `205d6e906c4268df734751e9d1384e446e1ed9368b9c06a236b01185165c1f5f`.
+- **Commit de release 2.0.0:** `628d821`
+- **Estado de Marketplace:** 2.0.0 publicada y en revisión (2026-12-10); 1.5.0 es la versión anterior.
+- **Artefacto principal de 2.0.0:** `ZenCode-2.0.0-signed.zip` (GitHub Release, generado por el workflow).
+- **SHA-256 firmado:** consultar la GitHub Release; no se registra aquí hasta verificarlo.
 - **Firma:** `signPlugin` + `verifyPluginSignature` en el workflow de release.
+- **Histórico 1.5.0:** commit `eac564d`, `IndentScope-1.5.0-signed.zip`, SHA-256 `205d6e906c4268df734751e9d1384e446e1ed9368b9c06a236b01185165c1f5f`.
 
-## ZenCode 2.0.0 (en curso)
+## ZenCode 2.0.0 (publicada; en revisión)
 
 - [x] Fase 0: auditoría, ADR, rendimiento y compatibilidad (commit `627df26`).
 - [x] Fase 1.2: contrato `EditorFeature` / `FeatureRegistry` y guía actual como primera feature (commit `226f10c`).
@@ -23,9 +24,10 @@ Seguimiento de la revisión de la versión **1.5.0** y de la evolución a **ZenC
 - [x] Fase 3: acciones de navegación (inicio, final, padre y hermanos) con IDs `ZenCode.*`; validación manual pendiente.
 - [x] Fase 4 (técnica): features congeladas, suite completa, matriz 5/5, benchmarks, cobertura y changelog 2.0.0.
 - [ ] Fase 4 (manual): instancia limpia, actualización desde 1.5.0 y comprobación legal.
-- [x] Commit de release local con `gradle.properties` en `2.0.0`.
-- [ ] Tag `v2.0.0`, push y publicación, solo con autorización y tras la validación manual.
-- [ ] Comprobación legal de la marca ZenCode antes de publicar.
+- [x] Commit de release con `gradle.properties` en `2.0.0`.
+- [x] Tag `v2.0.0`, push y publicación (2026-12-10).
+- [ ] Aceptación de la revisión de Marketplace.
+- [ ] Comprobación legal de la marca ZenCode (externa; confirmar antes de la aceptación).
 - [ ] Renombrar la ficha de Marketplace, actualizar capturas, tags y metadatos de GitHub.
 
 ## Convenciones

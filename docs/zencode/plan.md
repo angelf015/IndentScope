@@ -1,9 +1,9 @@
 # Plan de implementación — ZenCode 2.0
 
 **Fecha:** 2026-12-10
-**Estado:** Fase 4: commit de release 2.0.0 preparado; validación manual, tag, push y publicación pendientes
+**Estado:** 2.0.0 publicada y en revisión de Marketplace; propuesta 2.1+ en revisión
 **Versión objetivo:** `2.0.0`
-**Rama de trabajo:** `feat/zencode-2.0`
+**Rama de release:** `main`
 **Referencias:** [Visión](vision.md) · [Auditoría](audit.md) · [ADR 0001](../adr/0001-zencode-identity.md) ·
 [ADR 0002](../adr/0002-editor-feature-architecture.md) · [ADR 0003](../adr/0003-psi-language-strategy.md)
 
@@ -229,8 +229,9 @@ soportados por el detector.
 - [x] Actualizar `CHANGELOG.md` con `[2.0.0]`.
 - [x] Actualizar `gradle.properties` a `2.0.0` en el commit de release.
 - [x] Crear el commit de release local.
-- [ ] Crear el tag `v2.0.0`, hacer push y publicar **solo con autorización del usuario**.
-- [ ] Publicar en Marketplace y GitHub Release **solo con autorización del usuario**.
+- [x] Crear el tag `v2.0.0`, hacer push y publicar.
+- [x] Publicar en Marketplace y GitHub Release.
+- [ ] Aceptación de la revisión de Marketplace.
 
 **Puerta de release:**
 
@@ -240,7 +241,7 @@ soportados por el detector.
 - [x] Sin APIs internas/deprecated.
 - [ ] Instancia limpia y actualización desde 1.5.0 verificadas.
 - [x] README, README.es, CHANGELOG y ficha coherentes.
-- [ ] ZIP firmado y SHA-256 generados y verificados por el workflow de release.
+- [ ] ZIP firmado y SHA-256 verificados en la GitHub Release.
 
 ---
 
@@ -248,7 +249,13 @@ soportados por el detector.
 
 Estas fases no bloquean 2.0.0. Se confirman después de la primera release estable.
 
+> **Propuesta 2.1+ en revisión:** [roadmap-2.1.md](roadmap-2.1.md). Antepone el Semantic Scope Engine y mueve Method
+> Focus a 2.2. No sustituye este plan hasta que el mantenedor la apruebe.
+
 ### 2.1.0 — Method Focus y Smart Folding
+
+> Propuesta anterior. [roadmap-2.1.md](roadmap-2.1.md) propone mover Method Focus a 2.2 y anteponer el motor semántico;
+> pendiente de aprobación.
 
 - [ ] Spike de Method Focus con PSI de Java/Kotlin: proveedor, read action, caché y conflictos con diagnósticos.
 - [ ] Implementar Method Focus solo donde haya proveedor; empezar por énfasis positivo, no por atenuar todo.

@@ -253,22 +253,25 @@ primario. La navegación por métodos queda aplazada a los proveedores PSI opcio
 
 ## IdeaVim
 
-Los IDs de acción son estables, por lo que se pueden asignar directamente desde `.ideavimrc`:
+Los IDs de acción son estables, por lo que se pueden asignar directamente desde `.ideavimrc`. IdeaVim requiere
+`map`/`nmap` para los mappings `<Action>`; `noremap` no funciona con acciones del IDE:
 
 ```vim
 " Activar o desactivar con <leader>ig (el líder predeterminado es \)
-nnoremap <leader>ig <Action>(IndentScope.ToggleGuide)
+nmap <leader>ig <Action>(IndentScope.ToggleGuide)
 
 " Navegación del ámbito
-nnoremap <leader>zs <Action>(ZenCode.MoveToScopeStart)
-nnoremap <leader>ze <Action>(ZenCode.MoveToScopeEnd)
-nnoremap <leader>zp <Action>(ZenCode.MoveToParentScope)
+nmap <leader>zs <Action>(ZenCode.MoveToScopeStart)
+nmap <leader>ze <Action>(ZenCode.MoveToScopeEnd)
+nmap <leader>zp <Action>(ZenCode.MoveToParentScope)
 ```
+
+El ID de la acción de diagnóstico también es estable: `IndentScope.DiagnoseGuide`.
 
 Para conservar el mismo atajo de macOS dentro de Vim:
 
 ```vim
-nnoremap <D-A-g> <Action>(IndentScope.ToggleGuide)
+nmap <D-A-g> <Action>(IndentScope.ToggleGuide)
 ```
 
 Comandos útiles durante la configuración:

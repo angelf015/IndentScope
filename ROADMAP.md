@@ -31,7 +31,7 @@ the issue tracker.
   `language-request` issues and Marketplace reviews; expand when there are at least five independent requests or a
   clear recurring pattern.
 
-## 2.0.0 — ZenCode (in progress)
+## 2.0.0 — ZenCode (released 2026-12-10)
 
 - Rename the visible plugin to **ZenCode** with a new `{Z}` icon while keeping the plugin ID, settings files and action
   IDs stable, so existing installations and IdeaVim mappings keep working.
@@ -40,8 +40,9 @@ the issue tracker.
 - Add **Scope Highlight** as an opt-in background over the current scope.
 - Add **Scope Navigation** actions (start, end, parent, previous/next sibling) with stable `ZenCode.*` IDs, available
   from Find Action and Keymap without default shortcuts.
-- Keep semantic features such as Method Focus and Context Highlight for 2.1.0, where they can use an optional PSI
-  provider per language. Smart Folding follows the same staged approach.
+- Semantic features such as Method Focus and Context Highlight remain future work. They require optional PSI
+  providers per language and are not part of 2.0.0. The next stage is under evaluation; no version or date is
+  committed here.
 
 ## Later
 

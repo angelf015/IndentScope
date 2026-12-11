@@ -3,20 +3,20 @@
 Guía para publicar ZenCode (anteriormente IndentScope) en GitHub y en JetBrains Marketplace. Todos los comandos se
 ejecutan desde la raíz del repositorio.
 
-> La versión **2.0.0** está preparada en el commit de release local (2026-12-10) pero **no publicada**. La última
-> versión pública sigue siendo **1.5.0**. No hagas push, no crees el tag y no publiques hasta completar la validación
-> manual y la comprobación legal. `gradle.properties` ya está en `2.0.0` en ese commit. Sustituye `<version>` por el
-> número real en los comandos y rutas cuando corresponda.
+> La versión **2.0.0** está publicada y en revisión de Marketplace (2026-12-10). La última versión aprobada es
+> **1.5.0**. Este documento queda como registro del proceso; para futuras versiones, sustituye `<version>` por el
+> número real y revisa que `gradle.properties` coincide antes de crear el tag.
 
 > El plugin está publicado en JetBrains Marketplace como **IndentScope** (ID `35438`, XML ID
 > `com.access.IndentScope`) con licencia Apache 2.0. La versión 2.0.0 se publica como **actualización de la misma
 > ficha**, no como plugin nuevo, y cambia el nombre visible a **ZenCode**. El ID XML, el almacenamiento y los IDs de
 > acciones se conservan. El vendor y la organización se muestran como **NeoPlus**.
 
-> Release actual: `v1.5.0` (2026-12-07). ZIP firmado: `IndentScope-1.5.0-signed.zip`; SHA-256:
-> `205d6e906c4268df734751e9d1384e446e1ed9368b9c06a236b01185165c1f5f`.
+> Release actual: `v2.0.0` (2026-12-10). ZIP firmado: `ZenCode-2.0.0-signed.zip`; SHA-256: consultar la GitHub
+> Release. La release anterior es `v1.5.0` (`IndentScope-1.5.0-signed.zip`, SHA-256
+> `205d6e906c4268df734751e9d1384e446e1ed9368b9c06a236b01185165c1f5f`).
 
-> Los cambios de la próxima versión se preparan sin commitear a propósito. Revisa `git diff` antes de confirmar nada.
+> Antes de una nueva release, revisa `git diff`, el changelog y la validación manual; no reutilices tags ni versiones.
 
 ## 1. Ficha de Marketplace
 

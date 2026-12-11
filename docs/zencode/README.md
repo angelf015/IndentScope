@@ -8,6 +8,7 @@ público hasta que el producto esté implementado y verificado.
 | [vision.md](vision.md) | Visión de producto y catálogo de funcionalidades. |
 | [audit.md](audit.md) | Auditoría real del plugin 1.5.0 y go/no-go por feature. |
 | [plan.md](plan.md) | Plan por fases, alcance de 2.0.0, pruebas y release. |
+| [roadmap-2.1.md](roadmap-2.1.md) | Propuesta reconciliada de roadmap 2.1+ (pendiente de aprobación). |
 | [validation.md](validation.md) | Checklist de validación manual de las fases 1–3. |
 | [release-2.0.0.md](release-2.0.0.md) | Preparación, comandos y checklist del release 2.0.0. |
 | [../adr/0001-zencode-identity.md](../adr/0001-zencode-identity.md) | Nombre, ID, versiones e icono. |
@@ -20,9 +21,8 @@ público hasta que el producto esté implementado y verificado.
 
 - **Fase 0:** completada (auditoría, ADR, plan).
 - **Fases 1–3:** implementadas y verificadas técnicamente; validación manual pendiente.
-- **Fase 4:** commit de release 2.0.0 preparado; validación manual, tag, push y publicación pendientes.
-- **Versión objetivo:** 2.0.0.
-- **Publicación:** ninguna hasta pasar la puerta de release de 2.0.0.
+- **Fase 4:** 2.0.0 publicada y en revisión de Marketplace; quedan validación manual y aceptación.
+- **Siguiente:** propuesta [roadmap-2.1.md](roadmap-2.1.md), pendiente de aprobación.
 
 ## Reglas
 

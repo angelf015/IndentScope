@@ -129,6 +129,8 @@ Ejemplo ilustrativo del descriptor (usar los valores reales del repositorio):
 
 **Estado:** existente = confirmado en la auditoría; propuesta = aún no verificado en código; spike = investigación técnica previa. Los identificadores ZC son estables para seguimiento. Las fases de esta tabla son orientativas; el [plan](plan.md) fija el alcance de cada release.
 
+> **Nota (2026-12-10):** ZC-13 a ZC-25 se proponen en [roadmap-2.1.md](roadmap-2.1.md). No forman parte del catálogo aprobado de esta visión hasta que el mantenedor los acepte.
+
 | ID | Módulo | Prioridad | Estado | Fase |
 | --- | --- | --- | --- | --- |
 | ZC-01 | Active Scope | P0 | Existente | 1 |

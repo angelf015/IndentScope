@@ -247,22 +247,25 @@ Method-level navigation is deferred to the optional PSI providers planned for 2.
 
 ## IdeaVim
 
-The action IDs are stable, so they can be mapped directly from `.ideavimrc`:
+The action IDs are stable, so they can be mapped directly from `.ideavimrc`. IdeaVim requires `map`/`nmap` for
+`<Action>` mappings; `noremap` does not work with IDE actions:
 
 ```vim
 " Toggle with <leader>ig (leader defaults to \)
-nnoremap <leader>ig <Action>(IndentScope.ToggleGuide)
+nmap <leader>ig <Action>(IndentScope.ToggleGuide)
 
 " Scope navigation
-nnoremap <leader>zs <Action>(ZenCode.MoveToScopeStart)
-nnoremap <leader>ze <Action>(ZenCode.MoveToScopeEnd)
-nnoremap <leader>zp <Action>(ZenCode.MoveToParentScope)
+nmap <leader>zs <Action>(ZenCode.MoveToScopeStart)
+nmap <leader>ze <Action>(ZenCode.MoveToScopeEnd)
+nmap <leader>zp <Action>(ZenCode.MoveToParentScope)
 ```
+
+The diagnostic action ID is also stable: `IndentScope.DiagnoseGuide`.
 
 To keep the same macOS shortcut inside Vim:
 
 ```vim
-nnoremap <D-A-g> <Action>(IndentScope.ToggleGuide)
+nmap <D-A-g> <Action>(IndentScope.ToggleGuide)
 ```
 
 Useful commands while configuring:

@@ -1,12 +1,13 @@
 # Release 2.0.0 — ZenCode
 
-**Estado:** commit de release preparado localmente; pendiente de push, tag y publicación<br>
-**Fecha objetivo:** 2026-12-10
+**Estado:** publicada y en revisión de Marketplace (2026-12-10)<br>
+**Fecha de publicación:** 2026-12-10
 **Versión:** `2.0.0`
-**Tag previsto:** `v2.0.0`
-**Rama:** `feat/zencode-2.0`
+**Tag:** `v2.0.0` (creado)
+**Rama de release:** `main` (commit `628d821`)
 **Versión en `gradle.properties`:** `2.0.0`<br>
-**Artefacto local:** `build/distributions/ZenCode-2.0.0.zip` (sin firmar)
+**Artefacto local:** `build/distributions/ZenCode-2.0.0.zip` (sin firmar)<br>
+**Artefacto publicado:** `ZenCode-2.0.0-signed.zip` (GitHub Release)
 **SHA-256 local:** `6c8c406df1752f26327f5000729014ce04da562b671893abd36ad9d62a658616` (ZIP sin firmar; el SHA firmado lo genera el workflow).
 
 > El agente no hace push, no crea tags y no publica. Esas acciones las ejecuta el mantenedor con los comandos de este
@@ -23,7 +24,7 @@
 - Descriptor del ZIP: `<name>ZenCode</name>`, `<id>com.access.IndentScope</id>`, `<version>2.0.0</version>`.
 - Sin usos de API interna ni deprecated en los informes del verifier.
 
-## 2. Qué falta antes de publicar
+## 2. Verificación posterior a la publicación
 
 - [ ] Validar el ZIP en una instancia limpia de IntelliJ IDEA 2025.2.6.3 y 2026.2.3.
 - [ ] Validar la actualización real desde IndentScope 1.5.0 conservando ajustes globales y de proyecto.
@@ -35,10 +36,13 @@
 
 La checklist detallada está en [validation.md](validation.md).
 
-## 3. Publicar (lo ejecuta el mantenedor)
+## 3. Publicación (completada)
 
-El commit de release ya está preparado con `gradle.properties` en `2.0.0`, `CHANGELOG.md` con la sección `[2.0.0]` y
-la puerta de release ejecutada. Antes de continuar, cierra las tareas manuales de la sección 2 y la comprobación legal.
+Los siguientes comandos ya se ejecutaron; se conservan como registro del release.
+
+El commit de release se publicó con `gradle.properties` en `2.0.0`, `CHANGELOG.md` con la sección `[2.0.0]` y la
+puerta de release ejecutada. Las comprobaciones manuales de la sección 2 siguen siendo la referencia para la
+estabilización posterior y la aceptación de Marketplace.
 
 1. Confirmar el commit y el estado limpio:
 
