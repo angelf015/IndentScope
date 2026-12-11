@@ -1,7 +1,7 @@
 # Plan de implementación — ZenCode 2.0
 
 **Fecha:** 2026-12-10
-**Estado:** 2.0.0 publicada y en revisión de Marketplace; propuesta 2.1+ en revisión
+**Estado:** 2.0.0 publicada y en revisión de Marketplace; roadmap 2.1+ aprobado
 **Versión objetivo:** `2.0.0`
 **Rama de release:** `main`
 **Referencias:** [Visión](vision.md) · [Auditoría](audit.md) · [ADR 0001](../adr/0001-zencode-identity.md) ·
@@ -249,14 +249,13 @@ soportados por el detector.
 
 Estas fases no bloquean 2.0.0. Se confirman después de la primera release estable.
 
-> **Propuesta 2.1+ en revisión:** [roadmap-2.1.md](roadmap-2.1.md). Antepone el Semantic Scope Engine, divide 2.1 en
-> 2.1.0 (textual + hijo) y 2.1.x (PSI + método/clase), y mueve Method Focus a 2.2. No sustituye este plan hasta que el
-> mantenedor la apruebe.
+> **Roadmap 2.1+ aprobado:** [roadmap-2.1.md](roadmap-2.1.md) (2026-12-10). Antepone el Semantic Scope Engine, divide
+> 2.1 en 2.1.0 (textual + hijo) y 2.1.x (PSI + método/clase), y mueve Method Focus a 2.2.
 
 ### 2.1.0 — Method Focus y Smart Folding
 
-> Propuesta anterior. [roadmap-2.1.md](roadmap-2.1.md) propone anteponer el motor semántico, dividir 2.1 en 2.1.0 y
-> 2.1.x, y mover Method Focus a 2.2; pendiente de aprobación.
+> Sección histórica. El [roadmap 2.1+](roadmap-2.1.md) aprobado el 2026-12-10 sustituye este orden: motor semántico,
+> split 2.1.0/2.1.x y Method Focus en 2.2.
 
 - [ ] Spike de Method Focus con PSI de Java/Kotlin: proveedor, read action, caché y conflictos con diagnósticos.
 - [ ] Implementar Method Focus solo donde haya proveedor; empezar por énfasis positivo, no por atenuar todo.

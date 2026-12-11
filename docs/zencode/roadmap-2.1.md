@@ -1,9 +1,9 @@
-# Propuesta de roadmap 2.1+ — Semantic Scope Engine
+# Roadmap 2.1+ — Semantic Scope Engine
 
-**Estado:** propuesta revisada; pendiente de aprobación<br>
+**Estado:** aprobada por el mantenedor el 2026-12-10<br>
 **Fecha:** 2026-12-10<br>
 **Base:** ZenCode 2.0.0 publicada y en revisión de Marketplace<br>
-**Sustituye:** la sección «Después de 2.0.0» de [plan.md](plan.md) solo después de su aprobación<br>
+**Sustituye:** la sección «Después de 2.0.0» de [plan.md](plan.md) desde el 2026-12-10<br>
 **Referencias:** [Visión](vision.md) · [Auditoría](audit.md) · [Plan 2.0](plan.md) ·
 [ADR 0001](../adr/0001-zencode-identity.md) · [ADR 0002](../adr/0002-editor-feature-architecture.md) ·
 [ADR 0003](../adr/0003-psi-language-strategy.md) · [Rendimiento](../performance.md) ·
@@ -94,8 +94,7 @@ Correcciones respecto al documento de planificación externo:
 | ZC-24 | Semantic Scope Engine | Nuevo | 2.1.0: contrato; 2.1.x: PSI. |
 | ZC-25 | Child / Method Navigation | Nuevo | 2.1.0: hijo; 2.1.x: método/clase/hermanos. |
 
-**Decisión pendiente:** si se aprueba el catálogo, incorporar ZC-13 a ZC-25 a [vision.md](vision.md) con su estado y
-origen. Hasta entonces, este documento es la única referencia de los IDs nuevos.
+**Catálogo:** ZC-13 a ZC-25 se incorporaron a [vision.md](vision.md) el 2026-12-10, tras la aprobación del roadmap.
 
 ## 5. 2.1 — Semantic Scope Engine
 
@@ -226,6 +225,9 @@ su descripción, no fallar en silencio.
 | ZC-2109 | Caché, cancelación, benchmarks y pruebas de estrés. | 2.1.x |
 | ZC-2110 | Documentación, compatibilidad y release candidate 2.1. | 2.1.x |
 
+**Estado:** ZC-2101 completado el 2026-12-10. El inventario está en
+[zc-2101-inventory.md](zc-2101-inventory.md). Siguiente: ZC-2102, contrato `SemanticScope`/`ScopeProvider`.
+
 ## 6. Después de 2.1
 
 | Versión | Alcance propuesto | Gate |
@@ -284,22 +286,22 @@ hay una ventaja clara frente al IDE o una API pública segura, se descartan y se
 
 ## 11. Aprobación
 
-- [ ] Mantenedor aprueba el orden general.
-- [ ] Aprueba el split 2.1.0 / 2.1.x.
-- [ ] Aprueba el alcance de 2.1.0 (textual + hijo).
-- [ ] Aprueba el alcance de 2.1.x (PSI + método/clase).
-- [ ] Aprueba Java como primer proveedor de producción, revisable tras el spike.
-- [ ] Aprueba incorporar ZC-13 a ZC-25 a `vision.md`.
-- [ ] Aprueba las funciones rojas solo como spikes de 2.5.
+- [x] Mantenedor aprueba el orden general.
+- [x] Aprueba el split 2.1.0 / 2.1.x.
+- [x] Aprueba el alcance de 2.1.0 (textual + hijo).
+- [x] Aprueba el alcance de 2.1.x (PSI + método/clase).
+- [x] Aprueba Java como primer proveedor de producción, revisable tras el spike.
+- [x] Aprueba incorporar ZC-13 a ZC-25 a `vision.md`.
+- [x] Aprueba las funciones rojas solo como spikes de 2.5.
 
-**Fecha de aprobación:** pendiente · **Commit:** pendiente
+**Fecha de aprobación:** 2026-12-10 · **Revisión aprobada:** `48942e4`
 
 ## 12. Próximos pasos
 
-1. Aprobar esta propuesta o ajustar las decisiones abiertas.
-2. Corregir los mappings IdeaVim en los README (hecho en esta rama) y probarlos en un sandbox.
+1. ~~Aprobar esta propuesta~~ (aprobada el 2026-12-10).
+2. Corregir los mappings IdeaVim en los README (hecho) y probarlos en un sandbox.
 3. Reejecutar el baseline tras 2.0.0.
-4. Ejecutar ZC-2101–ZC-2105 y cerrar 2.1.0.
+4. ZC-2101 completado; ejecutar ZC-2102–ZC-2105 y cerrar 2.1.0.
 5. Abrir el spike PSI de ZC-2106 y decidir el go/no-go de 2.1.x con evidencia.
 6. No iniciar Method Focus, IdeaVim nivel 2/3 ni edición semántica antes de la puerta correspondiente.
 

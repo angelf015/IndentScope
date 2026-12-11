@@ -127,24 +127,37 @@ Ejemplo ilustrativo del descriptor (usar los valores reales del repositorio):
 
 **Prioridades:** P0 = imprescindible para continuidad; P1 = núcleo diferenciador; P2 = extensión útil; P3 = experimental o de viabilidad incierta.
 
-**Estado:** existente = confirmado en la auditoría; propuesta = aún no verificado en código; spike = investigación técnica previa. Los identificadores ZC son estables para seguimiento. Las fases de esta tabla son orientativas; el [plan](plan.md) fija el alcance de cada release.
+**Estado:** existente = confirmado en el código o en la auditoría; parcial = base disponible pero falta la extensión; propuesta = aún no verificado en código; spike = investigación previa. Los identificadores ZC son estables para seguimiento. El [roadmap 2.1+](roadmap-2.1.md), aprobado el 2026-12-10, fija el orden y las versiones.
 
-> **Nota (2026-12-10):** ZC-13 a ZC-25 se proponen en [roadmap-2.1.md](roadmap-2.1.md). No forman parte del catálogo aprobado de esta visión hasta que el mantenedor los acepte.
+> **Nota (2026-12-10):** ZC-13 a ZC-25 se incorporaron al catálogo tras aprobar el [roadmap 2.1+](roadmap-2.1.md). Las fichas detalladas de ZC-01 a ZC-12 que siguen a esta tabla son la visión original; el estado real y el alcance están en la tabla y en el roadmap.
 
-| ID | Módulo | Prioridad | Estado | Fase |
+| ID | Módulo | Prioridad | Estado | Release |
 | --- | --- | --- | --- | --- |
-| ZC-01 | Active Scope | P0 | Existente | 1 |
-| ZC-02 | Scope Highlight | P1 | Propuesta | 2 |
-| ZC-03 | Method Focus | P1 | Propuesta | 2 |
-| ZC-04 | Method Separator | P2 | Propuesta | 2 |
-| ZC-05 | Scope Navigation | P1 | Propuesta | 3 |
-| ZC-06 | Smart Folding | P2 | Spike | 4 |
-| ZC-07 | Smart Gutter | P3 | Spike | 4 |
-| ZC-08 | Smart Hints | P3 | Spike | 4 |
-| ZC-09 | Focus Tabs | P3 | Spike | 5 |
-| ZC-10 | Cursor Focus | P2 | Propuesta | 5 |
-| ZC-11 | Context Highlight | P3 | Spike | 5 |
-| ZC-12 | Zen Profiles | P2 | Propuesta | 5 |
+| ZC-01 | Active Scope | P0 | Existente | 2.0+ |
+| ZC-02 | Scope Highlight | P1 | Existente | 2.0+ |
+| ZC-03 | Method Focus | P1 | Propuesta | 2.2 |
+| ZC-04 | Method Separator | P2 | Spike | 2.5 (probable descarte) |
+| ZC-05 | Scope Navigation | P1 | Existente (textual) | 2.0+; extensión 2.1.x |
+| ZC-06 | Smart Folding | P2 | Spike | 2.5 |
+| ZC-07 | Smart Gutter | P3 | Spike | 2.5 |
+| ZC-08 | Smart Hints | P3 | Spike | 2.5 |
+| ZC-09 | Focus Tabs | P3 | Spike | 2.5 |
+| ZC-10 | Cursor Focus | P2 | Propuesta | 2.2 |
+| ZC-11 | Context Highlight | P3 | Spike | 2.2 (opcional) |
+| ZC-12 | Zen Profiles | P2 | Propuesta | 3.0 |
+| ZC-13 | IdeaVim Integration Core | P1 | Parcial | 2.3 |
+| ZC-14 | Zen Commands | P1 | Parcial | 2.0.x–2.3 |
+| ZC-15 | Mode-Aware Focus | P1 | Propuesta | 2.3 |
+| ZC-16 | Semantic Motions | P1 | Spike | 2.4 |
+| ZC-17 | Semantic Text Objects | P1 | Spike | 2.4 |
+| ZC-18 | Zen Mode Indicator | P2 | Propuesta | 2.3 |
+| ZC-19 | Zen Scope Tree | P2 | Propuesta | 2.2.x |
+| ZC-20 | Smart Relative Numbers | P3 | Spike | 3.0 opcional |
+| ZC-21 | Zen Marks | P3 | Spike | 2.4+ |
+| ZC-22 | Which-Key Integration | P3 | Propuesta | 3.0 |
+| ZC-23 | Vim-Aware Profiles | P2 | Propuesta | 3.0 |
+| ZC-24 | Semantic Scope Engine | P0 | Propuesta | 2.1.0 / 2.1.x |
+| ZC-25 | Child / Method Navigation | P1 | Propuesta | 2.1.0 / 2.1.x |
 
 ### ZC-01 · Active Scope — guías de indentación activas
 
