@@ -21,6 +21,28 @@ class IndentScopeDiagnosticsTest : IndentScopePlatformTestBase() {
         }
     }
 
+    fun testDiagnosisReusesTheSharedAnalysisCache() {
+        val editor = configureBlockEditor()
+        activate(editor)
+        try {
+            val cache = service.analysisCacheFor(editor)
+            assertNotNull("The editor must expose its shared analysis cache", cache)
+            val buildsBefore = cache!!.analysisBuilds
+            assertTrue("The feature should have built an analysis", buildsBefore >= 1)
+
+            val diagnosis = GuideDiagnostics.diagnose(editor)
+
+            assertNotNull("The diagnostic should still resolve the guide", diagnosis.guide)
+            assertEquals(
+                "The diagnostic must reuse the analysis built by the features",
+                buildsBefore,
+                cache.analysisBuilds,
+            )
+        } finally {
+            service.editorReleased(editor)
+        }
+    }
+
     fun testDiagnosisExplainsColumnZeroOptIn() {
         updateSettings { showColumnZeroGuide = false }
         val editor = configureTopLevelDtoEditor()

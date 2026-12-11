@@ -238,7 +238,15 @@ internal object GuideDiagnostics {
         } else {
             val tabSize = editor.settings.getTabSize(project).coerceAtLeast(1)
             val limit = if (state.showEnclosingScopes) state.maxEnclosingScopes else 1
-            ScopeAnalysis.create(editor, tabSize, openers).detector.findGuides(caretLine, limit)
+            val cache = try {
+                IndentScopeService.getInstance().analysisCacheFor(editor)
+            } catch (e: Exception) {
+                null
+            }
+            (cache ?: ScopeAnalysisCache(editor))
+                .get(tabSize, openers)
+                .detector
+                .findGuides(caretLine, limit)
         }
         val folds = if (disposed) emptyList() else collapsedFoldRanges(editor)
         val controllerRegistered = try {

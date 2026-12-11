@@ -415,7 +415,7 @@ entorno y el informe del diagnóstico.
 Las pruebas puras cubren el detector de ámbitos, la visibilidad de pliegues, el filtrado por tipo de editor, la
 segmentación de rutas con ajuste de línea y la geometría de la guía sin arrancar el IDE. Una prueba de recursos comprueba
 la paridad de claves, los marcadores y la ausencia de valores vacíos en inglés y español. El conjunto tiene actualmente
-**231 pruebas** (138 de plataforma/integración, 88 puras y 5 de recursos). Los benchmarks de archivos grandes viven en un
+**233 pruebas** (139 de plataforma/integración, 89 puras y 5 de recursos). Los benchmarks de archivos grandes viven en un
 source set separado, `performanceTest`, con **3 pruebas**:
 
 ```bash
@@ -507,6 +507,7 @@ src/test/kotlin/com/access/
 ├── ScopeNavigationTest.kt                     Destinos, hermanos, pliegues y cursores
 ├── ScopeAnalysisCacheTest.kt                  Reutilización e invalidación del análisis compartido
 ├── SemanticScopeTest.kt                       Modelo semántico, contrato y adaptador textual
+├── TextualScopeProviderCharacterizationTest.kt Caracterización proveedor vs. detector
 └── IndentScopeBundleTest.kt                   Pruebas de recursos en inglés y español
 
 src/performanceTest/kotlin/com/access/
