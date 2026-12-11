@@ -1,0 +1,3 @@
+<idea-plugin>
+    <!-- Java PSI classes are loaded by ScopeProviderRegistry only when the Java plugin is loaded. -->
+</idea-plugin>

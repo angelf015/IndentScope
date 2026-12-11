@@ -164,13 +164,13 @@ Reglas:
 | Proveedor | Estrategia |
 | --- | --- |
 | Textual | Adaptar el motor actual; conservar pruebas y comportamiento por defecto. |
-| Java PSI | Primer candidato de producción si el spike confirma APIs estables. |
-| Kotlin PSI | Segundo candidato; spike en paralelo si la API es estable. |
+| Java PSI | Implementado en ZC-2107: proveedor opcional, clasificación y ancestros; hijos/hermanos en ZC-2108. |
+| Kotlin PSI | Condicional hasta una prueba runtime con el plugin Kotlin. |
 | Otros | Solo con evidencia de utilidad y mantenimiento viable. |
 
 - El proveedor se selecciona **por lenguaje del archivo** y disponibilidad real del PSI; Kotlin PSI gana en `.kt` si está
   presente, Java PSI en `.java`, y el textual cubre el resto.
-- La decisión Java/Kotlin se registra tras el spike; si no hay evidencia de demanda, Java primero por estabilidad.
+- Java queda implementado en ZC-2107; Kotlin se decide tras su prueba runtime.
 - Dependencias opcionales y descriptores separados; el plugin debe arrancar sin Java/Kotlin.
 - Reutilizar `ScopeAnalysisCache`; separar índices textuales, resultado PSI y selección por caret si hace falta.
 - Invalidar por documento, archivo, settings y disponibilidad del proveedor.
@@ -206,11 +206,11 @@ su descripción, no fallar en silencio.
 
 **2.1.x:**
 
-- [ ] Un proveedor PSI opcional resuelve métodos, clases y jerarquía con fixtures.
-- [ ] La selección por lenguaje elige el proveedor correcto.
-- [ ] No hay rangos obsoletos, excepciones visibles ni retención de PSI.
-- [ ] Benchmark y matriz 5/5 sin regresiones inaceptables.
-- [ ] ADR 0005 con proveedor, caché, concurrencia y límites.
+- [x] Un proveedor PSI opcional resuelve métodos, clases y jerarquía con fixtures.
+- [x] La selección por lenguaje elige el proveedor correcto (Java PSI o textual; Kotlin sigue pendiente).
+- [x] No hay rangos obsoletos, excepciones visibles ni retención de PSI.
+- [x] Benchmark y matriz 5/5 sin regresiones inaceptables.
+- [x] ADR 0005 con proveedor, caché, concurrencia y límites.
 
 | ID | Tarea | Entrega |
 | --- | --- | --- |
@@ -225,10 +225,10 @@ su descripción, no fallar en silencio.
 | ZC-2109 | Caché, cancelación, benchmarks y pruebas de estrés. | 2.1.x |
 | ZC-2110 | Documentación, compatibilidad y release candidate 2.1. | 2.1.x |
 
-**Estado:** ZC-2101–ZC-2106 completados el 2026-12-10. Inventario en
+**Estado:** ZC-2101–ZC-2107 completados el 2026-12-10. Inventario en
 [zc-2101-inventory.md](zc-2101-inventory.md); contrato en [ADR 0004](../adr/0004-semantic-scope-contract.md); spike en
-[zc-2106-psi-spike.md](zc-2106-psi-spike.md). Decisión: Java PSI GO condicional, Kotlin condicional.
-Siguiente: ZC-2107, proveedor Java opcional y ADR 0005.
+[zc-2106-psi-spike.md](zc-2106-psi-spike.md); proveedor Java en [ADR 0005](../adr/0005-java-psi-provider.md).
+Decisión: Java PSI GO, Kotlin condicional. Siguiente: ZC-2108, navegación a método, clase y hermanos semánticos.
 
 ## 6. Después de 2.1
 
@@ -303,8 +303,8 @@ hay una ventaja clara frente al IDE o una API pública segura, se descartan y se
 1. ~~Aprobar esta propuesta~~ (aprobada el 2026-12-10).
 2. Corregir los mappings IdeaVim en los README (hecho) y probarlos en un sandbox.
 3. Reejecutar el baseline tras 2.0.0.
-4. ZC-2101–2106 completados; abrir ZC-2107 (proveedor Java opcional).
-5. Usar el spike de ZC-2106 como evidencia para ZC-2107; Kotlin después de su prueba runtime.
+4. ZC-2101–2107 completados; abrir ZC-2108 (navegación a método, clase y hermanos).
+5. Usar ADR 0005 y el proveedor Java como base para ZC-2108; Kotlin después de su prueba runtime.
 6. No iniciar Method Focus, IdeaVim nivel 2/3 ni edición semántica antes de la puerta correspondiente.
 
 ## Apéndice — Diferencias con el plan anterior

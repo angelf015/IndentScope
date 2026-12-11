@@ -1,8 +1,8 @@
 # ZC-2106 — Spike Java/Kotlin PSI
 
-**Estado:** completado (2026-12-10)  
-**Decisión:** **GO condicional para Java PSI**; Kotlin PSI queda **condicional** hasta una prueba runtime.  
-**Siguiente:** ZC-2107 — primer proveedor Java opcional y ADR 0005.  
+**Estado:** completado (2026-12-10); implementado en ZC-2107 ([ADR 0005](../adr/0005-java-psi-provider.md)).<br>
+**Decisión:** **GO condicional para Java PSI**; Kotlin PSI queda **condicional** hasta una prueba runtime.<br>
+**Siguiente:** ZC-2108 — navegación a método, clase y hermanos semánticos.
 **Referencias:** [Roadmap 2.1+](roadmap-2.1.md) · [Inventario ZC-2101](zc-2101-inventory.md) ·
 [ADR 0003](../adr/0003-psi-language-strategy.md) · [ADR 0004](../adr/0004-semantic-scope-contract.md)
 

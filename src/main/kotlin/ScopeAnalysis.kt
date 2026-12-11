@@ -13,11 +13,8 @@ import com.intellij.openapi.editor.ex.EditorEx
 internal class ScopeAnalysis(
     val detector: ScopeDetector,
     val textualProvider: ScopeProvider,
+    val provider: ScopeProvider,
 ) {
-    /** Provider selected for semantic queries. Today it is always the textual one. */
-    val provider: ScopeProvider
-        get() = textualProvider
-
     companion object {
         fun create(
             editor: EditorEx,
@@ -29,9 +26,18 @@ internal class ScopeAnalysis(
             val lines = DocumentLineMap(document)
             val brackets = BracketScanner(editor, chars, lines)
             val detector = ScopeDetector(chars, lines, brackets, tabSize, allowedOpeners)
+            val textualProvider = TextualScopeProvider(detector, chars, lines, tabSize)
+            val provider = ScopeProviderRegistry.create(
+                ScopeProviderContext(
+                    editor = editor,
+                    document = document,
+                    textualProvider = textualProvider,
+                ),
+            )
             return ScopeAnalysis(
                 detector = detector,
-                textualProvider = TextualScopeProvider(detector, chars, lines, tabSize),
+                textualProvider = textualProvider,
+                provider = provider,
             )
         }
     }

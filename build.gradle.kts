@@ -164,6 +164,9 @@ dependencies {
         // Compile against the oldest supported platform to avoid using newer APIs.
         intellijIdeaCommunity("2025.2.6.3")
         testFramework(TestFrameworkType.Platform)
+        // Java PSI is optional at runtime: it is only loaded when the Java
+        // plugin is present. The platform remains the only hard dependency.
+        bundledPlugin("com.intellij.java")
         // Marketplace ZIP Signer used by signPlugin and verifyPluginSignature.
         zipSigner()
 

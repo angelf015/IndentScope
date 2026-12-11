@@ -4,9 +4,9 @@ package com.access
  * Textual implementation of [ScopeProvider]. It adapts the existing
  * [ScopeDetector] without changing the guide geometry or the detector behavior.
  *
- * The detector resolves a scope and its ancestors from a caret line. It does not
- * expose children or real siblings, so those capabilities are reported as false
- * and the default empty results are used until a PSI provider is available.
+ * The detector resolves a scope and its ancestors from a caret line. Direct
+ * children are reconstructed from indentation and opener tokens; real siblings
+ * and editable ranges remain unsupported.
  */
 internal class TextualScopeProvider(
     private val detector: ScopeDetector,

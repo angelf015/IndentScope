@@ -4,7 +4,8 @@
 - **Fecha:** 2026-12-10
 - **Relacionado:** [Roadmap 2.1+](../zencode/roadmap-2.1.md) ·
   [Inventario ZC-2101](../zencode/zc-2101-inventory.md) ·
-  [ADR 0002](0002-editor-feature-architecture.md) · [ADR 0003](0003-psi-language-strategy.md)
+  [ADR 0002](0002-editor-feature-architecture.md) · [ADR 0003](0003-psi-language-strategy.md) ·
+  [ADR 0005](0005-java-psi-provider.md)
 
 ## Contexto
 
@@ -35,10 +36,11 @@ guía publicada. Tampoco se quiere hacer obligatorio un plugin de lenguaje.
    - hermanos: no;
    - rangos editables: no.
    Los scopes textuales son `UNKNOWN` y `HEURISTIC`; nunca se usan para edición destructiva.
-5. **Integración no invasiva.** `ScopeAnalysis` expone `textualProvider`, pero las features actuales siguen consumiendo
-   `detector` y `ScopeGuide`. La guía y Scope Highlight no cambian.
+5. **Integración no invasiva.** `ScopeAnalysis` expone `textualProvider` y el proveedor seleccionado, pero las features
+   actuales siguen consumiendo `detector` y `ScopeGuide`. La guía y Scope Highlight no cambian.
 6. **PSI después.** Un proveedor Java/Kotlin PSI añadirá clasificación, hijos, hermanos y rangos editables cuando el
-   spike de ZC-2106 demuestre viabilidad. La selección por lenguaje y la caché se abordan en ZC-2106/2107.
+   spike de ZC-2106 demuestre viabilidad. ZC-2107 implementa el proveedor Java opcional, la selección por lenguaje y la
+   invalidación PSI; el detalle está en [ADR 0005](0005-java-psi-provider.md).
 7. **Calidad y fallback.** Un proveedor que no puede resolver un scope devuelve `null` o una lista vacía; no lanza
    excepciones ni inventa un `kind`. El textual sigue siendo el fallback obligatorio.
 
@@ -56,7 +58,8 @@ guía publicada. Tampoco se quiere hacer obligatorio un plugin de lenguaje.
 
 - El proveedor textual solo ofrece hijos directos; no enumera hermanos ni hijos anidados de forma semántica.
 - Hay dos modelos (`ScopeGuide` y `SemanticScope`) que deben mantenerse coherentes.
-- La caché aún no incluye proveedor, lenguaje ni modificación PSI; se ampliará en ZC-2106.
+- La caché ya incluye la modificación PSI para análisis PSI, pero los hijos y hermanos siguen siendo textuales hasta
+  ZC-2108.
 - El adaptador textual no debe convertirse en una segunda implementación del detector.
 
 ## Alternativas consideradas
@@ -81,6 +84,6 @@ guía publicada. Tampoco se quiere hacer obligatorio un plugin de lenguaje.
 - [x] `SemanticScope`, `OffsetRange`, `ScopeKind`, `ScopeSource`, `ScopeQuality` y `ScopeCapabilities` existen.
 - [x] `ScopeProvider` define `scopeAt`, `ancestors`, `parent`, `children` y hermanos con valores seguros por defecto.
 - [x] `TextualScopeProvider` envuelve el detector sin cambiar la guía.
-- [x] `ScopeAnalysis` expone el proveedor textual.
+- [x] `ScopeAnalysis` expone el proveedor textual y el proveedor seleccionado.
 - [x] Tests puros y de plataforma cubren scope, ancestros, padre, hijos, capacidades y fallback.
 - [x] La suite y la guía siguen pasando sin cambios visibles.

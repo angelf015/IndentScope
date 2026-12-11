@@ -17,6 +17,7 @@ público hasta que el producto esté implementado y verificado.
 | [../adr/0002-editor-feature-architecture.md](../adr/0002-editor-feature-architecture.md) | Contrato de features y settings. |
 | [../adr/0003-psi-language-strategy.md](../adr/0003-psi-language-strategy.md) | PSI, lenguajes y compatibilidad. |
 | [../adr/0004-semantic-scope-contract.md](../adr/0004-semantic-scope-contract.md) | Modelo semántico y proveedor textual. |
+| [../adr/0005-java-psi-provider.md](../adr/0005-java-psi-provider.md) | Proveedor Java PSI opcional, selección y caché. |
 | [../performance.md](../performance.md) | Línea base de rendimiento y presupuesto. |
 | [../compatibility.md](../compatibility.md) | Matriz de compatibilidad y límites. |
 
@@ -25,7 +26,7 @@ público hasta que el producto esté implementado y verificado.
 - **Fase 0:** completada (auditoría, ADR, plan).
 - **Fases 1–3:** implementadas y verificadas técnicamente; validación manual pendiente.
 - **Fase 4:** 2.0.0 publicada y en revisión de Marketplace; quedan validación manual y aceptación.
-- **Siguiente:** [roadmap 2.1+](roadmap-2.1.md) aprobado; ZC-2101–2106 completados, ZC-2107 en curso.
+- **Siguiente:** [roadmap 2.1+](roadmap-2.1.md) aprobado; ZC-2101–2107 completados, ZC-2108 en curso.
 
 ## Reglas
 

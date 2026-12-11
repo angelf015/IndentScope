@@ -16,6 +16,7 @@ internal enum class ScopeKind {
     TRY,
     CATCH,
     FINALLY,
+    SWITCH,
     BLOCK,
     ARGUMENT_LIST,
     INDEX_OR_ARRAY,
