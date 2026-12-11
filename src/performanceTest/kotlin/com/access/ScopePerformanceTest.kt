@@ -74,6 +74,35 @@ class ScopePerformanceTest {
     }
 
     @Test(timeout = 20_000)
+    fun largeNestedGuideChainIsResolved() {
+        val depth = 5
+        val bodyLines = 100_000
+        val text = buildString {
+            repeat(depth) { level ->
+                append("    ".repeat(level)).append("if (level").append(level).append(") {\n")
+            }
+            repeat(bodyLines) {
+                append("    ".repeat(depth)).append("work()\n")
+            }
+            for (level in depth - 1 downTo 0) {
+                append("    ".repeat(level)).append("}\n")
+            }
+        }
+
+        var guides: List<ScopeGuide> = emptyList()
+        val elapsedMs = kotlin.system.measureTimeMillis {
+            guides = detectGuides(text, caretLine = depth + bodyLines / 2, limit = depth)
+        }
+
+        assertEquals("Every enclosing scope must be returned", depth, guides.size)
+        assertEquals("The outermost if must anchor the chain", 0, guides.last().anchorLine)
+        assertTrue(
+            "Resolving $depth enclosing guides took ${elapsedMs}ms",
+            elapsedMs < MAX_LARGE_FILE_MS,
+        )
+    }
+
+    @Test(timeout = 20_000)
     fun largeIndentationOnlyScopeIsBoundedAndCorrect() {
         val bodyLines = 100_000
         val text = buildString {
@@ -104,10 +133,17 @@ class ScopePerformanceTest {
         text: String,
         caretLine: Int,
         fileName: String = "Example.txt",
-    ): ScopeGuide? {
+    ): ScopeGuide? = detectGuides(text, caretLine, limit = 1, fileName = fileName).firstOrNull()
+
+    private fun detectGuides(
+        text: String,
+        caretLine: Int,
+        limit: Int,
+        fileName: String = "Example.txt",
+    ): List<ScopeGuide> {
         val lines = TextLineMap(text)
         val brackets = TextBracketScanner(lines, text, TextSyntax.forFileName(fileName))
-        return ScopeDetector(text, lines, brackets, tabSize = 4).findGuide(caretLine)
+        return ScopeDetector(text, lines, brackets, tabSize = 4).findGuides(caretLine, limit)
     }
 
     /** Counts character accesses so a rescan cannot pass unnoticed. */

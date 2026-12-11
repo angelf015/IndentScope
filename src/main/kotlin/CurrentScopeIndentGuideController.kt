@@ -13,6 +13,7 @@ import com.intellij.openapi.editor.markup.HighlighterLayer
 import com.intellij.openapi.editor.markup.HighlighterTargetArea
 import com.intellij.openapi.editor.markup.RangeHighlighter
 import com.intellij.openapi.editor.markup.TextAttributes
+import com.intellij.openapi.progress.ProcessCanceledException
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import com.intellij.util.Alarm
@@ -237,6 +238,8 @@ internal class CurrentScopeIndentGuideController(
     private fun updateHighlight() {
         try {
             refreshHighlight()
+        } catch (e: ProcessCanceledException) {
+            throw e
         } catch (e: Exception) {
             recoverFromUpdateFailure(e)
         }

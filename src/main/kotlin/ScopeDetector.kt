@@ -88,6 +88,7 @@ internal class ScopeDetector(
     private val brackets: BracketResolver,
     tabSize: Int,
     private val allowedOpeners: Set<Char> = DEFAULT_ALLOWED_OPENERS,
+    private val cancellation: CancellationChecker = NoCancellation,
 ) {
     private val tabSize = tabSize.coerceAtLeast(1)
     private val lineCount = lines.lineCount
@@ -106,6 +107,7 @@ internal class ScopeDetector(
         val guides = mutableListOf<ScopeGuide>()
         var searchLine: Int? = caretLine.coerceIn(0, lineCount - 1)
         while (searchLine != null && guides.size < limit) {
+            cancellation.checkCanceled()
             val guide = findSingleGuide(searchLine) ?: break
             // Walking above the anchor line must always find an outer scope. The
             // guard protects custom line maps from returning the same guide twice.
@@ -120,6 +122,7 @@ internal class ScopeDetector(
         var baseLine = findNearestNonBlankLine(caretLine) ?: return null
 
         while (true) {
+            cancellation.checkCanceled()
             val baseIndent = leadingIndentOrBlank(baseLine)
             if (baseIndent < 0) return null
 
@@ -181,6 +184,7 @@ internal class ScopeDetector(
         // block in a huge generated file from scanning to EOF on every update.
         val lastScannedLine = minOf(lineCount - 1, scopeStartLine + MAX_FORWARD_SCAN_LINES)
         for (line in scopeStartLine + 1..lastScannedLine) {
+            if ((line and LINE_CANCEL_MASK) == 0) cancellation.checkCanceled()
             val indent = leadingIndentOrBlank(line)
             if (indent < 0) continue
 
@@ -222,6 +226,7 @@ internal class ScopeDetector(
 
         var columns = 0
         while (offset < end) {
+            if ((offset and CANCEL_MASK) == 0) cancellation.checkCanceled()
             when (chars[offset]) {
                 ' ' -> columns += 1
                 '\t' -> columns += tabSize - columns % tabSize
@@ -272,6 +277,7 @@ internal class ScopeDetector(
 
         var offset = brace.offset - 1
         while (offset >= lineStart) {
+            if ((offset and CANCEL_MASK) == 0) cancellation.checkCanceled()
             val ch = chars[offset]
             when {
                 ch.isWhitespace() -> offset--
@@ -387,6 +393,7 @@ internal class ScopeDetector(
     private fun findPreviousNonBlankLine(line: Int): Int? {
         val firstLine = maxOf(0, line - MAX_LOOKBACK_LINES)
         for (previous in line - 1 downTo firstLine) {
+            if ((previous and LINE_CANCEL_MASK) == 0) cancellation.checkCanceled()
             if (leadingIndentOrBlank(previous) >= 0) return previous
         }
         return null
@@ -397,6 +404,7 @@ internal class ScopeDetector(
         val end = lines.lineEndOffset(line)
 
         for (offset in start until end) {
+            if ((offset and CANCEL_MASK) == 0) cancellation.checkCanceled()
             if (!chars[offset].isWhitespace()) return offset
         }
         return null
@@ -407,6 +415,7 @@ internal class ScopeDetector(
 
         val firstLine = maxOf(0, baseLine - MAX_LOOKBACK_LINES)
         for (line in baseLine - 1 downTo firstLine) {
+            if ((line and LINE_CANCEL_MASK) == 0) cancellation.checkCanceled()
             val indent = leadingIndentOrBlank(line)
             if (indent >= 0 && indent < baseIndent) return line
         }
@@ -427,6 +436,7 @@ internal class ScopeDetector(
     private fun opensBlock(line: Int, indent: Int): Boolean {
         val lastLine = minOf(lineCount - 1, line + MAX_BLANK_LINE_SEARCH)
         for (nextLine in line + 1..lastLine) {
+            if ((nextLine and LINE_CANCEL_MASK) == 0) cancellation.checkCanceled()
             val nextIndent = leadingIndentOrBlank(nextLine)
             if (nextIndent < 0) continue
             return nextIndent > indent
@@ -440,6 +450,7 @@ internal class ScopeDetector(
         var above: Int? = null
         val firstLine = maxOf(0, caretLine - MAX_BLANK_LINE_SEARCH)
         for (line in caretLine - 1 downTo firstLine) {
+            if ((line and LINE_CANCEL_MASK) == 0) cancellation.checkCanceled()
             if (leadingIndentOrBlank(line) >= 0) {
                 above = line
                 break
@@ -448,6 +459,7 @@ internal class ScopeDetector(
         var below: Int? = null
         val lastLine = minOf(lineCount - 1, caretLine + MAX_BLANK_LINE_SEARCH)
         for (line in caretLine + 1..lastLine) {
+            if ((line and LINE_CANCEL_MASK) == 0) cancellation.checkCanceled()
             if (leadingIndentOrBlank(line) >= 0) {
                 below = line
                 break
@@ -473,6 +485,9 @@ internal class ScopeDetector(
     )
 
     private companion object {
+        const val CANCEL_MASK = 0xFFF
+        const val LINE_CANCEL_MASK = 0x3FF
+
         val DEFAULT_ALLOWED_OPENERS = setOf('{', '(', '[')
 
         // Scopes are normally found within a few lines of the caret. These caps are

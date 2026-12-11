@@ -2,8 +2,11 @@ package com.access
 
 import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.editor.ex.EditorEx
+import org.junit.Assert.fail
 
 class ScopeAnalysisCacheTest : IndentScopePlatformTestBase() {
+
+    private class TestCancellation : RuntimeException()
 
     fun testRepeatedRequestsReuseOneAnalysis() {
         val editor = configureBlockEditor()
@@ -51,6 +54,28 @@ class ScopeAnalysisCacheTest : IndentScopePlatformTestBase() {
         assertNotNull("The provider must resolve the scope at the caret", scope)
         assertEquals(ScopeKind.UNKNOWN, scope!!.kind)
         assertEquals(ScopeQuality.HEURISTIC, scope.quality)
+    }
+
+    fun testCanceledAnalysisIsNotCached() {
+        val editor = configureBlockEditor()
+        var attempts = 0
+        val cache = ScopeAnalysisCache(editor) { current, tabSize, openers ->
+            attempts++
+            if (attempts == 1) throw TestCancellation()
+            ScopeAnalysis.create(current, tabSize, openers)
+        }
+
+        try {
+            cache.get(tabSize = 4, openers = setOf('{'))
+            fail("The first analysis must be canceled")
+        } catch (_: TestCancellation) {
+            assertEquals("A canceled analysis must not count as a build", 0, cache.analysisBuilds)
+        }
+
+        val analysis = cache.get(tabSize = 4, openers = setOf('{'))
+        assertNotNull("The cache must recover after cancellation", analysis)
+        assertEquals("Only the successful build is counted", 1, cache.analysisBuilds)
+        assertEquals(2, attempts)
     }
 
     fun testGuideAndHighlightShareTheSameCacheKey() {

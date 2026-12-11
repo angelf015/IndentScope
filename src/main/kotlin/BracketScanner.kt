@@ -5,6 +5,8 @@ import com.intellij.codeInsight.highlighting.BraceMatchingUtil
 import com.intellij.openapi.editor.ex.EditorEx
 import com.intellij.openapi.fileTypes.FileType
 import com.intellij.openapi.fileTypes.PlainTextLanguage
+import com.intellij.openapi.progress.ProcessCanceledException
+import com.intellij.openapi.progress.ProgressManager
 import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiFile
 
@@ -73,7 +75,12 @@ internal class BracketScanner(
         null
     }
     private val usePlatformMatcher = platformMatcher != null && psiFile != null && fileType != null
-    private val textScanner = TextBracketScanner(lines, chars, TextSyntax.forFileName(psiFile?.name))
+    private val textScanner = TextBracketScanner(
+        lines,
+        chars,
+        TextSyntax.forFileName(psiFile?.name),
+        CancellationChecker { ProgressManager.checkCanceled() },
+    )
 
     override fun lastUnmatchedOpenerOnLine(line: Int): BracketOpener? =
         if (usePlatformMatcher) platformLastUnmatchedOpener(line) else textScanner.lastUnmatchedOpenerOnLine(line)
@@ -108,6 +115,8 @@ internal class BracketScanner(
         val matcher = platformMatcher ?: return null
         return try {
             matcher.getCodeConstructStart(file, offset).takeIf { it >= 0 }
+        } catch (e: ProcessCanceledException) {
+            throw e
         } catch (_: Exception) {
             null
         }
@@ -121,6 +130,7 @@ internal class BracketScanner(
 
         var i = start
         while (i < end) {
+            if ((i and CANCEL_MASK) == 0) ProgressManager.checkCanceled()
             when (val ch = chars[i]) {
                 '(', '[', '{' -> if (isPlatformBrace(i, ch, type)) {
                     stack.addLast(BracketOpener(ch, i))
@@ -178,6 +188,7 @@ internal class BracketScanner(
 
         val lastLine = minOf(lines.lineCount - 1, closeLine + MAX_LOOKAHEAD_LINES)
         for (line in closeLine + 1..lastLine) {
+            if ((line and LINE_CANCEL_MASK) == 0) ProgressManager.checkCanceled()
             val start = lines.lineStartOffset(line)
             val end = lines.lineEndOffset(line)
             var i = start
@@ -191,6 +202,7 @@ internal class BracketScanner(
     private fun findPlatformBraceOnLine(start: Int, end: Int, brace: Char, type: FileType): Int? {
         var i = start
         while (i < end) {
+            if ((i and CANCEL_MASK) == 0) ProgressManager.checkCanceled()
             if (chars[i] == brace && isPlatformBrace(i, brace, type)) return i
             i++
         }
@@ -208,6 +220,11 @@ internal class BracketScanner(
 
     private fun isPlainText(file: PsiFile): Boolean =
         file.language.isKindOf(PlainTextLanguage.INSTANCE) || file.language.id == "TEXT"
+
+    private companion object {
+        const val CANCEL_MASK = 0xFFF
+        const val LINE_CANCEL_MASK = 0x3FF
+    }
 }
 
 /**
@@ -222,8 +239,9 @@ internal class TextBracketScanner(
     private val lines: LineMap,
     private val chars: CharSequence,
     syntax: TextSyntax,
+    cancellation: CancellationChecker = NoCancellation,
 ) : BracketResolver {
-    private val index: TextBracketIndex by lazy { TextBracketIndex(chars, syntax) }
+    private val index: TextBracketIndex by lazy { TextBracketIndex(chars, syntax, cancellation) }
 
     override fun lastUnmatchedOpenerOnLine(line: Int): BracketOpener? =
         index.lastUnmatchedOpenerOnLine(

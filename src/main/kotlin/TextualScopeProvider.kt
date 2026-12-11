@@ -13,6 +13,7 @@ internal class TextualScopeProvider(
     private val chars: CharSequence,
     private val lines: LineMap,
     private val tabSize: Int,
+    private val cancellation: CancellationChecker = NoCancellation,
 ) : ScopeProvider {
 
     override val source: ScopeSource = ScopeSource.TEXTUAL
@@ -58,6 +59,7 @@ internal class TextualScopeProvider(
         val parentIndent = leadingIndentColumns(startLine) ?: return emptyList()
         val result = mutableListOf<SemanticScope>()
         for (line in startLine + 1 until endLine) {
+            if ((line and LINE_CANCEL_MASK) == 0) cancellation.checkCanceled()
             val indent = leadingIndentColumns(line) ?: continue
             if (indent <= parentIndent) continue
             val lineStart = lines.lineStartOffset(line)
@@ -134,5 +136,6 @@ internal class TextualScopeProvider(
 
     private companion object {
         const val MAX_ANCESTORS = 64
+        const val LINE_CANCEL_MASK = 0x3FF
     }
 }

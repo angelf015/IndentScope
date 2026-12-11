@@ -2,6 +2,7 @@ package com.access
 
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.diagnostic.Logger
+import com.intellij.openapi.progress.ProcessCanceledException
 
 /**
  * Creates the feature set for one editor and isolates feature failures. A broken
@@ -20,6 +21,8 @@ internal class FeatureRegistry(
                     feature.dispose()
                     null
                 }
+            } catch (e: ProcessCanceledException) {
+                throw e
             } catch (e: Exception) {
                 LOG.warn("ZenCode: failed to create an editor feature", e)
                 null
@@ -68,6 +71,8 @@ internal class EditorFeatureSet(
         features.forEach { feature ->
             try {
                 feature.dispose()
+            } catch (e: ProcessCanceledException) {
+                throw e
             } catch (e: Exception) {
                 LOG.warn("ZenCode: failed to dispose feature ${feature.id}", e)
             }
@@ -79,6 +84,8 @@ internal class EditorFeatureSet(
         features.forEach { feature ->
             try {
                 action(feature)
+            } catch (e: ProcessCanceledException) {
+                throw e
             } catch (e: Exception) {
                 LOG.warn("ZenCode: feature ${feature.id} failed", e)
             }

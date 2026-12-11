@@ -60,6 +60,29 @@ originales pero entra dentro del rango de primera ejecución ya registrado (146�
 de 3 s. No hay un escaneo nuevo por caret: Scope Highlight reutiliza la caché y las acciones de navegación solo analizan
 cuando se invocan. No se aprecia regresión de orden de magnitud.
 
+## ZC-2109 — caché, cancelación y estrés (2026-12-11)
+
+Se añadió `largeNestedGuideChainIsResolved`, que resuelve cinco ámbitos contenedores en un archivo de 100 000 líneas.
+La ejecución completa dio:
+
+| Benchmark | Tiempo | Límite |
+| --- | ---: | ---: |
+| `textBracketIndexIsReusedForRepeatedQueries` | 97 ms | Sin reescaneo tras la primera consulta |
+| `largeTextFileGuideIsResolvedCorrectly` | 121 ms | 3 000 ms |
+| `largeIndentationOnlyScopeIsBoundedAndCorrect` | 69 ms | 3 000 ms |
+| `largeNestedGuideChainIsResolved` | 69 ms | 3 000 ms |
+
+No hay regresión de orden de magnitud. El benchmark nuevo cubre la cadena de ancestros que usan la guía de ámbitos
+contenedores y el diagnóstico.
+
+La cancelación es cooperativa: `TextBracketIndex` comprueba cada 4096 caracteres, el detector cada 1024 líneas y la
+plataforma usa `ProgressManager`. `ProcessCanceledException` se propaga sin convertirse en fallback textual ni restaurar
+guías nativas. `ScopeAnalysisCache` no publica un análisis cancelado.
+
+`SemanticScopeStressTest` abre una clase Java con 300 métodos, recorre la cadena de hermanos, ejecuta 299 saltos
+`Move to Next Method` y verifica que la edición invalida la caché sin perder los 300 métodos. `CancellationTest` y la
+prueba de caché cubren la cancelación y la recuperación.
+
 ## Scope Navigation (Fase 3)
 
 Las acciones de navegación construyen un `ScopeAnalysis` una vez por invocación y lo descartan al terminar. No hay
@@ -83,7 +106,7 @@ consultar al detector.
 | Cambio de documento | Invalidar el análisis una vez; no una vez por feature. |
 | Features nuevas | Solo se ejecutan si están activas y disponibles. |
 | PSI | Nunca en cada caret; cachear por `modificationStamp` y leer dentro de `ReadAction`. |
-| Benchmarks | Los 3 actuales deben seguir por debajo de 3 s; añadir uno si una feature introduce una ruta nueva. |
+| Benchmarks | Los 4 actuales deben seguir por debajo de 3 s; añadir uno si una feature introduce una ruta nueva. |
 | Suite normal | `./gradlew test` no debe incorporar benchmarks pesados. |
 
 ## Reglas de revisión

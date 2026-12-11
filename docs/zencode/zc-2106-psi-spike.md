@@ -148,4 +148,4 @@ para Kotlin. La prueba queda como evidencia y regresión en `KotlinPsiSpikeTest`
 - Compilación del probe: correcta con los jars de IC 2025.3.
 - Test runtime temporal de Java PSI: correcto; eliminado del árbol.
 - `./gradlew verifyPlugin -PverifyAndroidStudio`: 5/5 compatible con el plugin actual.
-- Suite normal: 257 tests verdes, incluido el spike runtime de Kotlin PSI.
+- Suite normal: 261 tests verdes, incluido el spike runtime de Kotlin PSI.

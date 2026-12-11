@@ -149,4 +149,4 @@ Se mantiene el contrato de ADR 0005: el proveedor resuelve el archivo desde el
 - `ScopeNavigationTest` conserva las acciones textuales y comprueba el registro de las
   nuevas.
 - `IndentScopeBundleTest` exige texto y descripción localizados para cada acción.
-- Suite completa: 257 tests y 3 benchmarks en verde.
+- Suite completa: 261 tests y 4 benchmarks en verde.

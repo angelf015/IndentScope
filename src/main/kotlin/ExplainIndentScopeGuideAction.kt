@@ -5,6 +5,7 @@ import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.editor.ex.EditorEx
 import com.intellij.openapi.ide.CopyPasteManager
+import com.intellij.openapi.progress.ProcessCanceledException
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper
@@ -42,6 +43,8 @@ class ExplainIndentScopeGuideAction : AnAction(), DumbAware {
             val title = IndentScopeBundle.message("diagnostics.dialog.title")
             val diagnosis = try {
                 GuideDiagnostics.diagnose(editor)
+            } catch (e: ProcessCanceledException) {
+                throw e
             } catch (e: Exception) {
                 val detail = e.message ?: e.javaClass.simpleName
                 Messages.showErrorDialog(

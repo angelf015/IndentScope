@@ -17,6 +17,7 @@ import java.util.BitSet
 internal class TextBracketIndex(
     private val chars: CharSequence,
     private val syntax: TextSyntax,
+    private val cancellation: CancellationChecker = NoCancellation,
 ) {
     /** Marks characters that are real code, excluding strings and comments. */
     private val code = BitSet(chars.length)
@@ -53,6 +54,7 @@ internal class TextBracketIndex(
         var result: BracketOpener? = null
         var offset = code.nextSetBit(start)
         while (offset in start until end) {
+            if ((offset and CANCEL_MASK) == 0) cancellation.checkCanceled()
             val ch = chars[offset]
             if (ch == '(' || ch == '[' || ch == '{') {
                 val closeOffset = pairs[offset]
@@ -69,6 +71,7 @@ internal class TextBracketIndex(
     fun firstCodeOffset(start: Int, end: Int): Int? {
         var offset = code.nextSetBit(start)
         while (offset in start until end) {
+            if ((offset and CANCEL_MASK) == 0) cancellation.checkCanceled()
             if (!chars[offset].isWhitespace()) return offset
             offset = code.nextSetBit(offset + 1)
         }
@@ -78,6 +81,7 @@ internal class TextBracketIndex(
     fun findBraceOnLine(start: Int, end: Int): Int? {
         var offset = code.nextSetBit(start)
         while (offset in start until end) {
+            if ((offset and CANCEL_MASK) == 0) cancellation.checkCanceled()
             if (chars[offset] == '{') return offset
             offset = code.nextSetBit(offset + 1)
         }
@@ -93,6 +97,7 @@ internal class TextBracketIndex(
     fun hasCode(start: Int, end: Int): Boolean {
         var offset = significant.nextSetBit(start)
         while (offset in start until end) {
+            if ((offset and CANCEL_MASK) == 0) cancellation.checkCanceled()
             if (!chars[offset].isWhitespace()) return true
             offset = significant.nextSetBit(offset + 1)
         }
@@ -107,6 +112,7 @@ internal class TextBracketIndex(
         val length = chars.length
 
         while (i < length) {
+            if ((i and CANCEL_MASK) == 0) cancellation.checkCanceled()
             val ch = chars[i]
 
             if (lineComment != null) {
@@ -221,6 +227,10 @@ internal class TextBracketIndex(
             if (chars[offset + index] != token[index]) return false
         }
         return true
+    }
+
+    private companion object {
+        const val CANCEL_MASK = 0xFFF
     }
 
     private data class StringState(

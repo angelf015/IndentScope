@@ -1,6 +1,7 @@
 package com.access
 
 import com.intellij.openapi.editor.ex.EditorEx
+import com.intellij.openapi.progress.ProgressManager
 import com.intellij.psi.util.PsiModificationTracker
 
 /**
@@ -11,6 +12,8 @@ import com.intellij.psi.util.PsiModificationTracker
  */
 internal class ScopeAnalysisCache(
     private val editor: EditorEx,
+    private val analysisFactory: (EditorEx, Int, Set<Char>) -> ScopeAnalysis =
+        { current, tabSize, openers -> ScopeAnalysis.create(current, tabSize, openers) },
 ) {
     private var cached: ScopeAnalysis? = null
     private var cachedStamp = Long.MIN_VALUE
@@ -24,6 +27,7 @@ internal class ScopeAnalysisCache(
         private set
 
     fun get(tabSize: Int, openers: Set<Char>): ScopeAnalysis {
+        ProgressManager.checkCanceled()
         val document = editor.document
         val stamp = document.modificationStamp
         val fileKey = editor.virtualFile?.let { "${it.fileType.name}:${it.name}" }
@@ -50,7 +54,8 @@ internal class ScopeAnalysisCache(
             return current
         }
 
-        val analysis = ScopeAnalysis.create(editor, tabSize, openers)
+        val analysis = analysisFactory(editor, tabSize, openers)
+        ProgressManager.checkCanceled()
         analysisBuilds++
         cached = analysis
         cachedStamp = stamp

@@ -159,7 +159,7 @@ método, clase y hermanos queda para ZC-2108.
 
 ## Evidencia
 
-- **Tests:** 257 (158 de plataforma, 94 puros, 5 de recursos); 3 benchmarks.
+- **Tests:** 261 (160 de plataforma, 93 puros, 8 de recursos); 4 benchmarks.
 - **Cobertura:** gates `koverVerify` superados.
 - **Formato y estructura:** `ktlintCheck`, `buildPlugin` y `verifyPluginStructure` correctos.
 - **Verifier:** IC-252.28539.97, AI-262.9437.185.2621.16467767, IU-253.33813.55, IU-261.27258.48 e

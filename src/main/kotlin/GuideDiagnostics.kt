@@ -3,6 +3,7 @@ package com.access
 import com.intellij.openapi.application.ApplicationInfo
 import com.intellij.openapi.editor.ex.EditorEx
 import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.progress.ProcessCanceledException
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiDocumentManager
 import java.awt.KeyboardFocusManager
@@ -247,6 +248,8 @@ internal object GuideDiagnostics {
             val tabSize = editor.settings.getTabSize(project).coerceAtLeast(1)
             val cache = try {
                 IndentScopeService.getInstance().analysisCacheFor(editor)
+            } catch (e: ProcessCanceledException) {
+                throw e
             } catch (e: Exception) {
                 null
             }
@@ -269,6 +272,8 @@ internal object GuideDiagnostics {
         val folds = if (disposed) emptyList() else collapsedFoldRanges(editor)
         val controllerRegistered = try {
             IndentScopeService.getInstance().hasController(editor)
+        } catch (e: ProcessCanceledException) {
+            throw e
         } catch (e: Exception) {
             false
         }
@@ -316,6 +321,8 @@ internal object GuideDiagnostics {
             softWrap = !editor.isDisposed && editor.softWrapModel.isSoftWrappingEnabled,
             tabSize = if (editor.isDisposed) 0 else editor.settings.getTabSize(project),
         )
+    } catch (e: ProcessCanceledException) {
+        throw e
     } catch (e: Exception) {
         // Diagnostics must never fail because an optional environment field is
         // unavailable (for example while the project is closing).
@@ -342,6 +349,8 @@ internal object GuideDiagnostics {
             } else {
                 GuideSettingsSource.PROJECT_OVERRIDE
             }
+        } catch (e: ProcessCanceledException) {
+            throw e
         } catch (e: Exception) {
             GuideSettingsSource.GLOBAL
         }

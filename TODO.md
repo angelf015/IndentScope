@@ -45,7 +45,8 @@ Seguimiento de **ZenCode 2.0.0** y de la evolución a 2.1+.
 - [x] Spike runtime de Kotlin PSI: `KtFile`, `KtClass`, `KtNamedFunction`, `KtIfExpression` y `PsiModificationTracker` (2026-12-11).
 - [x] ZC-2108: navegación a método, clase y hermanos semánticos con Java PSI y fallback textual (2026-12-11).
 - [x] Probar el artefacto en un IDE real sin el plugin Java: PyCharm Community 2025.2.6.3, fallback textual (2026-12-11).
-- [ ] ZC-2109: caché, cancelación, benchmarks y pruebas de estrés.
+- [x] ZC-2109: caché, cancelación, 4 benchmarks y prueba de estrés de 300 métodos (2026-12-11).
+- [ ] ZC-2110: documentación, compatibilidad y release candidate 2.1.
 - [ ] Corregir y probar los mappings IdeaVim en `main`.
 
 ## Convenciones

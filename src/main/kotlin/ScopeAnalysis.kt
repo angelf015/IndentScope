@@ -1,6 +1,7 @@
 package com.access
 
 import com.intellij.openapi.editor.ex.EditorEx
+import com.intellij.openapi.progress.ProgressManager
 
 /**
  * Everything needed to resolve a guide for one document snapshot.
@@ -21,12 +22,21 @@ internal class ScopeAnalysis(
             tabSize: Int,
             allowedOpeners: Set<Char>,
         ): ScopeAnalysis {
+            ProgressManager.checkCanceled()
             val document = editor.document
             val chars = document.charsSequence
             val lines = DocumentLineMap(document)
             val brackets = BracketScanner(editor, chars, lines)
-            val detector = ScopeDetector(chars, lines, brackets, tabSize, allowedOpeners)
-            val textualProvider = TextualScopeProvider(detector, chars, lines, tabSize)
+            val cancellation = CancellationChecker { ProgressManager.checkCanceled() }
+            val detector = ScopeDetector(
+                chars,
+                lines,
+                brackets,
+                tabSize,
+                allowedOpeners,
+                cancellation,
+            )
+            val textualProvider = TextualScopeProvider(detector, chars, lines, tabSize, cancellation)
             val provider = ScopeProviderRegistry.create(
                 ScopeProviderContext(
                     editor = editor,
@@ -34,6 +44,7 @@ internal class ScopeAnalysis(
                     textualProvider = textualProvider,
                 ),
             )
+            ProgressManager.checkCanceled()
             return ScopeAnalysis(
                 detector = detector,
                 textualProvider = textualProvider,
