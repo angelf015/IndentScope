@@ -10,6 +10,7 @@ público hasta que el producto esté implementado y verificado.
 | [plan.md](plan.md) | Plan por fases, alcance de 2.0.0, pruebas y release. |
 | [roadmap-2.1.md](roadmap-2.1.md) | Roadmap 2.1+ aprobado el 2026-12-10. |
 | [zc-2101-inventory.md](zc-2101-inventory.md) | Inventario del detector, la caché y sus consumidores. |
+| [zc-2106-psi-spike.md](zc-2106-psi-spike.md) | Spike de Java/Kotlin PSI y decisión go/no-go. |
 | [validation.md](validation.md) | Checklist de validación manual de las fases 1–3. |
 | [release-2.0.0.md](release-2.0.0.md) | Preparación, comandos y checklist del release 2.0.0. |
 | [../adr/0001-zencode-identity.md](../adr/0001-zencode-identity.md) | Nombre, ID, versiones e icono. |
@@ -24,7 +25,7 @@ público hasta que el producto esté implementado y verificado.
 - **Fase 0:** completada (auditoría, ADR, plan).
 - **Fases 1–3:** implementadas y verificadas técnicamente; validación manual pendiente.
 - **Fase 4:** 2.0.0 publicada y en revisión de Marketplace; quedan validación manual y aceptación.
-- **Siguiente:** [roadmap 2.1+](roadmap-2.1.md) aprobado; ZC-2101–2105 completados, ZC-2106 en curso.
+- **Siguiente:** [roadmap 2.1+](roadmap-2.1.md) aprobado; ZC-2101–2106 completados, ZC-2107 en curso.
 
 ## Reglas
 

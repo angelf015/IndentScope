@@ -225,9 +225,10 @@ su descripción, no fallar en silencio.
 | ZC-2109 | Caché, cancelación, benchmarks y pruebas de estrés. | 2.1.x |
 | ZC-2110 | Documentación, compatibilidad y release candidate 2.1. | 2.1.x |
 
-**Estado:** ZC-2101–ZC-2105 completados el 2026-12-10. Inventario en
-[zc-2101-inventory.md](zc-2101-inventory.md); contrato en [ADR 0004](../adr/0004-semantic-scope-contract.md).
-Siguiente: ZC-2106, spike de Java/Kotlin PSI y decisión de proveedor para 2.1.x.
+**Estado:** ZC-2101–ZC-2106 completados el 2026-12-10. Inventario en
+[zc-2101-inventory.md](zc-2101-inventory.md); contrato en [ADR 0004](../adr/0004-semantic-scope-contract.md); spike en
+[zc-2106-psi-spike.md](zc-2106-psi-spike.md). Decisión: Java PSI GO condicional, Kotlin condicional.
+Siguiente: ZC-2107, proveedor Java opcional y ADR 0005.
 
 ## 6. Después de 2.1
 
@@ -302,8 +303,8 @@ hay una ventaja clara frente al IDE o una API pública segura, se descartan y se
 1. ~~Aprobar esta propuesta~~ (aprobada el 2026-12-10).
 2. Corregir los mappings IdeaVim en los README (hecho) y probarlos en un sandbox.
 3. Reejecutar el baseline tras 2.0.0.
-4. ZC-2101–2105 completados; cerrar 2.1.0 y abrir ZC-2106.
-5. Abrir el spike PSI de ZC-2106 y decidir el go/no-go de 2.1.x con evidencia.
+4. ZC-2101–2106 completados; abrir ZC-2107 (proveedor Java opcional).
+5. Usar el spike de ZC-2106 como evidencia para ZC-2107; Kotlin después de su prueba runtime.
 6. No iniciar Method Focus, IdeaVim nivel 2/3 ni edición semántica antes de la puerta correspondiente.
 
 ## Apéndice — Diferencias con el plan anterior
