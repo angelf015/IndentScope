@@ -30,6 +30,13 @@ Seguimiento de **ZenCode 2.0.0** y de la evolución a 2.1+.
 - [ ] Comprobación legal de la marca ZenCode (externa; confirmar antes de la aceptación).
 - [ ] Renombrar la ficha de Marketplace, actualizar capturas, tags y metadatos de GitHub.
 
+## 2.1 (propuesta revisada)
+
+- [x] Roadmap `roadmap-2.1.md` revisado: split 2.1.0/2.1.x, acciones semánticas, catálogo y gates de rendimiento.
+- [ ] Aprobar el orden y el alcance de 2.1.
+- [ ] Iniciar ZC-2101: inventario del detector y la caché.
+- [ ] Corregir y probar los mappings IdeaVim en `main`.
+
 ## Convenciones
 
 - `[ ]` pendiente · `[x]` hecho · `[!]` bloqueado

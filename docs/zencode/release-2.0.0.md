@@ -1,13 +1,13 @@
 # Release 2.0.0 — ZenCode
 
 **Estado:** publicada y en revisión de Marketplace (2026-12-10)<br>
-**Fecha de publicación:** 2026-12-10
-**Versión:** `2.0.0`
-**Tag:** `v2.0.0` (creado)
-**Rama de release:** `main` (commit `628d821`)
+**Fecha de publicación:** 2026-12-10<br>
+**Versión:** `2.0.0`<br>
+**Tag:** `v2.0.0` (creado)<br>
+**Rama de release:** `main` (commit `628d821`)<br>
 **Versión en `gradle.properties`:** `2.0.0`<br>
 **Artefacto local:** `build/distributions/ZenCode-2.0.0.zip` (sin firmar)<br>
-**Artefacto publicado:** `ZenCode-2.0.0-signed.zip` (GitHub Release)
+**Artefacto publicado:** `ZenCode-2.0.0-signed.zip` (GitHub Release)<br>
 **SHA-256 local:** `6c8c406df1752f26327f5000729014ce04da562b671893abd36ad9d62a658616` (ZIP sin firmar; el SHA firmado lo genera el workflow).
 
 > El agente no hace push, no crea tags y no publica. Esas acciones las ejecuta el mantenedor con los comandos de este

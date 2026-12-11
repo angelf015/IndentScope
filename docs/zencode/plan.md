@@ -249,13 +249,14 @@ soportados por el detector.
 
 Estas fases no bloquean 2.0.0. Se confirman después de la primera release estable.
 
-> **Propuesta 2.1+ en revisión:** [roadmap-2.1.md](roadmap-2.1.md). Antepone el Semantic Scope Engine y mueve Method
-> Focus a 2.2. No sustituye este plan hasta que el mantenedor la apruebe.
+> **Propuesta 2.1+ en revisión:** [roadmap-2.1.md](roadmap-2.1.md). Antepone el Semantic Scope Engine, divide 2.1 en
+> 2.1.0 (textual + hijo) y 2.1.x (PSI + método/clase), y mueve Method Focus a 2.2. No sustituye este plan hasta que el
+> mantenedor la apruebe.
 
 ### 2.1.0 — Method Focus y Smart Folding
 
-> Propuesta anterior. [roadmap-2.1.md](roadmap-2.1.md) propone mover Method Focus a 2.2 y anteponer el motor semántico;
-> pendiente de aprobación.
+> Propuesta anterior. [roadmap-2.1.md](roadmap-2.1.md) propone anteponer el motor semántico, dividir 2.1 en 2.1.0 y
+> 2.1.x, y mover Method Focus a 2.2; pendiente de aprobación.
 
 - [ ] Spike de Method Focus con PSI de Java/Kotlin: proveedor, read action, caché y conflictos con diagnósticos.
 - [ ] Implementar Method Focus solo donde haya proveedor; empezar por énfasis positivo, no por atenuar todo.

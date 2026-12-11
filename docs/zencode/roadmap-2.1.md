@@ -1,6 +1,6 @@
 # Propuesta de roadmap 2.1+ — Semantic Scope Engine
 
-**Estado:** propuesta para revisión; no aprobada<br>
+**Estado:** propuesta revisada; pendiente de aprobación<br>
 **Fecha:** 2026-12-10<br>
 **Base:** ZenCode 2.0.0 publicada y en revisión de Marketplace<br>
 **Sustituye:** la sección «Después de 2.0.0» de [plan.md](plan.md) solo después de su aprobación<br>
@@ -15,14 +15,18 @@
 ## 1. Decisión propuesta
 
 1. **2.0.x** se limita a correcciones de documentación, mappings y revalidación. Sin features nuevas.
-2. **2.1** antepone el **Semantic Scope Engine** (ZC-24) a Method Focus. Sin un modelo de scopes fiable, Method Focus,
-   la navegación semántica y los text objects serían frágiles.
-3. **Method Focus y Cursor Focus pasan a 2.2**, después del motor semántico.
-4. **La integración IdeaVim sigue siendo opcional** y se aborda en 2.3, sin bloquear Visual Focus.
-5. **Semantic Editing (motions/text objects) solo se compromete si el spike demuestra viabilidad** (2.4).
-6. **Noise Reduction se mantiene como spikes** (2.5), no como una lista de features comprometidas.
-7. **Zen Profiles se pospone a 3.0**, cuando el resto de la experiencia esté estabilizado.
-8. El catálogo de 25 IDs es una lista de candidatos; el éxito de ZenCode no depende de implementarlos todos.
+2. **2.1.0** introduce el contrato común de scopes, adapta el proveedor textual y añade la navegación al primer hijo.
+   Sin PSI de producción.
+3. **2.1.x** aborda el spike Java PSI, el proveedor opcional y la navegación a método/clase y hermanos estructurales.
+4. **2.2** añade Method Focus, Cursor Focus y Context Highlight. Scope Tree queda en 2.2.x, fuera del núcleo de 2.2.
+5. **2.3** añade la integración opcional con IdeaVim y Mode-Aware Focus.
+6. **2.4** solo se compromete si el spike de motions/text objects demuestra viabilidad.
+7. **2.5** mantiene Noise Reduction como spikes, no como features comprometidas.
+8. **3.0** pospone Zen Profiles hasta que el resto de la experiencia esté estabilizado.
+9. El catálogo de 25 IDs es una lista de candidatos; el éxito de ZenCode no depende de implementarlos todos.
+
+**Convención de versiones:** `2.1.0` es la primera entrega de la serie; `2.1.x` son parches y extensiones compatibles.
+Las tablas usan `2.1` para referirse a la serie completa.
 
 ## 2. Estado real de 2.0.0
 
@@ -55,8 +59,10 @@ Correcciones respecto al documento de planificación externo:
    [performance.md](../performance.md) y [compatibility.md](../compatibility.md).
 3. **Documentación:** esta propuesta, el plan y el catálogo deben apuntar a una sola fuente de verdad. No crear un
    cuarto roadmap ni duplicar ADR.
-4. **Sin versión 2.0.1 solo por documentación:** los cambios de README no modifican el artefacto. Si se necesita una
-   2.0.1, debe incluir una corrección funcional real.
+4. **2.0.1:** solo si aparece una corrección funcional real. Los cambios de README no modifican el artefacto y no
+   justifican una versión nueva.
+5. **Roadmap público:** no anunciar 2.1 hasta que esta propuesta se apruebe. Después, actualizar `ROADMAP.md` sin
+   prometer fechas ni features rojas.
 
 ## 4. Catálogo reconciliado
 
@@ -66,46 +72,53 @@ Correcciones respecto al documento de planificación externo:
 | ZC-02 | Scope Highlight | Disponible, opt-in | Mantener y validar accesibilidad. |
 | ZC-03 | Method Focus | Pendiente | 2.2, después del motor semántico. |
 | ZC-04 | Method Separator | Rojo/nativo en la auditoría | Reabrir solo como spike; probable descarte. |
-| ZC-05 | Scope Navigation | Disponible (textual) | Extensiones semánticas en 2.1/2.2; conservar IDs. |
+| ZC-05 | Scope Navigation | Disponible (textual) | Extensiones semánticas en 2.1.x; conservar IDs. |
 | ZC-06 | Smart Folding | Amarillo/spike | 2.5, sin compromiso. |
 | ZC-07 | Smart Gutter | Rojo/spike | 2.5, solo con APIs públicas. |
 | ZC-08 | Smart Hints | Rojo/spike | 2.5, probable descarte. |
 | ZC-09 | Focus Tabs | Rojo/spike | 2.5, probable descarte. |
 | ZC-10 | Cursor Focus | Pendiente | 2.2. |
-| ZC-11 | Context Highlight | Amarillo + PSI | 2.2+, solo con proveedor y opt-in. |
+| ZC-11 | Context Highlight | Amarillo + PSI | 2.2, opcional y solo con proveedor. |
 | ZC-12 | Zen Profiles | Pendiente | 3.0. |
 | ZC-13 | IdeaVim Integration Core | Propuesta externa | 2.3, opcional. |
-| ZC-14 | Zen Commands | Parcial: acciones existentes | 2.0.x–2.3. |
+| ZC-14 | Zen Commands | Parcial: acciones existentes | 2.0.x solo documentación/IDs; comandos nuevos en 2.3. |
 | ZC-15 | Mode-Aware Focus | Propuesta externa | 2.3, tras el adaptador. |
 | ZC-16 | Semantic Motions | Propuesta externa | 2.4, solo si es viable. |
 | ZC-17 | Semantic Text Objects | Propuesta externa | 2.4, selección antes que edición. |
 | ZC-18 | Zen Mode Indicator | Propuesta externa | 2.3, si hay API segura. |
-| ZC-19 | Zen Scope Tree | Propuesta externa | 2.2, no bloquear 2.1. |
+| ZC-19 | Zen Scope Tree | Propuesta externa | 2.2.x opcional; no bloquear 2.2. |
 | ZC-20 | Smart Relative Numbers | Propuesta externa | 3.0 opcional. |
 | ZC-21 | Zen Marks | Propuesta externa | 2.4+, spike. |
 | ZC-22 | Which-Key Integration | Propuesta externa | 3.0, solo documentación. |
 | ZC-23 | Vim-Aware Profiles | Propuesta externa | 3.0. |
-| ZC-24 | Semantic Scope Engine | Nuevo | 2.1, crítica. |
-| ZC-25 | Child / Method Navigation | Nuevo | 2.1, tras el contrato. |
+| ZC-24 | Semantic Scope Engine | Nuevo | 2.1.0: contrato; 2.1.x: PSI. |
+| ZC-25 | Child / Method Navigation | Nuevo | 2.1.0: hijo; 2.1.x: método/clase/hermanos. |
 
 **Decisión pendiente:** si se aprueba el catálogo, incorporar ZC-13 a ZC-25 a [vision.md](vision.md) con su estado y
 origen. Hasta entonces, este documento es la única referencia de los IDs nuevos.
 
 ## 5. 2.1 — Semantic Scope Engine
 
-### Objetivo
+### 5.1 Alcance por entrega
+
+| Entrega | Contenido | Sin PSI |
+| --- | --- | --- |
+| **2.1.0** | Contrato común, adaptador textual, diagnóstico del proveedor y `Move to Child Scope`. | Funciona con el detector textual. |
+| **2.1.x** | Spike Java PSI, proveedor opcional, método/clase y hermanos estructurales. | Las acciones semánticas se deshabilitan; la guía sigue textual. |
+
+### 5.2 Objetivo y fuera de alcance
 
 Introducir un contrato común para resolver scopes sin eliminar el detector textual ni hacer obligatorios los plugins de
 lenguaje. El motor existente sigue siendo el proveedor por defecto.
 
-### Fuera de alcance de 2.1
+Fuera de 2.1:
 
 - Method Focus, Cursor Focus y Context Highlight.
 - Integración IdeaVim de nivel 2/3 y motions/text objects.
 - Operaciones destructivas sobre rangos semánticos.
 - Zen Profiles y Scope Tree como dependencia dura.
 
-### Modelo conceptual
+### 5.3 Modelo conceptual
 
 Ajustar los tipos a lo que ya existe; no duplicar `ScopeAnalysis`.
 
@@ -140,71 +153,85 @@ Reglas:
 - Un rango inferido no es apto para edición destructiva.
 - El rango visual de la guía puede diferir del rango semántico; conservar la geometría actual.
 
-### Contrato del proveedor
+### 5.4 Contrato del proveedor
 
 - Resolver el scope que contiene un offset, la cadena de ancestros, padre, hijos y hermanos reales.
 - Distinguir disponibilidad, calidad y ausencia de resultado.
 - Describir capacidades: clasificación, jerarquía y rangos editables.
 - Mantener el proveedor textual para lenguajes sin PSI y como fallback.
 
-### Proveedores y caché
+### 5.5 Proveedores, selección y caché
 
 | Proveedor | Estrategia |
 | --- | --- |
 | Textual | Adaptar el motor actual; conservar pruebas y comportamiento por defecto. |
-| Java PSI | Primer candidato; dependencia opcional y descriptor separado. |
-| Kotlin PSI | Segundo candidato, solo tras verificar APIs y compatibilidad. |
+| Java PSI | Primer candidato de producción si el spike confirma APIs estables. |
+| Kotlin PSI | Segundo candidato; spike en paralelo si la API es estable. |
 | Otros | Solo con evidencia de utilidad y mantenimiento viable. |
 
+- El proveedor se selecciona **por lenguaje del archivo** y disponibilidad real del PSI; Kotlin PSI gana en `.kt` si está
+  presente, Java PSI en `.java`, y el textual cubre el resto.
+- La decisión Java/Kotlin se registra tras el spike; si no hay evidencia de demanda, Java primero por estabilidad.
+- Dependencias opcionales y descriptores separados; el plugin debe arrancar sin Java/Kotlin.
 - Reutilizar `ScopeAnalysisCache`; separar índices textuales, resultado PSI y selección por caret si hace falta.
 - Invalidar por documento, archivo, settings y disponibilidad del proveedor.
 - Respetar read actions, indexación y cancelación; no analizar PSI por cada tecla en el EDT.
 - Descartar resultados obsoletos; no retener `PsiElement` indefinidamente.
 - Sin PSI válido, mantener la guía textual y fallar de forma segura en acciones que exijan semántica.
 
-### Navegación semántica (ZC-25)
+### 5.6 Navegación semántica (ZC-25)
 
-Acciones nuevas, sin reasignar las cinco existentes:
+| Acción | ID propuesto | Entrega | Sin PSI |
+| --- | --- | --- | --- |
+| Move to Child Scope | `ZenCode.MoveToChildScope` | 2.1.0 | Fallback textual al primer scope anidado. |
+| Move to Enclosing Method | `ZenCode.MoveToEnclosingMethod` | 2.1.x | Deshabilitada. |
+| Move to Previous Method | `ZenCode.MoveToPreviousMethod` | 2.1.x | Deshabilitada. |
+| Move to Next Method | `ZenCode.MoveToNextMethod` | 2.1.x | Deshabilitada. |
+| Move to Enclosing Class | `ZenCode.MoveToEnclosingClass` | 2.1.x | Deshabilitada. |
+| Previous / Next Semantic Sibling | `ZenCode.MoveToPreviousSemanticSibling` / `NextSemanticSibling` | 2.1.x | Deshabilitadas; se mantienen las acciones textuales existentes. |
 
-- Move to Child Scope.
-- Move to Current Method.
-- Move to Previous / Next Method.
-- Move to Current Class.
-- Semantic Previous / Next Sibling.
+Requisitos: IDs nuevos, sin atajos por defecto, Find Action/Keymap, destinos deterministas, sin mover carets secundarios,
+respeto a folds y fallback textual explícito. Las acciones deshabilitadas deben explicar el motivo en el diagnóstico o en
+su descripción, no fallar en silencio.
 
-Requisitos: IDs nuevos aprobados, sin atajos por defecto, Find Action/Keymap, destinos deterministas, sin mover carets
-secundarios, respeto a folds y fallback textual explícito.
+### 5.7 Puertas y tareas
 
-### Pruebas y puerta de 2.1
+**2.1.0:**
 
 - [ ] Active Scope y Scope Highlight conservan el comportamiento por defecto.
-- [ ] El proveedor textual supera la suite de caracterización existente.
-- [ ] Un proveedor PSI opcional resuelve métodos y jerarquía con fixtures.
+- [ ] El proveedor textual supera la caracterización existente.
+- [ ] `Move to Child Scope` funciona en bloques, paréntesis, corchetes y Python.
 - [ ] El plugin arranca sin Java/Kotlin y cae al proveedor textual.
+- [ ] No hay escaneos completos por caret ni regresiones de rendimiento.
+- [ ] ADR 0004 con el contrato y el modelo de errores.
+
+**2.1.x:**
+
+- [ ] Un proveedor PSI opcional resuelve métodos, clases y jerarquía con fixtures.
+- [ ] La selección por lenguaje elige el proveedor correcto.
 - [ ] No hay rangos obsoletos, excepciones visibles ni retención de PSI.
-- [ ] Benchmarks y matriz 5/5 sin regresiones inaceptables.
-- [ ] ADR nuevo (0004+) con contrato, proveedor, caché y límites.
+- [ ] Benchmark y matriz 5/5 sin regresiones inaceptables.
+- [ ] ADR 0005 con proveedor, caché, concurrencia y límites.
 
-### Tareas 2.1
-
-| ID | Tarea |
-| --- | --- |
-| ZC-2101 | Inventariar `ScopeAnalysis`, `ScopeDetector`, `ScopeAnalysisCache` y consumidores. |
-| ZC-2102 | Definir el modelo común y el contrato de proveedor. |
-| ZC-2103 | Adaptar el proveedor textual con pruebas de caracterización. |
-| ZC-2104 | Spike de Java PSI: APIs públicas, read actions, indexación, invalidación y verifier. |
-| ZC-2105 | Primer proveedor PSI opcional, solo si el spike es favorable. |
-| ZC-2106 | Selección de proveedor, caché, cancelación y fallback. |
-| ZC-2107 | Navegación hija/método/clase con IDs nuevos. |
-| ZC-2108 | Diagnóstico del proveedor efectivo y del fallback. |
-| ZC-2109 | Documentación, compatibilidad y release candidate 2.1. |
-| ZC-2110 | Spike Kotlin PSI para 2.1.x o posterior; no bloquear 2.1. |
+| ID | Tarea | Entrega |
+| --- | --- | --- |
+| ZC-2101 | Inventariar `ScopeAnalysis`, `ScopeDetector`, `ScopeAnalysisCache` y consumidores. | 2.1.0 |
+| ZC-2102 | Definir el modelo común y el contrato de proveedor. | 2.1.0 |
+| ZC-2103 | Adaptar el proveedor textual con pruebas de caracterización. | 2.1.0 |
+| ZC-2104 | Implementar y probar `Move to Child Scope`. | 2.1.0 |
+| ZC-2105 | Diagnóstico del proveedor efectivo y del fallback. | 2.1.0 |
+| ZC-2106 | Spike Java/Kotlin PSI: APIs públicas, read actions, indexación, invalidación y verifier. | 2.1.x |
+| ZC-2107 | Primer proveedor PSI opcional y selección por lenguaje. | 2.1.x |
+| ZC-2108 | Navegación a método, clase y hermanos semánticos. | 2.1.x |
+| ZC-2109 | Caché, cancelación, benchmarks y pruebas de estrés. | 2.1.x |
+| ZC-2110 | Documentación, compatibilidad y release candidate 2.1. | 2.1.x |
 
 ## 6. Después de 2.1
 
 | Versión | Alcance propuesto | Gate |
 | --- | --- | --- |
-| 2.2 | Method Focus, Cursor Focus y, si cabe, Zen Scope Tree. | Motor semántico estable y composición visual. |
+| 2.2 | Method Focus, Cursor Focus y Context Highlight. | Motor semántico estable y composición visual. |
+| 2.2.x | Zen Scope Tree opcional. | No retrasar 2.2 ni duplicar el árbol del IDE. |
 | 2.3 | Adaptador IdeaVim opcional y Mode-Aware Focus. | Spike de API y ausencia de dependencia dura. |
 | 2.4 | Motions y text objects semánticos, si son viables. | Rangos fiables, multicaret y contratos Vim. |
 | 2.5 | Smart Folding, Gutter, Hints y Focus Tabs. | Spikes y go/no-go; varias pueden descartarse. |
@@ -230,39 +257,57 @@ La auditoría de 2.0 marcó Method Separator, Smart Gutter, Smart Hints y Focus 
 propuesta **no las convierte en compromisos**: solo autoriza spikes acotados en 2.5 y exige un go/no-go explícito. Si no
 hay una ventaja clara frente al IDE o una API pública segura, se descartan y se documenta el motivo.
 
-## 9. Riesgos y decisiones abiertas
+## 9. Rendimiento y calidad
+
+- Sin PSI en el EDT ni análisis por cada tecla; el motor textual sigue siendo la ruta barata.
+- Caché por snapshot e invalidación por documento, configuración, archivo y proveedor.
+- Benchmarks de análisis frío/caliente, movimiento de caret y memoria; cualquier regresión superior al 20 % se investiga
+  antes de aceptar el release.
+- Pruebas sin Java/Kotlin, con un proveedor, con ambos y con IdeaVim ausente/deshabilitado.
+- Matriz 5/5 y `verifyPlugin -PverifyAndroidStudio` en cada release de la serie 2.1.
+- Sin APIs internas, reflexión ni retención de `PsiElement`; el adaptador opcional no puede romper el arranque.
+
+## 10. Riesgos y decisiones abiertas
 
 | Tema | Riesgo | Mitigación |
 | --- | --- | --- |
 | PSI vs. textual | Cambios inesperados en guía/navegación. | Fallback y pruebas de caracterización. |
 | Dependencias opcionales | Builds incompatibles o plugin obligatorio. | Descriptores separados y matriz sin Java/Kotlin. |
+| Selección de proveedor | Elegir Java cuando el usuario escribe Kotlin. | Selección por lenguaje y spike de ambos. |
 | Caché y EDT | Latencia, resultados obsoletos, memoria. | Snapshot, cancelación y medición. |
 | IdeaVim API | Cambios o APIs internas. | Niveles, spike y adaptador opcional. |
 | Multicaret | Edición ambigua o destructiva. | Selección primero; decisión explícita. |
-| 2.1 sobrecargado | Motor + PSI + navegación + Scope Tree. | Mover Scope Tree a 2.2. |
+| 2.1 sobrecargado | Motor + proveedor + navegación en una sola entrega. | Split 2.1.0 textual / 2.1.x PSI. |
 | Catálogo | IDs nuevos sin origen en el repo. | Aprobarlos y añadirlos a `vision.md`. |
 | ADR | Duplicar 0001–0003. | Usar 0004+ y actualizar los existentes. |
+| Roadmap público | Anunciar propuestas antes de aprobarlas. | Actualizar `ROADMAP.md` solo después del visto bueno. |
 
-Decisiones que necesitan aprobación del mantenedor:
+## 11. Aprobación
 
-1. ¿Se adopta este orden (2.1 motor semántico; Method Focus 2.2; IdeaVim 2.3; perfiles 3.0)?
-2. ¿Se limita 2.1 al motor, navegación y primer proveedor PSI, dejando Scope Tree para 2.2?
-3. ¿Se incorporan ZC-13 a ZC-25 a `vision.md` como catálogo propuesto?
-4. ¿Se acepta Java PSI como primer proveedor y Kotlin después?
-5. ¿Se mantienen las funciones rojas solo como spikes de 2.5?
+- [ ] Mantenedor aprueba el orden general.
+- [ ] Aprueba el split 2.1.0 / 2.1.x.
+- [ ] Aprueba el alcance de 2.1.0 (textual + hijo).
+- [ ] Aprueba el alcance de 2.1.x (PSI + método/clase).
+- [ ] Aprueba Java como primer proveedor de producción, revisable tras el spike.
+- [ ] Aprueba incorporar ZC-13 a ZC-25 a `vision.md`.
+- [ ] Aprueba las funciones rojas solo como spikes de 2.5.
 
-## 10. Próximos pasos
+**Fecha de aprobación:** pendiente · **Commit:** pendiente
 
-1. Revisar y aprobar esta propuesta; mientras tanto, `plan.md` sigue siendo la referencia vigente.
+## 12. Próximos pasos
+
+1. Aprobar esta propuesta o ajustar las decisiones abiertas.
 2. Corregir los mappings IdeaVim en los README (hecho en esta rama) y probarlos en un sandbox.
 3. Reejecutar el baseline tras 2.0.0.
-4. Ejecutar ZC-2101–ZC-2104 y decidir el go/no-go de PSI con evidencia.
-5. No iniciar Method Focus, IdeaVim nivel 2/3 ni edición semántica antes de la puerta de 2.1.
+4. Ejecutar ZC-2101–ZC-2105 y cerrar 2.1.0.
+5. Abrir el spike PSI de ZC-2106 y decidir el go/no-go de 2.1.x con evidencia.
+6. No iniciar Method Focus, IdeaVim nivel 2/3 ni edición semántica antes de la puerta correspondiente.
 
 ## Apéndice — Diferencias con el plan anterior
 
 - El plan de 2.0 situaba Method Focus y Smart Folding en 2.1. Esta propuesta los mueve a 2.2/2.5 porque el motor
   semántico es una dependencia real.
+- 2.1 se divide en 2.1.0 (textual + hijo) y 2.1.x (PSI + método/clase) para reducir el riesgo.
 - Zen Profiles pasa de 2.1/2.2 a 3.0 para no mezclar perfiles con el motor y la integración Vim.
 - Las funciones rojas no se reabren como features; solo como spikes.
 - Los ZC-13 a ZC-23 se incorporan como propuesta externa, no como catálogo ya acordado.
