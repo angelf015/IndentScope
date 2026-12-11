@@ -400,7 +400,7 @@ appearance presets with opacity composition, and the diagnostic environment and 
 
 Pure tests cover the scope detector, fold visibility, editor-kind filtering, soft-wrap path segmentation and guide
 geometry without starting the IDE. A bundle test checks English/Spanish key parity, placeholders and non-blank values.
-The suite currently has **239 tests** (141 platform/integration, 93 pure and 5 resource tests). Large-file benchmarks live
+The suite currently has **240 tests** (142 platform/integration, 93 pure and 5 resource tests). Large-file benchmarks live
 in a separate `performanceTest` source set with **3 tests**:
 
 ```bash

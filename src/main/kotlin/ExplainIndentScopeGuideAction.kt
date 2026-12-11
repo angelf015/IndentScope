@@ -89,6 +89,34 @@ class ExplainIndentScopeGuideAction : AnAction(), DumbAware {
                 add(settings)
                 add(native)
                 add(highlight)
+                diagnosis.provider?.let { provider ->
+                    val quality = provider.quality?.let {
+                        IndentScopeBundle.message("diagnostics.provider.quality.${it.name.lowercase()}")
+                    } ?: IndentScopeBundle.message("diagnostics.provider.quality.unknown")
+                    add(
+                        IndentScopeBundle.message(
+                            if (provider.source == ScopeSource.PSI) {
+                                "diagnostics.provider.psi"
+                            } else {
+                                "diagnostics.provider.textual"
+                            },
+                            quality,
+                        ),
+                    )
+                    add(
+                        IndentScopeBundle.message(
+                            "diagnostics.provider.capabilities",
+                            yesNo(provider.capabilities.ancestors),
+                            yesNo(provider.capabilities.children),
+                            yesNo(provider.capabilities.classification),
+                            yesNo(provider.capabilities.siblings),
+                            yesNo(provider.capabilities.editableRanges),
+                        ),
+                    )
+                    if (provider.source == ScopeSource.TEXTUAL) {
+                        add(IndentScopeBundle.message("diagnostics.provider.fallback"))
+                    }
+                } ?: add(IndentScopeBundle.message("diagnostics.provider.unavailable"))
                 diagnosis.environment?.let { environment ->
                     add(
                         IndentScopeBundle.message(
@@ -127,6 +155,9 @@ class ExplainIndentScopeGuideAction : AnAction(), DumbAware {
                 }
             }.joinToString("\n")
         }
+
+        private fun yesNo(value: Boolean): String =
+            IndentScopeBundle.message(if (value) "diagnostics.provider.yes" else "diagnostics.provider.no")
     }
 }
 

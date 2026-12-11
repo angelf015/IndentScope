@@ -43,6 +43,36 @@ class IndentScopeDiagnosticsTest : IndentScopePlatformTestBase() {
         }
     }
 
+    fun testDiagnosisReportsTextualProviderAndFallback() {
+        val editor = configureBlockEditor()
+        activate(editor)
+        try {
+            val diagnosis = GuideDiagnostics.diagnose(editor)
+            val provider = requireNotNull(diagnosis.provider) { "The diagnosis must include provider information" }
+
+            assertEquals(ScopeSource.TEXTUAL, provider.source)
+            assertEquals(ScopeQuality.HEURISTIC, provider.quality)
+            assertTrue(provider.capabilities.ancestors)
+            assertTrue(provider.capabilities.children)
+            assertFalse(provider.capabilities.classification)
+            assertFalse(provider.capabilities.siblings)
+            assertFalse(provider.capabilities.editableRanges)
+
+            val report = ExplainIndentScopeGuideAction.format(diagnosis)
+            val heuristic = IndentScopeBundle.message("diagnostics.provider.quality.heuristic")
+            assertTrue(
+                report.contains(
+                    IndentScopeBundle.message("diagnostics.provider.textual", heuristic),
+                ),
+            )
+            assertTrue(
+                report.contains(IndentScopeBundle.message("diagnostics.provider.fallback")),
+            )
+        } finally {
+            service.editorReleased(editor)
+        }
+    }
+
     fun testDiagnosisExplainsColumnZeroOptIn() {
         updateSettings { showColumnZeroGuide = false }
         val editor = configureTopLevelDtoEditor()

@@ -225,9 +225,9 @@ su descripción, no fallar en silencio.
 | ZC-2109 | Caché, cancelación, benchmarks y pruebas de estrés. | 2.1.x |
 | ZC-2110 | Documentación, compatibilidad y release candidate 2.1. | 2.1.x |
 
-**Estado:** ZC-2101–ZC-2104 completados el 2026-12-10. Inventario en
+**Estado:** ZC-2101–ZC-2105 completados el 2026-12-10. Inventario en
 [zc-2101-inventory.md](zc-2101-inventory.md); contrato en [ADR 0004](../adr/0004-semantic-scope-contract.md).
-Siguiente: ZC-2105, diagnóstico del proveedor efectivo y del fallback.
+Siguiente: ZC-2106, spike de Java/Kotlin PSI y decisión de proveedor para 2.1.x.
 
 ## 6. Después de 2.1
 
@@ -302,7 +302,7 @@ hay una ventaja clara frente al IDE o una API pública segura, se descartan y se
 1. ~~Aprobar esta propuesta~~ (aprobada el 2026-12-10).
 2. Corregir los mappings IdeaVim en los README (hecho) y probarlos en un sandbox.
 3. Reejecutar el baseline tras 2.0.0.
-4. ZC-2101–2104 completados; ejecutar ZC-2105 y cerrar 2.1.0.
+4. ZC-2101–2105 completados; cerrar 2.1.0 y abrir ZC-2106.
 5. Abrir el spike PSI de ZC-2106 y decidir el go/no-go de 2.1.x con evidencia.
 6. No iniciar Method Focus, IdeaVim nivel 2/3 ni edición semántica antes de la puerta correspondiente.
 

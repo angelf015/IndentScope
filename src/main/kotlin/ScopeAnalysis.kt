@@ -14,6 +14,10 @@ internal class ScopeAnalysis(
     val detector: ScopeDetector,
     val textualProvider: ScopeProvider,
 ) {
+    /** Provider selected for semantic queries. Today it is always the textual one. */
+    val provider: ScopeProvider
+        get() = textualProvider
+
     companion object {
         fun create(
             editor: EditorEx,

@@ -38,7 +38,8 @@ Seguimiento de **ZenCode 2.0.0** y de la evolución a 2.1+.
 - [x] ZC-2102: `SemanticScope`, `ScopeProvider`, `TextualScopeProvider` y ADR 0004 (2026-12-10).
 - [x] ZC-2103: caracterización del proveedor textual y diagnóstico con caché compartida (2026-12-10).
 - [x] ZC-2104: `Move to Child Scope` y `children`/`firstChild` textuales (2026-12-10).
-- [ ] ZC-2105: diagnóstico del proveedor efectivo y del fallback.
+- [x] ZC-2105: diagnóstico con proveedor, calidad, capacidades y fallback (2026-12-10).
+- [ ] ZC-2106: spike de Java/Kotlin PSI y decisión de proveedor.
 - [ ] Corregir y probar los mappings IdeaVim en `main`.
 
 ## Convenciones

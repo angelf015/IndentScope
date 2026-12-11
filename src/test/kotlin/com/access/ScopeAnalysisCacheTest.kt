@@ -45,6 +45,7 @@ class ScopeAnalysisCacheTest : IndentScopePlatformTestBase() {
         val analysis = ScopeAnalysis.create(editor, tabSize = 4, allowedOpeners = setOf('{'))
         val provider = analysis.textualProvider
 
+        assertSame("The selected provider is the textual provider", analysis.textualProvider, analysis.provider)
         assertEquals(ScopeSource.TEXTUAL, provider.source)
         val scope = provider.scopeAt(editor.document.getLineStartOffset(2) + 8)
         assertNotNull("The provider must resolve the scope at the caret", scope)

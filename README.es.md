@@ -415,7 +415,7 @@ entorno y el informe del diagnóstico.
 Las pruebas puras cubren el detector de ámbitos, la visibilidad de pliegues, el filtrado por tipo de editor, la
 segmentación de rutas con ajuste de línea y la geometría de la guía sin arrancar el IDE. Una prueba de recursos comprueba
 la paridad de claves, los marcadores y la ausencia de valores vacíos en inglés y español. El conjunto tiene actualmente
-**239 pruebas** (141 de plataforma/integración, 93 puras y 5 de recursos). Los benchmarks de archivos grandes viven en un
+**240 pruebas** (142 de plataforma/integración, 93 puras y 5 de recursos). Los benchmarks de archivos grandes viven en un
 source set separado, `performanceTest`, con **3 pruebas**:
 
 ```bash

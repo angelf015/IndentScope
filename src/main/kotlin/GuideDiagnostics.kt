@@ -38,6 +38,13 @@ internal enum class ScopeHighlightState {
     VISIBLE,
 }
 
+/** Provider information included in the copied diagnostic report. */
+internal data class ScopeProviderDiagnosis(
+    val source: ScopeSource,
+    val quality: ScopeQuality?,
+    val capabilities: ScopeCapabilities,
+)
+
 /**
  * Stable environment fields that make a copied diagnostic report actionable without
  * exposing the file path or its contents. The values are filled only by
@@ -91,6 +98,7 @@ internal data class GuideDiagnosis(
     val environment: GuideEnvironment? = null,
     val highlightState: ScopeHighlightState = ScopeHighlightState.DISABLED,
     val highlightOpacityPercent: Int = 0,
+    val provider: ScopeProviderDiagnosis? = null,
 )
 
 internal object GuideDiagnostics {
@@ -233,20 +241,30 @@ internal object GuideDiagnostics {
         val openers = settings.allowedOpeners(project)
         val disposed = editor.isDisposed
         val caretLine = if (disposed) 0 else editor.caretModel.primaryCaret.logicalPosition.line
-        val guides = if (disposed) {
-            emptyList()
+        val analysis = if (disposed) {
+            null
         } else {
             val tabSize = editor.settings.getTabSize(project).coerceAtLeast(1)
-            val limit = if (state.showEnclosingScopes) state.maxEnclosingScopes else 1
             val cache = try {
                 IndentScopeService.getInstance().analysisCacheFor(editor)
             } catch (e: Exception) {
                 null
             }
-            (cache ?: ScopeAnalysisCache(editor))
-                .get(tabSize, openers)
-                .detector
-                .findGuides(caretLine, limit)
+            (cache ?: ScopeAnalysisCache(editor)).get(tabSize, openers)
+        }
+        val guides = if (analysis == null) {
+            emptyList()
+        } else {
+            val limit = if (state.showEnclosingScopes) state.maxEnclosingScopes else 1
+            analysis.detector.findGuides(caretLine, limit)
+        }
+        val provider = analysis?.let { current ->
+            val scope = if (disposed) null else current.provider.scopeAt(editor.caretModel.primaryCaret.offset)
+            ScopeProviderDiagnosis(
+                source = current.provider.source,
+                quality = scope?.quality,
+                capabilities = current.provider.capabilities,
+            )
         }
         val folds = if (disposed) emptyList() else collapsedFoldRanges(editor)
         val controllerRegistered = try {
@@ -274,7 +292,10 @@ internal object GuideDiagnostics {
                 scopeHighlightEnabled = state.showScopeHighlight,
                 scopeHighlightOpacityPercent = state.scopeHighlightOpacityPercent,
             ),
-        ).copy(environment = environmentFor(editor))
+        ).copy(
+            environment = environmentFor(editor),
+            provider = provider,
+        )
     }
 
     private fun environmentFor(editor: EditorEx): GuideEnvironment = try {
