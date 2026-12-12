@@ -13,6 +13,7 @@ público hasta que el producto esté implementado y verificado.
 | [zc-2106-psi-spike.md](zc-2106-psi-spike.md) | Spike de Java/Kotlin PSI y decisión go/no-go. |
 | [validation.md](validation.md) | Checklist de validación manual de las fases 1–3. |
 | [release-2.0.0.md](release-2.0.0.md) | Preparación, comandos y checklist del release 2.0.0. |
+| [release-2.1.0.md](release-2.1.0.md) | Release candidate 2.1.0: verificación, artefacto y comandos. |
 | [../adr/0001-zencode-identity.md](../adr/0001-zencode-identity.md) | Nombre, ID, versiones e icono. |
 | [../adr/0002-editor-feature-architecture.md](../adr/0002-editor-feature-architecture.md) | Contrato de features y settings. |
 | [../adr/0003-psi-language-strategy.md](../adr/0003-psi-language-strategy.md) | PSI, lenguajes y compatibilidad. |
@@ -28,7 +29,8 @@ público hasta que el producto esté implementado y verificado.
 - **Fase 0:** completada (auditoría, ADR, plan).
 - **Fases 1–3:** implementadas y verificadas técnicamente; validación manual pendiente.
 - **Fase 4:** 2.0.0 publicada y en revisión de Marketplace; quedan validación manual y aceptación.
-- **Siguiente:** [roadmap 2.1+](roadmap-2.1.md) aprobado; ZC-2101–2109 completados, Kotlin PSI verificado en runtime, PyCharm sin Java validado y localización de acciones corregida; ZC-2110 en curso.
+- **Release candidate 2.1.0:** preparada localmente (2026-12-11), pendiente de publicación por el mantenedor.
+- **Siguiente:** [roadmap 2.1+](roadmap-2.1.md) aprobado; ZC-2101–2110 completados y release candidate `2.1.0` preparada localmente, pendiente de publicación; después, 2.2.
 
 ## Reglas
 

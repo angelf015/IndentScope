@@ -3,18 +3,19 @@
 Guía para publicar ZenCode (anteriormente IndentScope) en GitHub y en JetBrains Marketplace. Todos los comandos se
 ejecutan desde la raíz del repositorio.
 
-> La versión **2.0.0** está publicada y en revisión de Marketplace (2026-12-10). La última versión aprobada es
-> **1.5.0**. Este documento queda como registro del proceso; para futuras versiones, sustituye `<version>` por el
-> número real y revisa que `gradle.properties` coincide antes de crear el tag.
+> La release candidate **2.1.0** está preparada localmente (2026-12-11) y pendiente de publicación. La versión pública
+> vigente sigue siendo **2.0.0**, en revisión de Marketplace desde 2026-12-10. La última versión aprobada es **1.5.0**.
+> Para publicar 2.1.0, sustituye `<version>` por `2.1.0` y revisa que `gradle.properties` coincide antes de crear el tag.
 
 > El plugin está publicado en JetBrains Marketplace como **IndentScope** (ID `35438`, XML ID
-> `com.access.IndentScope`) con licencia Apache 2.0. La versión 2.0.0 se publica como **actualización de la misma
-> ficha**, no como plugin nuevo, y cambia el nombre visible a **ZenCode**. El ID XML, el almacenamiento y los IDs de
+> `com.access.IndentScope`) con licencia Apache 2.0. La versión 2.1.0 se publicará como **actualización de la misma
+> ficha**, no como plugin nuevo; el nombre visible sigue siendo **ZenCode**. El ID XML, el almacenamiento y los IDs de
 > acciones se conservan. El vendor y la organización se muestran como **NeoPlus**.
 
-> Release actual: `v2.0.0` (2026-12-10). ZIP firmado: `ZenCode-2.0.0-signed.zip`; SHA-256: consultar la GitHub
+> Release pública actual: `v2.0.0` (2026-12-10). ZIP firmado: `ZenCode-2.0.0-signed.zip`; SHA-256: consultar la GitHub
 > Release. La release anterior es `v1.5.0` (`IndentScope-1.5.0-signed.zip`, SHA-256
 > `205d6e906c4268df734751e9d1384e446e1ed9368b9c06a236b01185165c1f5f`).
+> Release candidate local: `2.1.0` (2026-12-11), sin tag ni publicación todavía.
 
 > Antes de una nueva release, revisa `git diff`, el changelog y la validación manual; no reutilices tags ni versiones.
 
@@ -119,7 +120,9 @@ Highlights the indentation guide of the current scope with a rounded bracket and
 ```
 ZenCode (formerly IndentScope) draws a rounded bracket on the indent guide of the scope that contains the caret, from
 the line that opens the scope through its closing }, ) or ]. An optional Scope Highlight adds a subtle background over
-the current scope, and five navigation actions move the caret to the scope start, end, parent or previous/next sibling.
+the current scope. Textual navigation moves the caret to the scope start, end, parent, previous/next sibling or first
+child; in Java files with the Java plugin, optional PSI navigation also reaches the enclosing method/class, the
+previous/next method and the previous/next semantic sibling.
 
 It supports nested blocks, multi-line parentheses and brackets. Native indent guides are hidden only while the custom
 guide is active, and each editor's original setting is restored when the feature is disabled. The guide also copes with
@@ -138,7 +141,8 @@ Toggle it with Ctrl+Alt+G (Cmd+Option+G on macOS), from View → Appearance → 
 widget, or with the stable IndentScope.ToggleGuide action ID in IdeaVim.
 
 Requires IntelliJ Platform 2025.2 (build 252) or newer. Verified with IntelliJ IDEA 2025.2.6.3, 2025.3.6.1, 2026.1.5,
-2026.2.3 and Android Studio 2026.2.1.8.
+2026.2.3 and Android Studio 2026.2.1.8. PyCharm Community 2025.2.6.3 was manually verified without Java and uses the
+textual fallback.
 
 Documentation: https://github.com/angelf015/IndentScope#readme
 Issues: https://github.com/angelf015/IndentScope/issues
@@ -155,7 +159,9 @@ Resalta con un corchete redondeado la guía de indentación del ámbito actual y
 ```
 ZenCode (anteriormente IndentScope) dibuja un corchete redondeado sobre la guía de indentación del ámbito que contiene
 el cursor, desde la línea que abre el ámbito hasta su cierre }, ) o ]. Un resaltado del ámbito opcional añade un fondo
-tenue sobre el ámbito actual, y cinco acciones mueven el cursor al inicio, final, padre o hermano anterior/siguiente.
+tenue sobre el ámbito actual. La navegación textual mueve el cursor al inicio, final, padre, hermano anterior/siguiente
+o primer hijo; en archivos Java con el plugin Java, la navegación PSI opcional también alcanza el método/clase
+contenedor, el método anterior/siguiente y el hermano semántico anterior/siguiente.
 
 Admite bloques anidados, paréntesis y corchetes de varias líneas. Las guías de indentación nativas se ocultan solo
 mientras la guía personalizada está activa, y la configuración original de cada editor se restaura al desactivar la
@@ -190,9 +196,9 @@ Requiere JDK 21 (el build declara el toolchain explícitamente).
 ./gradlew verifyPlugin
 ```
 
-El build ejecuta **177 tests** (100 de plataforma/integración, 72 puros y 5 de recursos) y ktlint. Los benchmarks de
-archivos grandes viven en `performanceTest` (3 pruebas) y se ejecutan aparte con `./gradlew performanceTest`. Resultado
-esperado de `verifyPlugin`:
+El build ejecuta **261 tests** (160 de plataforma/integración, 93 puros y 8 de recursos) y ktlint. Los benchmarks de
+archivos grandes y de la cadena de ámbitos contenedores viven en `performanceTest` (4 pruebas) y se ejecutan aparte con
+`./gradlew performanceTest`. Resultado esperado de `verifyPlugin`:
 
 ```
 IC-252.28539.97 (IntelliJ IDEA 2025.2.6.3): Compatible
@@ -211,8 +217,8 @@ Para incluir Android Studio (descarga un instalador de ~1,5 GB):
 ./gradlew verifyPlugin -PverifyAndroidStudio
 ```
 
-El informe de cobertura queda en `build/reports/kover/html/index.html`. La cobertura actual es del **91,5 % de líneas** y
-el **67,7 % de ramas**; `koverVerify` falla el build si baja del 80 % de líneas o del 50 % de ramas. El verificador no
+El informe de cobertura queda en `build/reports/kover/html/index.html`. La cobertura actual es del **92,1 % de líneas** y
+el **68,7 % de ramas**; `koverVerify` falla el build si baja del 80 % de líneas o del 50 % de ramas. El verificador no
 reporta usos de API obsoleta ni interna en la matriz soportada.
 
 > Esa última línea evalúa el código del plugin y no tiene en cuenta `require-restart="true"`. El IDE sí lee el atributo

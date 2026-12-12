@@ -44,10 +44,20 @@ the issue tracker.
   providers per language and are not part of 2.0.0. The next stage is under evaluation; no version or date is
   committed here.
 
+## 2.1.0 — Semantic Scope Engine (release candidate)
+
+- Add a language-neutral semantic scope contract and textual provider while preserving the guide and Scope Highlight.
+- Add `Move to Child Scope` and show the effective provider, quality and fallback in the diagnostics dialog.
+- Add an optional Java PSI provider with exact class, method, constructor, lambda and control-flow scopes, semantic
+  children/siblings and cache invalidation through the PSI modification tracker.
+- Add semantic navigation to the enclosing method/class, previous/next method and previous/next semantic sibling for
+  Java files. These actions are disabled without Java PSI; the textual actions remain available.
+- Add cooperative cancellation, a nested-guide benchmark and a 300-method stress fixture.
+- Verify Kotlin PSI at runtime. A Kotlin provider remains future work; Kotlin keeps textual navigation for now.
+- Keep the plugin ID, settings storage, action IDs and `sinceBuild=252` unchanged. Java PSI is an optional dependency.
+
 ## Later
 
-- Optional diagnostics panel that explains the selected scope, the disabled scope types and the project inheritance
-  state without opening the IDE log.
 - More screenshots and short recordings for Marketplace and the READMEs.
 - Community files, issue forms and a public roadmap kept in sync with releases.
 

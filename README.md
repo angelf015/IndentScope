@@ -87,8 +87,9 @@ innermost enabled scope that contains the caret, and native indent guides stay h
 - Optional per-project settings with inheritance from the global configuration.
 - Theme-aware guide color, also customizable per color scheme.
 - Status-bar widget for a quick on/off toggle.
-- Scope navigation actions (start, end, parent, previous/next sibling) in **Find Action** and Keymap, with stable
-  `ZenCode.*` IDs and no default shortcuts.
+- Scope navigation actions in **Find Action** and Keymap, with stable `ZenCode.*` IDs and no default shortcuts:
+  start, end, parent, previous/next sibling and first child. In Java files with the Java plugin, optional PSI navigation
+  also reaches the enclosing method/class, the previous/next method and the previous/next semantic sibling.
 - Built-in diagnostic under **Tools → Why Is the ZenCode Guide Not Shown?** that lists the settings, editor type,
   scope, fold and project-inheritance checks behind the current state, with a copyable report for issues.
 - English and Spanish UI.
@@ -231,8 +232,12 @@ language automatically. The full Spanish documentation is in [README.es.md](READ
 
 ## Scope navigation
 
-The plugin exposes five navigation actions. They are available from **Find Action** and from **Settings → Keymap**;
-no default shortcuts are assigned to avoid conflicts with existing keymaps.
+The plugin exposes twelve navigation actions. They are available from **Find Action** and **Settings → Keymap**; no
+default shortcuts are assigned to avoid conflicts with existing keymaps.
+
+### Textual navigation
+
+These actions use the same detector as the guide, honor the enabled scope types and work in every supported editor:
 
 | Action | Action ID | What it does |
 | --- | --- | --- |
@@ -241,9 +246,24 @@ no default shortcuts are assigned to avoid conflicts with existing keymaps.
 | Move to Parent Scope | `ZenCode.MoveToParentScope` | Moves the caret to the start of the enclosing scope. |
 | Move to Previous Sibling Scope | `ZenCode.MoveToPreviousSiblingScope` | Moves the caret to the previous scope at the same indentation level. |
 | Move to Next Sibling Scope | `ZenCode.MoveToNextSiblingScope` | Moves the caret to the next scope at the same indentation level. |
+| Move to Child Scope | `ZenCode.MoveToChildScope` | Moves the caret to the first direct child scope. |
 
-Navigation uses the same textual detector as the guide, honors the enabled scope types and moves only the primary caret.
-Method-level navigation is deferred to the optional PSI providers planned for 2.1.0.
+### Semantic navigation (Java PSI)
+
+When the Java plugin is available, six additional actions use Java PSI for exact ranges and hierarchy:
+
+| Action | Action ID | What it does |
+| --- | --- | --- |
+| Move to Enclosing Method | `ZenCode.MoveToEnclosingMethod` | Moves the caret to the declaration of the method or constructor that contains the caret. |
+| Move to Previous Method | `ZenCode.MoveToPreviousMethod` | Moves the caret to the previous method or constructor in the enclosing class. |
+| Move to Next Method | `ZenCode.MoveToNextMethod` | Moves the caret to the next method or constructor in the enclosing class. |
+| Move to Enclosing Class | `ZenCode.MoveToEnclosingClass` | Moves the caret to the declaration of the nearest enclosing class. |
+| Move to Previous Semantic Sibling | `ZenCode.MoveToPreviousSemanticSibling` | Moves the caret to the previous semantic sibling scope under the same parent. |
+| Move to Next Semantic Sibling | `ZenCode.MoveToNextSemanticSibling` | Moves the caret to the next semantic sibling scope under the same parent. |
+
+Without Java PSI (including Kotlin files and IDE distributions without the Java plugin), these six actions are
+disabled; the textual actions remain available. Kotlin PSI has been verified at runtime, but Kotlin still uses textual
+navigation until a Kotlin provider ships. All navigation moves only the primary caret.
 
 ## IdeaVim
 
@@ -258,6 +278,7 @@ nmap <leader>ig <Action>(IndentScope.ToggleGuide)
 nmap <leader>zs <Action>(ZenCode.MoveToScopeStart)
 nmap <leader>ze <Action>(ZenCode.MoveToScopeEnd)
 nmap <leader>zp <Action>(ZenCode.MoveToParentScope)
+nmap <leader>zc <Action>(ZenCode.MoveToChildScope)
 ```
 
 The diagnostic action ID is also stable: `IndentScope.DiagnoseGuide`.
@@ -282,6 +303,8 @@ Useful commands while configuring:
 - IntelliJ Platform 2025.2+ (build 252+), including 2025.3 and 2026.x.
 - The plugin does not depend on a specific language plugin. It uses only IntelliJ Platform APIs, so it is not tied to
   IntelliJ IDEA.
+- Java PSI is optional. Java semantic navigation is available only when the Java plugin is present; the guide, Scope
+  Highlight and textual navigation work without it. Kotlin currently uses textual navigation.
 
 | IDE | Status |
 | --- | --- |
@@ -290,7 +313,8 @@ Useful commands while configuring:
 | IntelliJ IDEA 2026.1.5 (IU-261) | Verified with `verifyPlugin`. |
 | IntelliJ IDEA 2026.2.3 (IU-262) | Verified with `verifyPlugin`. |
 | Android Studio 2026.2.1.8 | Verified opt-in with `verifyPlugin -PverifyAndroidStudio`. |
-| PyCharm, WebStorm, Rider, GoLand, PhpStorm | Not individually tested. They share the same platform APIs, so the plugin is expected to work; report any incompatibility in the issue tracker. |
+| PyCharm Community 2025.2.6.3 (PC-252) | Manually verified without the Java plugin: the plugin loads and falls back to textual navigation. |
+| WebStorm, Rider, GoLand, PhpStorm | Not individually tested. They share the same platform APIs, so the plugin is expected to work; report any incompatibility in the issue tracker. |
 
 The verifier always includes the oldest supported build (2025.2) and the newest target. Run the same matrix before each
 release.
@@ -306,6 +330,7 @@ release.
   global settings.
 - Scope detection uses the language's brace matcher when available. For plain text and languages without a matcher, a
   lexical fallback covers common string and comment syntaxes, but exotic syntaxes may not be recognized.
+- Java semantic navigation requires the Java plugin. Kotlin still uses textual navigation until a Kotlin provider ships.
 - Console, diff and preview editors are opt-in and disabled by default.
 - The plugin declares `require-restart="true"`, so installing, updating or uninstalling it requires an IDE restart.
 - Very large generated files may exceed the scan safety limits and skip a guide.
@@ -378,7 +403,7 @@ To generate the coverage report:
 ```
 
 The HTML report is written to `build/reports/kover/html/index.html`. `koverVerify` fails the build if line coverage drops
-below 80 % or branch coverage below 50 %. Current coverage is **91.5 % of lines** and **67.7 % of branches**.
+below 80 % or branch coverage below 50 %. Current coverage is **92.1 % of lines** and **68.7 % of branches**.
 
 ## Tests
 
@@ -400,16 +425,18 @@ appearance presets with opacity composition, and the diagnostic environment and 
 
 Pure tests cover the scope detector, fold visibility, editor-kind filtering, soft-wrap path segmentation and guide
 geometry without starting the IDE. A bundle test checks English/Spanish key parity, placeholders and non-blank values.
-The suite currently has **240 tests** (142 platform/integration, 93 pure and 5 resource tests). Large-file benchmarks live
-in a separate `performanceTest` source set with **3 tests**:
+The semantic suite covers Java PSI selection and classification, cache invalidation, method/class/semantic-sibling
+navigation, cooperative cancellation and a 300-method stress fixture. The suite currently has **261 tests**
+(160 platform/integration, 93 pure and 8 resource tests). Large-file benchmarks live in a separate `performanceTest`
+source set with **4 tests**:
 
 ```bash
 ./gradlew performanceTest
 ```
 
-They resolve 100 000-line Kotlin and Python fixtures under a 3 s ceiling; the current baseline is about **150 ms for the
-Kotlin fixture and 70 ms for the Python fixture** on a development Mac. Keeping them out of `./gradlew test` keeps the
-regular suite fast and deterministic.
+They resolve 100 000-line Kotlin and Python fixtures and a five-level enclosing-guide chain under a 3 s ceiling; the
+release-candidate run took **123–364 ms for the large-file fixtures, 102 ms for the nested chain and 237 ms for index
+reuse** on a development Mac. Keeping them out of `./gradlew test` keeps the regular suite fast and deterministic.
 
 ## CI and quality
 
@@ -437,16 +464,21 @@ src/main/kotlin/
 ├── FeatureRegistry.kt                         Feature creation, isolation and lifecycle
 ├── ActiveScopeFeature.kt                      The current-scope guide as the first feature
 ├── ScopeHighlightFeature.kt                   Optional background over the current scope
-├── ScopeNavigation.kt                         Scope resolution for navigation targets
-├── ScopeNavigationActions.kt                  Move to start/end/parent/sibling actions
+├── ScopeNavigation.kt                         Scope resolution for textual navigation targets
+├── ScopeNavigationActions.kt                  Move to start/end/parent/sibling/child actions
+├── SemanticScopeNavigation.kt                 Method, class and semantic-sibling resolution
+├── SemanticScopeNavigationActions.kt          Semantic navigation actions
 ├── CurrentScopeIndentGuideController.kt       Per-editor state, lifecycle and guide updates
 ├── ActiveIndentGuideRenderer.kt               Highlighter renderer and rounded path geometry
 ├── ScopeAnalysis.kt                           Detector and bracket index for one document snapshot
 ├── ScopeAnalysisCache.kt                      Per-editor cache shared by every feature
+├── ScopeProviderRegistry.kt                   Optional provider selection and textual fallback
+├── JavaScopeProvider.kt                       Optional Java PSI provider and semantic hierarchy
 ├── SemanticScope.kt                           Semantic scope model and provider contract
 ├── TextualScopeProvider.kt                    Textual adapter over the existing detector
 ├── BracketScanner.kt                          Language-aware bracket scanner and plain-text fallback
 ├── TextBracketIndex.kt                        One-pass lexical and bracket index for the fallback
+├── Cancellation.kt                            Cooperative cancellation for long scans
 ├── ScopeDetector.kt                           Pure scope resolution, line map and guide model
 ├── GuideRobustness.kt                         Fold, editor-kind and soft-wrap visibility helpers
 ├── GuideDiagnostics.kt                         Pure checks behind the “why is the guide hidden” dialog
@@ -463,6 +495,7 @@ src/main/kotlin/
 src/main/resources/
 ├── META-INF/
 │   ├── plugin.xml                             Plugin registration
+│   ├── zencode-java.xml                       Optional Java provider descriptor
 │   ├── pluginIcon.svg                         Plugin icon (light theme)
 │   └── pluginIcon_dark.svg                    Plugin icon (dark theme)
 └── messages/
@@ -492,11 +525,16 @@ src/test/kotlin/com/access/
 ├── ScopeNavigationTest.kt                     Navigation targets, siblings, folds and carets
 ├── ScopeAnalysisCacheTest.kt                  Shared analysis reuse and invalidation
 ├── SemanticScopeTest.kt                       Semantic model, provider contract and textual adapter
+├── JavaScopeProviderTest.kt                   Java PSI selection, classification and cache
+├── SemanticScopeNavigationTest.kt             Semantic navigation, UI enablement and siblings
+├── SemanticScopeStressTest.kt                 300-method navigation and cache stress
+├── KotlinPsiSpikeTest.kt                      Kotlin PSI runtime spike
+├── CancellationTest.kt                        Lexical and detector cancellation
 ├── TextualScopeProviderCharacterizationTest.kt Provider vs. detector characterization
 └── IndentScopeBundleTest.kt                   English/Spanish resource tests
 
 src/performanceTest/kotlin/com/access/
-└── ScopePerformanceTest.kt                    Index-reuse and large-file benchmarks
+└── ScopePerformanceTest.kt                    Index-reuse, nested-guide and large-file benchmarks
 ```
 
 ## Support and links

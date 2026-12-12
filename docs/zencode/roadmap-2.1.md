@@ -7,10 +7,11 @@
 **Referencias:** [Visión](vision.md) · [Auditoría](audit.md) · [Plan 2.0](plan.md) ·
 [ADR 0001](../adr/0001-zencode-identity.md) · [ADR 0002](../adr/0002-editor-feature-architecture.md) ·
 [ADR 0003](../adr/0003-psi-language-strategy.md) · [Rendimiento](../performance.md) ·
-[Compatibilidad](../compatibility.md) · [Release 2.0.0](release-2.0.0.md)
+[Compatibilidad](../compatibility.md) · [Release 2.0.0](release-2.0.0.md) · [Release 2.1.0 RC](release-2.1.0.md)
 
 > Documento interno de planificación. No es documentación pública, no promete fechas y no autoriza a implementar las
-> funcionalidades descritas. El README y el CHANGELOG siguen describiendo solo lo publicado.
+> funcionalidades descritas. El README y el CHANGELOG describen la release candidate 2.1.0 preparada localmente; la
+> ficha pública sigue mostrando 2.0.0 hasta que el mantenedor publique la nueva versión.
 
 ## 1. Decisión propuesta
 
@@ -43,7 +44,7 @@ Las tablas usan `2.1` para referirse a la serie completa.
 
 Correcciones respecto al documento de planificación externo:
 
-- La cobertura 91,5/67,7 era la línea base anterior; la última medición es 91,7/67,8.
+- La cobertura 91,5/67,7 era la línea base anterior; la última medición de la RC es 92,1/68,7.
 - Hay **siete** IDs estables, no seis; el diagnóstico también es una acción pública.
 - ZC-05 no es «parcial»: la navegación textual está disponible desde 2.0.0; lo pendiente es su extensión semántica.
 - ZC-13 a ZC-23 no existen en [vision.md](vision.md); solo están definidos ZC-01 a ZC-12. Se incorporan aquí como
@@ -214,6 +215,7 @@ su descripción, no fallar en silencio.
 - [x] Navegación a método, clase y hermanos semánticos, con acciones deshabilitadas sin PSI.
 - [x] ADR 0006 con la semántica de navegación y el fallback textual.
 - [x] Caché invalidada por documento/PSI, cancelación cooperativa, 4 benchmarks y prueba de estrés de 300 métodos.
+- [x] Documentación, changelog, README bilingüe, matriz de compatibilidad y release candidate 2.1.0.
 
 | ID | Tarea | Entrega |
 | --- | --- | --- |
@@ -226,14 +228,16 @@ su descripción, no fallar en silencio.
 | ZC-2107 | Primer proveedor PSI opcional y selección por lenguaje. | 2.1.x |
 | ZC-2108 | Navegación a método, clase y hermanos semánticos. | 2.1.x (completado) |
 | ZC-2109 | Caché, cancelación, benchmarks y pruebas de estrés. | 2.1.x (completado) |
-| ZC-2110 | Documentación, compatibilidad y release candidate 2.1. | 2.1.x |
+| ZC-2110 | Documentación, compatibilidad y release candidate 2.1. | 2.1.x (completado) |
 
-**Estado:** ZC-2101–ZC-2109 completados (2026-12-10/11). Inventario en
+**Estado:** ZC-2101–ZC-2110 completados (2026-12-10/11); release candidate `2.1.0` preparada localmente.
+Inventario en
 [zc-2101-inventory.md](zc-2101-inventory.md); contrato en [ADR 0004](../adr/0004-semantic-scope-contract.md); spike en
 [zc-2106-psi-spike.md](zc-2106-psi-spike.md); proveedor Java en [ADR 0005](../adr/0005-java-psi-provider.md);
 navegación semántica en [ADR 0006](../adr/0006-semantic-navigation.md); caché/cancelación en
-[zc-2109-cache-cancellation.md](zc-2109-cache-cancellation.md). Decisión: Java PSI GO, Kotlin runtime verificado con
-proveedor pendiente. Siguiente: ZC-2110, documentación, compatibilidad y release candidate 2.1.
+[zc-2109-cache-cancellation.md](zc-2109-cache-cancellation.md); release candidate en
+[release-2.1.0.md](release-2.1.0.md). Decisión: Java PSI GO, Kotlin runtime verificado con proveedor pendiente.
+Siguiente: publicación de 2.1.0 por el mantenedor y arranque de 2.2.
 
 ## 6. Después de 2.1
 
@@ -308,9 +312,9 @@ hay una ventaja clara frente al IDE o una API pública segura, se descartan y se
 1. ~~Aprobar esta propuesta~~ (aprobada el 2026-12-10).
 2. Corregir los mappings IdeaVim en los README (hecho) y probarlos en un sandbox.
 3. Reejecutar el baseline tras 2.0.0.
-4. ZC-2101–2109 completados; abrir ZC-2110 (documentación, compatibilidad y release candidate 2.1).
-5. Usar ADR 0005/0006 y el informe ZC-2109 como base; Kotlin ya tiene runtime verificado, pero su proveedor de producción
-   sigue pendiente.
+4. ZC-2101–2110 completados; release candidate 2.1.0 preparada localmente, pendiente de publicación por el mantenedor.
+5. Usar ADR 0005/0006 y los informes ZC-2109/2110 como base; Kotlin ya tiene runtime verificado, pero su proveedor de
+   producción sigue pendiente.
 6. No iniciar Method Focus, IdeaVim nivel 2/3 ni edición semántica antes de la puerta correspondiente.
 
 ## Apéndice — Diferencias con el plan anterior

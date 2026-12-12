@@ -57,13 +57,14 @@ La ejecución del 2026-12-11 dejó:
 
 | Benchmark | Tiempo | Límite |
 | --- | ---: | ---: |
-| `textBracketIndexIsReusedForRepeatedQueries` | 97 ms | Sin reescaneo tras la primera consulta |
-| `largeTextFileGuideIsResolvedCorrectly` | 121 ms | 3 000 ms |
-| `largeIndentationOnlyScopeIsBoundedAndCorrect` | 69 ms | 3 000 ms |
-| `largeNestedGuideChainIsResolved` | 69 ms | 3 000 ms |
+| `textBracketIndexIsReusedForRepeatedQueries` | 237 ms | Sin reescaneo tras la primera consulta |
+| `largeTextFileGuideIsResolvedCorrectly` | 364 ms | 3 000 ms |
+| `largeIndentationOnlyScopeIsBoundedAndCorrect` | 123 ms | 3 000 ms |
+| `largeNestedGuideChainIsResolved` | 102 ms | 3 000 ms |
 
-No hay regresión de orden de magnitud. El benchmark nuevo cubre la ruta de ancestros que usa el diagnóstico y la guía de
-ámbitos contenedores.
+Son los valores de la ejecución de release candidate; una ejecución caliente previa dio 97/121/69/69 ms. No hay
+regresión de orden de magnitud. El benchmark nuevo cubre la ruta de ancestros que usa el diagnóstico y la guía de ámbitos
+contenedores.
 
 ## 5. Pruebas de estrés
 

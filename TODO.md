@@ -1,8 +1,8 @@
 # TODO — ZenCode
 
-Seguimiento de **ZenCode 2.0.0** y de la evolución a 2.1+.
+Seguimiento de **ZenCode 2.0.0** y de la release candidate **2.1.0**.
 
-- **Fecha de revisión:** 2026-12-10
+- **Fecha de revisión:** 2026-12-11
 - **Última actualización:** 2026-12-11
 - **Commit de release 2.0.0:** `628d821`
 - **Estado de Marketplace:** 2.0.0 publicada y en revisión (2026-12-10); 1.5.0 es la versión anterior.
@@ -10,6 +10,19 @@ Seguimiento de **ZenCode 2.0.0** y de la evolución a 2.1+.
 - **SHA-256 firmado:** consultar la GitHub Release; no se registra aquí hasta verificarlo.
 - **Firma:** `signPlugin` + `verifyPluginSignature` en el workflow de release.
 - **Histórico 1.5.0:** commit `eac564d`, `IndentScope-1.5.0-signed.zip`, SHA-256 `205d6e906c4268df734751e9d1384e446e1ed9368b9c06a236b01185165c1f5f`.
+- **Release candidate 2.1.0:** preparada localmente (2026-12-11); `ZenCode-2.1.0.zip`, SHA-256
+  `dc9cd937b8447d5abe55003e5091194fad2564e6873717440165ffd280879446`; sin tag ni publicación.
+- **Documento de RC:** [release-2.1.0.md](docs/zencode/release-2.1.0.md).
+
+## ZenCode 2.1.0 (release candidate)
+
+- [x] ZC-2101–ZC-2109: motor semántico, Java PSI, navegación, caché/cancelación y estrés.
+- [x] ZC-2110: documentación, changelog, README, matriz de compatibilidad y release candidate 2.1.
+- [x] Versión `2.1.0` en `gradle.properties` y ZIP local generado.
+- [x] 261 tests, 4 benchmarks, cobertura 92,1 % líneas / 68,7 % ramas y verifier 5/5.
+- [x] Instancia limpia con Java PSI exacto y PyCharm Community sin Java con fallback textual.
+- [ ] Publicar 2.1.0: push de `main`, tag `v2.1.0`, firma y Marketplace (mantenedor).
+- [ ] Probar la actualización real desde 2.0.0 en una instancia limpia.
 
 ## ZenCode 2.0.0 (publicada; en revisión)
 
@@ -46,7 +59,7 @@ Seguimiento de **ZenCode 2.0.0** y de la evolución a 2.1+.
 - [x] ZC-2108: navegación a método, clase y hermanos semánticos con Java PSI y fallback textual (2026-12-11).
 - [x] Probar el artefacto en un IDE real sin el plugin Java: PyCharm Community 2025.2.6.3, fallback textual (2026-12-11).
 - [x] ZC-2109: caché, cancelación, 4 benchmarks y prueba de estrés de 300 métodos (2026-12-11).
-- [ ] ZC-2110: documentación, compatibilidad y release candidate 2.1.
+- [x] ZC-2110: documentación, compatibilidad y release candidate 2.1 (2026-12-11).
 - [ ] Corregir y probar los mappings IdeaVim en `main`.
 
 ## Convenciones

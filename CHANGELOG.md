@@ -2,6 +2,47 @@
 
 # ZenCode Changelog
 
+## [2.1.0] - 2026-12-11
+
+### Added
+
+- **Semantic scope engine** with a language-neutral `SemanticScope` / `ScopeProvider` contract, a textual adapter and
+  `Move to Child Scope`. The existing guide, Scope Highlight and settings keep their behavior.
+- Optional **Java PSI provider** for exact class, method, constructor, lambda, control-flow and block scopes. It is
+  loaded only when the Java plugin is available, exposes semantic children/siblings and falls back to the textual
+  provider when PSI is unavailable or the document is not committed.
+- Semantic navigation actions for Java files: **Move to Enclosing Method**, **Previous/Next Method**, **Move to
+  Enclosing Class** and **Previous/Next Semantic Sibling**. They use stable `ZenCode.*` IDs, have no default shortcuts and
+  are disabled without Java PSI.
+- Diagnostics now show the effective provider, quality and capabilities, including when the textual fallback is active.
+- Cooperative cancellation for long lexical and detector scans. Cancellation no longer restores native guides, opens a
+  diagnostic error or publishes a partial analysis to the cache.
+- Java PSI cache invalidation with `PsiModificationTracker`, a nested-enclosing-guide benchmark and a 300-method stress
+  fixture.
+
+### Changed
+
+- Scope navigation now exposes twelve actions: the six textual actions (including child) and six semantic actions for
+  Java PSI.
+- Action localization uses the platform’s `action.<action-id>.text` / `.description` keys, so Find Action and Keymap show
+  translated labels instead of raw keys.
+- The scope analysis cache keeps document, file and PSI invalidation, and no longer caches an analysis whose creation was
+  cancelled.
+- Performance coverage now includes four benchmarks; the new nested-guide benchmark stays well below the 3 s ceiling.
+
+### Fixed
+
+- Action labels no longer display `%action.*` placeholders in the IDE on clean installations.
+- `ProcessCanceledException` is propagated through editor features, the guide controller, diagnostics and the bracket
+  scanner instead of being reported as a feature failure.
+
+### Notes
+
+- Kotlin PSI was verified at runtime (`KtFile`, `KtClass`, `KtNamedFunction`, `KtIfExpression`, modification tracker), but
+  a Kotlin provider is not included in 2.1.0; Kotlin keeps the textual provider.
+- The plugin ID, storage files, action IDs and `sinceBuild=252` are unchanged. Java PSI is an optional dependency and the
+  plugin still starts in IDE distributions without Java.
+
 ## [2.0.0] - 2026-12-10
 
 ### Added

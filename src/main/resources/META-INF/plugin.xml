@@ -29,9 +29,11 @@
         console/diff/preview editors and the guide color in <b>Settings → Editor → ZenCode</b>. The color is theme-aware
         and can also be changed in <b>Settings → Editor → Color Scheme → ZenCode</b>. Enclosing-scope guides are
         optional and dim each parent level, scope changes can fade over 150 ms, and an optional <b>Scope Highlight</b>
-        tints the scope that contains the caret with the guide color at a configurable opacity. Scope navigation actions
-        for the start, end, parent and previous/next sibling are available from Find Action and Keymap with stable
-        <code>ZenCode.*</code> IDs and no default shortcuts. Global settings can be overridden in
+        tints the scope that contains the caret with the guide color at a configurable opacity. Scope navigation includes start,
+        end, parent, previous/next sibling and child, available from Find Action and Keymap with stable
+        <code>ZenCode.*</code> IDs and no default shortcuts. In Java files with the Java plugin, optional PSI navigation
+        also reaches the enclosing method/class, the previous/next method and the previous/next semantic sibling; those
+        actions are disabled without Java PSI. Global settings can be overridden in
         <b>Settings → Editor → ZenCode (Project)</b> with inheritance enabled by default. If the guide is hidden,
         <b>Tools → Why Is the ZenCode Guide Not Shown?</b> lists the setting or editor state that is preventing it and
         offers a copyable report. ZenCode keeps the IndentScope plugin ID, settings, storage and action IDs, so existing
@@ -44,9 +46,11 @@
         Configura los tipos de ámbito, los preajustes de apariencia, la opacidad, el grosor, el radio, los editores
         auxiliares y el color en <b>Ajustes → Editor → ZenCode</b>. Las guías de ámbitos contenedores son
         opcionales y atenúan cada nivel padre, los cambios de ámbito pueden fundirse en 150 ms, un <b>resaltado del ámbito</b>
-        opcional tiñe el ámbito que contiene el cursor con el color de la guía. Las acciones para ir al inicio, al final,
-        al ámbito padre y al hermano anterior/siguiente están en Buscar acción y Keymap, con IDs <code>ZenCode.*</code>
-        estables y sin atajos predeterminados. La configuración global
+        opcional tiñe el ámbito que contiene el cursor con el color de la guía. La navegación incluye inicio, final, padre,
+        hermano anterior/siguiente e hijo, disponible en Buscar acción y Keymap con IDs <code>ZenCode.*</code> estables y
+        sin atajos predeterminados. En archivos Java con el plugin Java, la navegación PSI opcional también alcanza el
+        método/clase contenedor, el método anterior/siguiente y el hermano semántico anterior/siguiente; esas acciones se
+        deshabilitan sin Java PSI. La configuración global
         se puede sustituir en <b>Ajustes → Editor → ZenCode (proyecto)</b>, con la herencia activada por
         defecto. Si la guía no aparece, <b>Herramientas → ¿Por qué no se muestra la guía de ZenCode?</b> indica el
         ajuste o estado del editor que lo impide y ofrece un informe copiable. Interfaz disponible en inglés y español.

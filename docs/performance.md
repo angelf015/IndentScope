@@ -67,11 +67,12 @@ La ejecución completa dio:
 
 | Benchmark | Tiempo | Límite |
 | --- | ---: | ---: |
-| `textBracketIndexIsReusedForRepeatedQueries` | 97 ms | Sin reescaneo tras la primera consulta |
-| `largeTextFileGuideIsResolvedCorrectly` | 121 ms | 3 000 ms |
-| `largeIndentationOnlyScopeIsBoundedAndCorrect` | 69 ms | 3 000 ms |
-| `largeNestedGuideChainIsResolved` | 69 ms | 3 000 ms |
+| `textBracketIndexIsReusedForRepeatedQueries` | 237 ms | Sin reescaneo tras la primera consulta |
+| `largeTextFileGuideIsResolvedCorrectly` | 364 ms | 3 000 ms |
+| `largeIndentationOnlyScopeIsBoundedAndCorrect` | 123 ms | 3 000 ms |
+| `largeNestedGuideChainIsResolved` | 102 ms | 3 000 ms |
 
+Son los valores de la ejecución de release candidate del 2026-12-11; una ejecución caliente previa dio 97/121/69/69 ms.
 No hay regresión de orden de magnitud. El benchmark nuevo cubre la cadena de ancestros que usan la guía de ámbitos
 contenedores y el diagnóstico.
 

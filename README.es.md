@@ -91,8 +91,10 @@ personalizada está activa.
 - Configuración opcional por proyecto con herencia de la configuración global.
 - Color de la guía adaptado al tema y personalizable por esquema de colores.
 - Widget en la barra de estado para activar o desactivar la guía rápidamente.
-- Acciones de navegación del ámbito (inicio, final, padre, hermano anterior/siguiente) en **Buscar acción** y Keymap,
-  con IDs `ZenCode.*` estables y sin atajos predeterminados.
+- Acciones de navegación del ámbito en **Buscar acción** y Keymap, con IDs `ZenCode.*` estables y sin atajos
+  predeterminados: inicio, final, padre, hermano anterior/siguiente e hijo. En archivos Java con el plugin Java, la
+  navegación PSI opcional también alcanza el método/clase contenedor, el método anterior/siguiente y el hermano
+  semántico anterior/siguiente.
 - Diagnóstico integrado en **Herramientas → ¿Por qué no se muestra la guía de ZenCode?** que enumera las
   comprobaciones de ajustes, tipo de editor, ámbito, pliegues y herencia del proyecto, con un informe copiable para
   las incidencias.
@@ -237,8 +239,13 @@ automáticamente el idioma del IDE. La documentación completa en inglés está 
 
 ## Navegación del ámbito
 
-El plugin expone cinco acciones de navegación. Están disponibles en **Buscar acción** y en **Ajustes → Keymap**; no se
+El plugin expone doce acciones de navegación. Están disponibles en **Buscar acción** y en **Ajustes → Keymap**; no se
 asigna ningún atajo predeterminado para evitar conflictos con los keymaps existentes.
+
+### Navegación textual
+
+Estas acciones usan el mismo detector que la guía, respetan los tipos de ámbito activados y funcionan en cualquier editor
+admitido:
 
 | Acción | ID de acción | Qué hace |
 | --- | --- | --- |
@@ -247,9 +254,24 @@ asigna ningún atajo predeterminado para evitar conflictos con los keymaps exist
 | Ir al ámbito padre | `ZenCode.MoveToParentScope` | Mueve el cursor al inicio del ámbito contenedor. |
 | Ir al ámbito hermano anterior | `ZenCode.MoveToPreviousSiblingScope` | Mueve el cursor al ámbito anterior con la misma indentación. |
 | Ir al ámbito hermano siguiente | `ZenCode.MoveToNextSiblingScope` | Mueve el cursor al siguiente ámbito con la misma indentación. |
+| Ir al ámbito hijo | `ZenCode.MoveToChildScope` | Mueve el cursor al primer ámbito hijo directo. |
 
-La navegación usa el mismo detector textual que la guía, respeta los tipos de ámbito activados y mueve solo el cursor
-primario. La navegación por métodos queda aplazada a los proveedores PSI opcionales previstos para 2.1.0.
+### Navegación semántica (Java PSI)
+
+Cuando el plugin Java está disponible, seis acciones adicionales usan Java PSI para obtener rangos y jerarquía exactos:
+
+| Acción | ID de acción | Qué hace |
+| --- | --- | --- |
+| Ir al método contenedor | `ZenCode.MoveToEnclosingMethod` | Mueve el cursor a la declaración del método o constructor que lo contiene. |
+| Ir al método anterior | `ZenCode.MoveToPreviousMethod` | Mueve el cursor al método o constructor anterior de la clase contenedora. |
+| Ir al método siguiente | `ZenCode.MoveToNextMethod` | Mueve el cursor al método o constructor siguiente de la clase contenedora. |
+| Ir a la clase contenedora | `ZenCode.MoveToEnclosingClass` | Mueve el cursor a la declaración de la clase contenedora más cercana. |
+| Ir al hermano semántico anterior | `ZenCode.MoveToPreviousSemanticSibling` | Mueve el cursor al ámbito hermano semántico anterior bajo el mismo padre. |
+| Ir al hermano semántico siguiente | `ZenCode.MoveToNextSemanticSibling` | Mueve el cursor al ámbito hermano semántico siguiente bajo el mismo padre. |
+
+Sin Java PSI (incluidos los archivos Kotlin y los IDE sin el plugin Java), estas seis acciones se deshabilitan; las
+acciones textuales siguen disponibles. Kotlin PSI se ha verificado en runtime, pero Kotlin sigue usando navegación
+textual hasta que exista un proveedor Kotlin. Toda la navegación mueve solo el cursor primario.
 
 ## IdeaVim
 
@@ -264,6 +286,7 @@ nmap <leader>ig <Action>(IndentScope.ToggleGuide)
 nmap <leader>zs <Action>(ZenCode.MoveToScopeStart)
 nmap <leader>ze <Action>(ZenCode.MoveToScopeEnd)
 nmap <leader>zp <Action>(ZenCode.MoveToParentScope)
+nmap <leader>zc <Action>(ZenCode.MoveToChildScope)
 ```
 
 El ID de la acción de diagnóstico también es estable: `IndentScope.DiagnoseGuide`.
@@ -288,6 +311,8 @@ Comandos útiles durante la configuración:
 - IntelliJ Platform 2025.2+ (build 252+), incluidas 2025.3 y 2026.x.
 - El plugin no depende de ningún plugin de lenguaje concreto. Solo usa API de IntelliJ Platform, por lo que no está atado
   a IntelliJ IDEA.
+- Java PSI es opcional. La navegación semántica de Java solo está disponible con el plugin Java; la guía, el resaltado
+  del ámbito y la navegación textual funcionan sin él. Kotlin usa actualmente navegación textual.
 
 | IDE | Estado |
 | --- | --- |
@@ -296,7 +321,8 @@ Comandos útiles durante la configuración:
 | IntelliJ IDEA 2026.1.5 (IU-261) | Verificado con `verifyPlugin`. |
 | IntelliJ IDEA 2026.2.3 (IU-262) | Verificado con `verifyPlugin`. |
 | Android Studio 2026.2.1.8 | Verificado de forma opcional con `verifyPlugin -PverifyAndroidStudio`. |
-| PyCharm, WebStorm, Rider, GoLand, PhpStorm | No probados individualmente. Comparten las mismas API de plataforma, así que se espera que funcionen; cualquier incompatibilidad se puede reportar en el issue tracker. |
+| PyCharm Community 2025.2.6.3 (PC-252) | Verificado manualmente sin el plugin Java: el plugin carga y cae a navegación textual. |
+| WebStorm, Rider, GoLand, PhpStorm | No probados individualmente. Comparten las mismas API de plataforma, así que se espera que funcionen; cualquier incompatibilidad se puede reportar en el issue tracker. |
 
 El verificador incluye siempre la compilación más antigua admitida (2025.2) y el objetivo más reciente. Ejecuta la misma
 matriz antes de cada release.
@@ -314,6 +340,8 @@ matriz antes de cada release.
 - La detección de ámbitos usa el emparejador de llaves del lenguaje cuando está disponible. Para texto plano y lenguajes
   sin emparejador, un analizador léxico de respaldo cubre las sintaxis habituales de cadenas y comentarios, pero puede no
   reconocer sintaxis exóticas.
+- La navegación semántica de Java requiere el plugin Java. Kotlin sigue usando navegación textual hasta que exista un
+  proveedor Kotlin.
 - Los editores de consola, de diferencias y de vista previa son opcionales y están desactivados por defecto.
 - El plugin declara `require-restart="true"`, por lo que instalarlo, actualizarlo o desinstalarlo requiere reiniciar el
   IDE.
@@ -388,8 +416,8 @@ Para generar el informe de cobertura:
 ```
 
 El informe HTML se escribe en `build/reports/kover/html/index.html`. `koverVerify` hace fallar la compilación si la
-cobertura de líneas baja del 80 % o la de ramas del 50 %. La cobertura actual es del **91,5 % de líneas** y el
-**67,7 % de ramas**.
+cobertura de líneas baja del 80 % o la de ramas del 50 %. La cobertura actual es del **92,1 % de líneas** y el
+**68,7 % de ramas**.
 
 ## Pruebas
 
@@ -414,17 +442,19 @@ entorno y el informe del diagnóstico.
 
 Las pruebas puras cubren el detector de ámbitos, la visibilidad de pliegues, el filtrado por tipo de editor, la
 segmentación de rutas con ajuste de línea y la geometría de la guía sin arrancar el IDE. Una prueba de recursos comprueba
-la paridad de claves, los marcadores y la ausencia de valores vacíos en inglés y español. El conjunto tiene actualmente
-**240 pruebas** (142 de plataforma/integración, 93 puras y 5 de recursos). Los benchmarks de archivos grandes viven en un
-source set separado, `performanceTest`, con **3 pruebas**:
+la paridad de claves, los marcadores y la ausencia de valores vacíos en inglés y español. El conjunto semántico cubre la selección y clasificación de Java PSI, la invalidación de caché, la navegación a
+método/clase/hermano semántico, la cancelación cooperativa y un fixture de estrés de 300 métodos. El conjunto tiene
+actualmente **261 pruebas** (160 de plataforma/integración, 93 puras y 8 de recursos). Los benchmarks de archivos
+grandes viven en un source set separado, `performanceTest`, con **4 pruebas**:
 
 ```bash
 ./gradlew performanceTest
 ```
 
-Resuelven fixtures de 100 000 líneas en Kotlin y Python bajo un límite de 3 s; el resultado base actual es de unos
-**150 ms para Kotlin y 70 ms para Python** en un Mac de desarrollo. Mantenerlos fuera de `./gradlew test` deja la suite
-normal rápida y determinista.
+Resuelven fixtures de 100 000 líneas en Kotlin y Python y una cadena de cinco ámbitos contenedores bajo un límite de
+3 s; la ejecución del release candidate tardó **123–364 ms en los archivos grandes, 102 ms en la cadena anidada y 237 ms
+en la reutilización del índice** en un Mac de desarrollo. Mantenerlos fuera de `./gradlew test` deja la suite normal
+rápida y determinista.
 
 ## CI y calidad
 
@@ -452,16 +482,21 @@ src/main/kotlin/
 ├── FeatureRegistry.kt                         Creación, aislamiento y ciclo de vida de features
 ├── ActiveScopeFeature.kt                      La guía actual como primera feature
 ├── ScopeHighlightFeature.kt                   Fondo opcional sobre el ámbito actual
-├── ScopeNavigation.kt                         Resolución de destinos de navegación
-├── ScopeNavigationActions.kt                  Acciones inicio/final/padre/hermanos
+├── ScopeNavigation.kt                         Resolución de destinos de navegación textual
+├── ScopeNavigationActions.kt                  Acciones inicio/final/padre/hermanos/hijo
+├── SemanticScopeNavigation.kt                 Resolución de método, clase y hermanos semánticos
+├── SemanticScopeNavigationActions.kt          Acciones de navegación semántica
 ├── CurrentScopeIndentGuideController.kt       Estado por editor, ciclo de vida y actualizaciones
 ├── ActiveIndentGuideRenderer.kt               Renderer del resaltador y geometría redondeada
 ├── ScopeAnalysis.kt                           Detector e índice de corchetes de una instantánea
 ├── ScopeAnalysisCache.kt                      Caché por editor compartida entre features
+├── ScopeProviderRegistry.kt                   Selección de proveedor y fallback textual
+├── JavaScopeProvider.kt                       Proveedor Java PSI opcional y jerarquía semántica
 ├── SemanticScope.kt                           Modelo semántico y contrato de proveedor
 ├── TextualScopeProvider.kt                    Adaptador textual sobre el detector existente
 ├── BracketScanner.kt                          Escáner de corchetes y fallback de texto plano
 ├── TextBracketIndex.kt                        Índice léxico y de corchetes en una pasada
+├── Cancellation.kt                            Cancelación cooperativa para escaneos largos
 ├── ScopeDetector.kt                           Resolución pura de ámbitos, mapa de líneas y modelo de guía
 ├── GuideRobustness.kt                         Ayudas de visibilidad para pliegues, editores y ajuste de línea
 ├── GuideDiagnostics.kt                         Comprobaciones puras del diálogo «por qué no se ve la guía»
@@ -478,6 +513,7 @@ src/main/kotlin/
 src/main/resources/
 ├── META-INF/
 │   ├── plugin.xml                             Registro del plugin
+│   ├── zencode-java.xml                       Descriptor opcional del proveedor Java
 │   ├── pluginIcon.svg                         Icono del plugin (tema claro)
 │   └── pluginIcon_dark.svg                    Icono del plugin (tema oscuro)
 └── messages/
@@ -507,11 +543,16 @@ src/test/kotlin/com/access/
 ├── ScopeNavigationTest.kt                     Destinos, hermanos, pliegues y cursores
 ├── ScopeAnalysisCacheTest.kt                  Reutilización e invalidación del análisis compartido
 ├── SemanticScopeTest.kt                       Modelo semántico, contrato y adaptador textual
+├── JavaScopeProviderTest.kt                   Selección, clasificación y caché de Java PSI
+├── SemanticScopeNavigationTest.kt             Navegación semántica, habilitación y hermanos
+├── SemanticScopeStressTest.kt                 Estrés de 300 métodos y caché
+├── KotlinPsiSpikeTest.kt                      Spike runtime de Kotlin PSI
+├── CancellationTest.kt                        Cancelación del índice y del detector
 ├── TextualScopeProviderCharacterizationTest.kt Caracterización proveedor vs. detector
 └── IndentScopeBundleTest.kt                   Pruebas de recursos en inglés y español
 
 src/performanceTest/kotlin/com/access/
-└── ScopePerformanceTest.kt                    Benchmarks de índice y archivos grandes
+└── ScopePerformanceTest.kt                    Benchmarks de índice, cadena anidada y archivos grandes
 ```
 
 ## Soporte y enlaces
