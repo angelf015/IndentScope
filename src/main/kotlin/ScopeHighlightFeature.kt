@@ -101,7 +101,7 @@ internal class ScopeHighlightFeature(
         // Disabled features must not wake the alarm on every caret or document event.
         if (!context.state().showScopeHighlight) return
         updateAlarm.cancelRequest(updateRequest)
-        updateAlarm.addRequest(updateRequest, UPDATE_DELAY_MS)
+        updateAlarm.addRequest(updateRequest, context.analysis.updateDelayMs(editor.document, UPDATE_DELAY_MS))
     }
 
     private fun updateHighlight() {

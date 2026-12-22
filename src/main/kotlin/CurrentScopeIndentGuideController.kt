@@ -205,6 +205,7 @@ internal class CurrentScopeIndentGuideController(
         // Fading guides reference line numbers from the previous snapshot; settle
         // them before the debounced update rebuilds the current scopes.
         finishAnimation()
+        followPaintedGuides()
         scheduleUpdate()
     }
 
@@ -226,13 +227,36 @@ internal class CurrentScopeIndentGuideController(
     }
 
     /**
+     * Keeps the painted guides on the lines they cover while the analysis waits for a
+     * typing pause. Each highlighter range moves with the edited text, so the current
+     * lines come from the range; the scope itself is recomputed by the debounced update.
+     */
+    private fun followPaintedGuides() {
+        if (paintedGuides.isEmpty() || editor.isDisposed) return
+        val state = settings.stateFor(project)
+        val document = editor.document
+        paintedGuides = paintedGuides.map { painted ->
+            if (!painted.highlighter.isValid) return@map painted
+            val anchorLine = document.getLineNumber(painted.highlighter.startOffset)
+            val endLine = document.getLineNumber(painted.highlighter.endOffset)
+            if (anchorLine == painted.guide.anchorLine && endLine == painted.guide.endLine) {
+                painted
+            } else {
+                painted.copy(guide = painted.guide.copy(anchorLine = anchorLine, endLine = endLine))
+                    .also { refreshRenderer(it, state, progress = 1f) }
+            }
+        }
+    }
+
+    /**
      * Coalesces bursts of caret/document events into a single recomputation, which
-     * keeps fast typing and rapid navigation cheap on large files.
+     * keeps fast typing and rapid navigation cheap on large files. A pending analysis
+     * rebuild waits longer on large documents (see [ScopeAnalysisCache.updateDelayMs]).
      */
     private fun scheduleUpdate() {
         if (!settings.isEnabled(project) || disposed || editor.isDisposed) return
         updateAlarm.cancelRequest(updateRequest)
-        updateAlarm.addRequest(updateRequest, UPDATE_DELAY_MS)
+        updateAlarm.addRequest(updateRequest, analysisCache.updateDelayMs(editor.document, UPDATE_DELAY_MS))
     }
 
     private fun updateHighlight() {

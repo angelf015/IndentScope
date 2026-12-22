@@ -17,8 +17,8 @@ import java.awt.geom.Path2D
  * highlighter can be reused while the scope range stays the same.
  */
 internal class ActiveIndentGuideRenderer(
-    private val anchorLine: Int,
-    private val endLine: Int,
+    internal val anchorLine: Int,
+    internal val endLine: Int,
     private val strokeWidth: Float,
     private val cornerRadius: Float,
     private val columnZero: Boolean,

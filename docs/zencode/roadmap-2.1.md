@@ -10,8 +10,8 @@
 [Compatibilidad](../compatibility.md) · [Release 2.0.0](release-2.0.0.md) · [Release 2.1.0 RC](release-2.1.0.md)
 
 > Documento interno de planificación. No es documentación pública, no promete fechas y no autoriza a implementar las
-> funcionalidades descritas. El README y el CHANGELOG describen la release candidate 2.1.0 preparada localmente; la
-> ficha pública sigue mostrando 2.0.0 hasta que el mantenedor publique la nueva versión.
+> funcionalidades descritas. El README y el CHANGELOG describen la release 2.1.0, publicada el 2026-12-11, y la 2.1.1
+> preparada localmente; la publicación de cada versión la ejecuta el mantenedor.
 
 ## 1. Decisión propuesta
 
@@ -230,14 +230,14 @@ su descripción, no fallar en silencio.
 | ZC-2109 | Caché, cancelación, benchmarks y pruebas de estrés. | 2.1.x (completado) |
 | ZC-2110 | Documentación, compatibilidad y release candidate 2.1. | 2.1.x (completado) |
 
-**Estado:** ZC-2101–ZC-2110 completados (2026-12-10/11); release candidate `2.1.0` preparada localmente.
+**Estado:** ZC-2101–ZC-2110 completados (2026-12-10/11); release `2.1.0` publicada el 2026-12-11; `2.1.1` preparada localmente (2026-12-21).
 Inventario en
 [zc-2101-inventory.md](zc-2101-inventory.md); contrato en [ADR 0004](../adr/0004-semantic-scope-contract.md); spike en
 [zc-2106-psi-spike.md](zc-2106-psi-spike.md); proveedor Java en [ADR 0005](../adr/0005-java-psi-provider.md);
 navegación semántica en [ADR 0006](../adr/0006-semantic-navigation.md); caché/cancelación en
-[zc-2109-cache-cancellation.md](zc-2109-cache-cancellation.md); release candidate en
+[zc-2109-cache-cancellation.md](zc-2109-cache-cancellation.md); release en
 [release-2.1.0.md](release-2.1.0.md). Decisión: Java PSI GO, Kotlin runtime verificado con proveedor pendiente.
-Siguiente: publicación de 2.1.0 por el mantenedor y arranque de 2.2.
+Siguiente: publicación de 2.1.1 por el mantenedor y arranque de 2.2.
 
 ## 6. Después de 2.1
 
@@ -312,7 +312,7 @@ hay una ventaja clara frente al IDE o una API pública segura, se descartan y se
 1. ~~Aprobar esta propuesta~~ (aprobada el 2026-12-10).
 2. Corregir los mappings IdeaVim en los README (hecho) y probarlos en un sandbox.
 3. Reejecutar el baseline tras 2.0.0.
-4. ZC-2101–2110 completados; release candidate 2.1.0 preparada localmente, pendiente de publicación por el mantenedor.
+4. ZC-2101–2110 completados; 2.1.0 publicada el 2026-12-11 y 2.1.1 preparada localmente.
 5. Usar ADR 0005/0006 y los informes ZC-2109/2110 como base; Kotlin ya tiene runtime verificado, pero su proveedor de
    producción sigue pendiente.
 6. No iniciar Method Focus, IdeaVim nivel 2/3 ni edición semántica antes de la puerta correspondiente.

@@ -91,6 +91,47 @@ trabajo en segundo plano ni escaneos por movimiento de caret: el coste solo apar
 La búsqueda de hermanos se limita a líneas con la misma indentación y con un posible token de apertura antes de
 consultar al detector.
 
+## 2.1.1 — archivos grandes (2026-12-21)
+
+Cambios de rendimiento: retardo adaptativo de la actualización cuando hay una reconstrucción pendiente (`rebuildDelayMs`),
+índice de brackets con arrays primitivos y búsqueda binaria, memo del escaneo hacia delante por snapshot en
+`ScopeDetector` y tres benchmarks nuevos (siete en total).
+
+**Sonda temporal, 100 000 líneas, mediana de 3 ejecuciones.** La sonda no forma parte del repositorio, así que estas cifras
+no se reproducen con `./gradlew performanceTest`. Los benchmarks fijan un límite de 3 s y, en los movimientos de caret,
+cuentan las búsquedas de línea en lugar de medir el reloj.
+
+| Ruta | Antes | Después |
+| --- | ---: | ---: |
+| Caret en un bloque Python de 100 000 líneas, cerca del inicio | 3,26 ms | 0,012 ms |
+| Caret en un bloque Python de 100 000 líneas, cerca del final | 6,42 ms | 2,90 ms |
+| Índice de brackets en Kotlin, primera construcción | 134,5 ms | 84,5 ms |
+| Índice de brackets en Kotlin, con la JVM caliente | 37,8 ms | 19,9 ms |
+| 200 carets en Kotlin | 1,42 ms | 1,43 ms |
+
+Kotlin no recorre hacia delante porque sus llaves dan el cierre exacto, así que su caso no cambia. El memo vive mientras dura
+el snapshot: una edición crea un análisis nuevo y por eso no ayuda al escribir. El retroceso desde el caret hasta la línea
+que abre el bloque no está memoizado y sigue siendo proporcional a la distancia.
+
+**Ejecución de validación** (`./gradlew test performanceTest koverVerify koverXmlReport ktlintCheck --rerun-tasks`,
+2026-12-21, Mac de desarrollo): 278 tests y 7 benchmarks sin fallos; cobertura de 92,5 % de líneas y 69,7 % de ramas.
+
+| Benchmark | Qué mide | Tiempo | Límite |
+| --- | --- | ---: | ---: |
+| `textBracketIndexIsReusedForRepeatedQueries` | Construcción del índice y 100 consultas repetidas | 176 ms | Sin relectura tras la primera consulta |
+| `largeTextFileGuideIsResolvedCorrectly` | Guía en un bloque Kotlin de 100 000 líneas | 135 ms | 3 000 ms |
+| `largeNestedGuideChainIsResolved` | Cadena de cinco ámbitos contenedores | 51 ms | 3 000 ms |
+| `largeIndentationOnlyScopeIsBoundedAndCorrect` | Guía en un bloque Python de 100 000 líneas | 19 ms | 3 000 ms |
+| `caretMovesInsideOneIndentationBlockWalkItOnce` | 50 movimientos de caret dentro de un bloque | 58 ms | Menos de 10 000 búsquedas de línea |
+| `caretSweepAcrossALargeIndentationBlockStaysBounded` | 200 carets repartidos por un bloque Python de 100 000 líneas | 599 ms | 3 000 ms |
+| `documentEditsRebuildTheAnalysisAndGuidesFollowTheText` | Cuatro reconstrucciones con bloques de 100 000 líneas | 82 ms | 3 000 ms |
+
+Los tiempos incluyen la construcción del fixture y varían entre ejecuciones. El barrido de 200 carets es el más lento porque
+cada caret vuelve hasta la apertura del bloque.
+
+Sin medir: `Document` real (la sonda usó `String`; el IDE pasa `document.charsSequence`), PSI y el coste de pintado
+(`softWrapCrossovers`). La validación en IDE sigue siendo manual según [validation.md](zencode/validation.md), §4, §7 y §8.
+
 ## Qué se conserva de 1.5.0
 
 - El índice de brackets se construye una vez por snapshot del documento y se reutiliza.
@@ -103,11 +144,11 @@ consultar al detector.
 
 | Área | Presupuesto |
 | --- | --- |
-| Movimiento de caret | Sin escaneo completo del documento; reutilizar `ScopeAnalysis`. |
-| Cambio de documento | Invalidar el análisis una vez; no una vez por feature. |
+| Movimiento de caret | Sin escaneo hacia delante repetido: el resultado se memoriza por snapshot y se reutiliza `ScopeAnalysis`. El retroceso hasta la apertura sigue siendo proporcional a la distancia (peor caso medido: 2,90 ms con 100 000 líneas). |
+| Cambio de documento | Invalidar el análisis una vez; no una vez por feature. Con reconstrucción pendiente, el retardo crece con el tamaño: 1 ms por cada 500 líneas, desde la base (20 ms la guía, 30 ms Scope Highlight) hasta 200 ms. |
 | Features nuevas | Solo se ejecutan si están activas y disponibles. |
 | PSI | Nunca en cada caret; cachear por `modificationStamp` y leer dentro de `ReadAction`. |
-| Benchmarks | Los 4 actuales deben seguir por debajo de 3 s; añadir uno si una feature introduce una ruta nueva. |
+| Benchmarks | Los 7 actuales deben seguir por debajo de 3 s; añadir uno si una feature introduce una ruta nueva. |
 | Suite normal | `./gradlew test` no debe incorporar benchmarks pesados. |
 
 ## Reglas de revisión

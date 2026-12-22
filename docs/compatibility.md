@@ -1,7 +1,7 @@
 # Compatibilidad — matriz y límites
 
 **Fecha:** 2026-12-11
-**Versión de referencia:** ZenCode 2.1.0 (release candidate)
+**Versión de referencia:** ZenCode 2.1.0 (publicada el 2026-12-11). La 2.1.1 no cambia `sinceBuild`; el workflow de release ejecuta el verifier antes de publicarla.
 **Plataforma mínima:** IntelliJ Platform 2025.2 (`sinceBuild=252`)
 **Dependencia base:** `com.intellij.modules.platform`
 **Dependencia opcional:** `com.intellij.modules.java` (solo para el proveedor Java PSI)
@@ -19,6 +19,19 @@
 
 No se reportaron usos de API interna ni deprecated en los informes del verifier. El verifier incluye siempre el build
 más antiguo soportado y el más reciente.
+
+## Cierre de 2.1.1 (preparada)
+
+La versión `2.1.1` (2026-12-21) mantiene el ID, `sinceBuild=252`, las dependencias y la superficie de acciones de 2.1.0.
+Solo cambia el rendimiento en archivos grandes, la caché/benchmarks y la documentación.
+
+- **278 tests**, 0 fallos (164 de plataforma, 106 puros y 8 de recursos).
+- **7 benchmarks** por debajo de 3 s (último rango: 19–599 ms).
+- Cobertura: 92,5 % de líneas y 69,7 % de ramas.
+- `verifyPlugin -PverifyAndroidStudio` para `com.access.IndentScope:2.1.1`: **5/5 compatible** (IC-252, IU-253, IU-261,
+  IU-262 y AI-262), sin APIs obsoletas ni defectos de configuración.
+- PyCharm Community 2025.2.6.3 sin Java se validó manualmente con `2.1.0`; `2.1.1` no cambia la carga opcional de Java ni la
+  superficie de acciones.
 
 ## Cierre de 2.1.0 RC
 

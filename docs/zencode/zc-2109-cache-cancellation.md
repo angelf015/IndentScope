@@ -29,8 +29,9 @@ Decisiones adicionales:
   otros archivos.
 - Un análisis cancelado no se publica en la caché. La fábrica se inyecta en el constructor para probar este caso sin
   depender del estado global de la plataforma.
-- El análisis sigue sin retener `PsiFile` ni `PsiElement`; el proveedor Java resuelve el archivo desde el `Document` en
-  cada consulta.
+- Ningún campo del análisis guarda `PsiElement` ni `PsiFile`: el proveedor Java y `BracketScanner` resuelven el archivo
+  desde el `Document` solo cuando lo necesitan (`codeConstructStart`), y el matcher guardado es independiente del
+  `PsiFile`. La prueba `testCachedAnalysisDoesNotRetainPsiElements` comprueba que no hay campos PSI en el análisis.
 - La caché se libera con el `EditorFeatureSet` del editor; las acciones usan una caché de una sola invocación cuando el
   editor no está registrado.
 

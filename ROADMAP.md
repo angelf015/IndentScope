@@ -44,7 +44,7 @@ the issue tracker.
   providers per language and are not part of 2.0.0. The next stage is under evaluation; no version or date is
   committed here.
 
-## 2.1.0 — Semantic Scope Engine (release candidate)
+## 2.1.0 — Semantic Scope Engine (released 2026-12-11)
 
 - Add a language-neutral semantic scope contract and textual provider while preserving the guide and Scope Highlight.
 - Add `Move to Child Scope` and show the effective provider, quality and fallback in the diagnostics dialog.

@@ -505,6 +505,48 @@ class IndentScopeControllerTest : IndentScopePlatformTestBase() {
         }
     }
 
+    fun testPaintedGuideFollowsLinesInsertedAboveBeforeTheUpdate() {
+        val editor = configureBlockEditor()
+        activate(editor)
+        try {
+            com.intellij.openapi.command.WriteCommandAction.runWriteCommandAction(project) {
+                editor.document.insertString(0, "\n\n")
+            }
+
+            val renderer = customGuide(editor)!!.customRenderer as ActiveIndentGuideRenderer
+            assertEquals("The painted guide must move with its scope", 3, renderer.anchorLine)
+            assertEquals(5, renderer.endLine)
+        } finally {
+            service.editorReleased(editor)
+        }
+    }
+
+    fun testTypingBurstOnLargeDocumentRebuildsOnceAfterThePause() {
+        IndentScopeSettings.getInstance().enabled = true
+        myFixture.configureByText("Example.txt", "line\n".repeat(100_000))
+        val editor = myFixture.editor as EditorEx
+        service.editorReleased(editor)
+        val cache = ScopeAnalysisCache(editor)
+        val controller = CurrentScopeIndentGuideController(editor, cache)
+        try {
+            controller.onSettingsChanged()
+            val builds = cache.analysisBuilds
+
+            repeat(5) {
+                com.intellij.openapi.command.WriteCommandAction.runWriteCommandAction(project) {
+                    editor.document.insertString(0, "x")
+                }
+                PlatformTestUtil.waitForAlarm(50)
+            }
+            assertEquals("Keystrokes closer than the rebuild delay must not rebuild", builds, cache.analysisBuilds)
+
+            PlatformTestUtil.waitForAlarm(400)
+            assertEquals("The pause rebuilds once for the whole burst", builds + 1, cache.analysisBuilds)
+        } finally {
+            controller.dispose()
+        }
+    }
+
     fun testReleasedEditorIsRemovedFromService() {
         myFixture.configureByText(
             "Example.txt",

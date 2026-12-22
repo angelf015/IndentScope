@@ -8,8 +8,11 @@ import java.util.BitSet
  * Scanning a fallback document from offset 0 on every query is expensive (the
  * previous implementation did it for every opener, closer and code-char lookup).
  * This index tokenizes the document once, records which characters are code and
- * stores every opening/closing bracket pair, so all later queries are O(line)
- * or O(1) instead of O(document).
+ * pairs every opening/closing bracket, so later queries are O(line) or
+ * O(log brackets) instead of O(document).
+ *
+ * Brackets live in primitive arrays rather than a boxed map: the build allocates no
+ * object per bracket, which matters because the index is rebuilt after edits.
  *
  * The index is built lazily by [TextBracketScanner] and then reused for every
  * guide update on the same document snapshot.
@@ -29,21 +32,36 @@ internal class TextBracketIndex(
      */
     private val significant = BitSet(chars.length)
 
-    /** Maps an opener offset to its closer offset and vice versa. */
-    private val pairs = HashMap<Int, Int>()
+    /** Offsets of the code brackets in document order. [partners] is aligned with it. */
+    private val bracketOffsets = IntList()
 
-    /** Offsets of openers that have not found a matching closer yet. */
-    private val openers = ArrayDeque<Int>()
+    /** Index into [bracketOffsets] of the partner of each bracket, or [NO_PARTNER]. */
+    private val partners = IntList()
+
+    /** Line comment tokens as an array, so the build loop does not allocate an iterator per character. */
+    private val lineCommentTokens: Array<String> = syntax.lineComments.toTypedArray()
+
+    /**
+     * ASCII characters that can begin a comment, string or bracket. Other ASCII characters
+     * are plain code and skip the token checks in the build loop.
+     */
+    private val tokenStarts = BooleanArray(ASCII_LIMIT).also { table ->
+        for (ch in "()[]{}\"'/@`") table[ch.code] = true
+        for (token in lineCommentTokens) {
+            val first = token.firstOrNull()
+            if (first != null && first.code < ASCII_LIMIT) table[first.code] = true
+        }
+    }
 
     init {
         build()
     }
 
     fun matchingCloser(openOffset: Int): Int? =
-        pairs[openOffset]?.takeIf { it > openOffset }
+        partnerOffset(openOffset)?.takeIf { it > openOffset }
 
     fun matchingOpener(closeOffset: Int): Int? =
-        pairs[closeOffset]?.takeIf { it < closeOffset }
+        partnerOffset(closeOffset)?.takeIf { it < closeOffset }
 
     /**
      * Last code opener on the line that has no closer on that same line.
@@ -57,7 +75,7 @@ internal class TextBracketIndex(
             if ((offset and CANCEL_MASK) == 0) cancellation.checkCanceled()
             val ch = chars[offset]
             if (ch == '(' || ch == '[' || ch == '{') {
-                val closeOffset = pairs[offset]
+                val closeOffset = partnerOffset(offset)
                 if (closeOffset == null || closeOffset >= end) {
                     result = BracketOpener(ch, offset)
                 }
@@ -104,7 +122,21 @@ internal class TextBracketIndex(
         return false
     }
 
+    private fun addBracket(offset: Int): Int {
+        partners.add(NO_PARTNER)
+        return bracketOffsets.add(offset)
+    }
+
+    /** Offset of the bracket paired with [offset], or null when it is unpaired or not a bracket. */
+    private fun partnerOffset(offset: Int): Int? {
+        val index = bracketOffsets.binarySearch(offset)
+        if (index < 0) return null
+        val partner = partners[index]
+        return if (partner == NO_PARTNER) null else bracketOffsets[partner]
+    }
+
     private fun build() {
+        val openers = IntList()
         var i = 0
         var lineComment: String? = null
         var blockDepth = 0
@@ -161,7 +193,14 @@ internal class TextBracketIndex(
                 continue
             }
 
-            val lineToken = syntax.lineComments.firstOrNull { matchesAt(i, length, it) }
+            if (ch.code < ASCII_LIMIT && !tokenStarts[ch.code]) {
+                code.set(i)
+                significant.set(i)
+                i++
+                continue
+            }
+
+            val lineToken = lineCommentTokens.firstOrNull { matchesAt(i, length, it) }
             if (lineToken != null) {
                 lineComment = lineToken
                 i += lineToken.length
@@ -185,13 +224,13 @@ internal class TextBracketIndex(
                 i++
                 continue
             }
-            if (syntax.tripleQuotedStrings && matchesAt(i, length, "\"\"\"")) {
+            if (syntax.tripleQuotedStrings && ch == '"' && matchesAt(i, length, "\"\"\"")) {
                 significant.set(i, i + 3)
                 string = StringState("\"\"\"", escape = syntax.tripleQuoteEscapes, doubledDelimiter = false)
                 i += 3
                 continue
             }
-            if (syntax.tripleQuotedStrings && matchesAt(i, length, "'''")) {
+            if (syntax.tripleQuotedStrings && ch == '\'' && matchesAt(i, length, "'''")) {
                 significant.set(i, i + 3)
                 string = StringState("'''", escape = syntax.tripleQuoteEscapes, doubledDelimiter = false)
                 i += 3
@@ -207,13 +246,13 @@ internal class TextBracketIndex(
             code.set(i)
             significant.set(i)
             when (ch) {
-                '(', '[', '{' -> openers.addLast(i)
+                '(', '[', '{' -> openers.add(addBracket(i))
                 ')', ']', '}' -> {
-                    val openerOffset = openers.lastOrNull()
-                    if (openerOffset != null && chars[openerOffset] == matchingOpener(ch)) {
-                        openers.removeLast()
-                        pairs[openerOffset] = i
-                        pairs[i] = openerOffset
+                    val index = addBracket(i)
+                    if (openers.isNotEmpty() && chars[bracketOffsets[openers.last()]] == matchingOpener(ch)) {
+                        val opener = openers.removeLast()
+                        partners[opener] = index
+                        partners[index] = opener
                     }
                 }
             }
@@ -231,6 +270,8 @@ internal class TextBracketIndex(
 
     private companion object {
         const val CANCEL_MASK = 0xFFF
+        const val NO_PARTNER = -1
+        const val ASCII_LIMIT = 128
     }
 
     private data class StringState(
@@ -238,4 +279,38 @@ internal class TextBracketIndex(
         val escape: Boolean,
         val doubledDelimiter: Boolean,
     )
+
+    /** Growable array of ints, so the bracket table holds no boxed offsets. */
+    private class IntList {
+        private var values = IntArray(INITIAL_CAPACITY)
+
+        var size = 0
+            private set
+
+        operator fun get(index: Int): Int = values[index]
+
+        operator fun set(index: Int, value: Int) {
+            values[index] = value
+        }
+
+        /** Appends [value] and returns its index. */
+        fun add(value: Int): Int {
+            if (size == values.size) values = values.copyOf(values.size * 2)
+            values[size] = value
+            return size++
+        }
+
+        fun last(): Int = values[size - 1]
+
+        fun removeLast(): Int = values[--size]
+
+        fun isNotEmpty(): Boolean = size > 0
+
+        /** Binary search; the offsets are added in document order, so they stay sorted. */
+        fun binarySearch(value: Int): Int = java.util.Arrays.binarySearch(values, 0, size, value)
+
+        private companion object {
+            const val INITIAL_CAPACITY = 64
+        }
+    }
 }

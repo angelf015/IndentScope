@@ -1,6 +1,7 @@
 package com.access
 
 import com.intellij.openapi.editor.Document
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Minimal line model shared by the editor-backed detector and the pure text
@@ -93,6 +94,13 @@ internal class ScopeDetector(
     private val tabSize = tabSize.coerceAtLeast(1)
     private val lineCount = lines.lineCount
 
+    /**
+     * Indentation walks already resolved for this document snapshot, keyed by the block
+     * they start from. The analysis is shared by several features, so the map must
+     * tolerate concurrent readers.
+     */
+    private val forwardScans = ConcurrentHashMap<ForwardScanKey, ForwardScan>()
+
     fun findGuide(caretLine: Int): ScopeGuide? = findGuides(caretLine, limit = 1).firstOrNull()
 
     /**
@@ -176,14 +184,35 @@ internal class ScopeDetector(
             }
         }
 
+        val scan = forwardScan(scope?.bodyStartLine ?: openerLine, indentColumn, scope?.closer)
+        if (scan.lastBodyLine < 0) return null
+
+        val endLine = if (scan.closingLine >= 0) scan.closingLine else scan.lastBodyLine
+        return ScopeGuide(
+            anchorLine = scope?.anchorLine ?: openerLine,
+            endLine = endLine,
+            columnZero = indentColumn == 0,
+            endsAtClosingLine = scan.closingLine >= 0,
+        )
+    }
+
+    /**
+     * Walks the indentation block that starts at [startLine] until a line at or below
+     * [indentColumn] appears. Every caret inside the same block asks for the same walk,
+     * so the answer is memoized for this snapshot; without it, each caret move in a long
+     * Python-style body walks the body to its end again.
+     */
+    private fun forwardScan(startLine: Int, indentColumn: Int, closer: Char?): ForwardScan {
+        val key = ForwardScanKey(startLine, indentColumn, closer)
+        forwardScans[key]?.let { return it }
+
         var lastBodyLine = -1
         var closingLine = -1
-        val scopeStartLine = scope?.bodyStartLine ?: openerLine
         // Bracket-backed scopes end at an exact offset. Indentation-only scopes
         // (Python, for example) need a forward walk, so cap it to keep an unbalanced
         // block in a huge generated file from scanning to EOF on every update.
-        val lastScannedLine = minOf(lineCount - 1, scopeStartLine + MAX_FORWARD_SCAN_LINES)
-        for (line in scopeStartLine + 1..lastScannedLine) {
+        val lastScannedLine = minOf(lineCount - 1, startLine + MAX_FORWARD_SCAN_LINES)
+        for (line in startLine + 1..lastScannedLine) {
             if ((line and LINE_CANCEL_MASK) == 0) cancellation.checkCanceled()
             val indent = leadingIndentOrBlank(line)
             if (indent < 0) continue
@@ -193,7 +222,7 @@ internal class ScopeDetector(
                 // with the line that opens it. Include that line so the guide covers
                 // the whole block instead of only the body. This is the fallback for
                 // incomplete code, where the platform matcher cannot pair the brace.
-                if (scope?.closer != null && brackets.firstCodeChar(line) == scope.closer) {
+                if (closer != null && brackets.firstCodeChar(line) == closer) {
                     closingLine = line
                 }
                 break
@@ -202,15 +231,10 @@ internal class ScopeDetector(
             lastBodyLine = line
         }
 
-        if (lastBodyLine < 0) return null
-
-        val endLine = if (closingLine >= 0) closingLine else lastBodyLine
-        return ScopeGuide(
-            anchorLine = scope?.anchorLine ?: openerLine,
-            endLine = endLine,
-            columnZero = indentColumn == 0,
-            endsAtClosingLine = closingLine >= 0,
-        )
+        val scan = ForwardScan(lastBodyLine, closingLine)
+        if (forwardScans.size >= MAX_CACHED_FORWARD_SCANS) forwardScans.clear()
+        forwardScans[key] = scan
+        return scan
     }
 
     /**
@@ -484,6 +508,17 @@ internal class ScopeDetector(
         val anchorLine: Int,
     )
 
+    private data class ForwardScanKey(
+        val startLine: Int,
+        val indentColumn: Int,
+        val closer: Char?,
+    )
+
+    private data class ForwardScan(
+        val lastBodyLine: Int,
+        val closingLine: Int,
+    )
+
     private companion object {
         const val CANCEL_MASK = 0xFFF
         const val LINE_CANCEL_MASK = 0x3FF
@@ -496,5 +531,9 @@ internal class ScopeDetector(
         const val MAX_LOOKBACK_LINES = 200_000
         const val MAX_FORWARD_SCAN_LINES = 200_000
         const val MAX_BLANK_LINE_SEARCH = 5_000
+
+        // Memoized walks live as long as the snapshot; the cap bounds memory when the
+        // caret visits many blocks without any edit.
+        const val MAX_CACHED_FORWARD_SCANS = 256
     }
 }

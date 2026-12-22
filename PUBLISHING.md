@@ -3,19 +3,18 @@
 Guía para publicar ZenCode (anteriormente IndentScope) en GitHub y en JetBrains Marketplace. Todos los comandos se
 ejecutan desde la raíz del repositorio.
 
-> La release candidate **2.1.0** está preparada localmente (2026-12-11) y pendiente de publicación. La versión pública
-> vigente sigue siendo **2.0.0**, en revisión de Marketplace desde 2026-12-10. La última versión aprobada es **1.5.0**.
-> Para publicar 2.1.0, sustituye `<version>` por `2.1.0` y revisa que `gradle.properties` coincide antes de crear el tag.
+> La release **2.1.0** se publicó el 2026-12-11 desde el tag `v2.1.0`; el workflow `release` terminó en éxito. La versión
+> **2.1.1** está preparada localmente (2026-12-21) y pendiente de publicación. Antes de crear su tag, revisa que
+> `gradle.properties` tiene `version=2.1.1` y que `CHANGELOG.md` tiene la sección `## [2.1.1]`.
 
 > El plugin está publicado en JetBrains Marketplace como **IndentScope** (ID `35438`, XML ID
-> `com.access.IndentScope`) con licencia Apache 2.0. La versión 2.1.0 se publicará como **actualización de la misma
+> `com.access.IndentScope`) con licencia Apache 2.0. Las versiones 2.1.x se publican como **actualización de la misma
 > ficha**, no como plugin nuevo; el nombre visible sigue siendo **ZenCode**. El ID XML, el almacenamiento y los IDs de
 > acciones se conservan. El vendor y la organización se muestran como **NeoPlus**.
 
-> Release pública actual: `v2.0.0` (2026-12-10). ZIP firmado: `ZenCode-2.0.0-signed.zip`; SHA-256: consultar la GitHub
-> Release. La release anterior es `v1.5.0` (`IndentScope-1.5.0-signed.zip`, SHA-256
+> Última release pública: `v2.1.0` (2026-12-11). ZIP firmado: `ZenCode-2.1.0-signed.zip`; SHA-256: consultar la GitHub
+> Release. Anteriores: `v2.0.0` (`ZenCode-2.0.0-signed.zip`) y `v1.5.0` (`IndentScope-1.5.0-signed.zip`, SHA-256
 > `205d6e906c4268df734751e9d1384e446e1ed9368b9c06a236b01185165c1f5f`).
-> Release candidate local: `2.1.0` (2026-12-11), sin tag ni publicación todavía.
 
 > Antes de una nueva release, revisa `git diff`, el changelog y la validación manual; no reutilices tags ni versiones.
 
@@ -196,8 +195,8 @@ Requiere JDK 21 (el build declara el toolchain explícitamente).
 ./gradlew verifyPlugin
 ```
 
-El build ejecuta **261 tests** (160 de plataforma/integración, 93 puros y 8 de recursos) y ktlint. Los benchmarks de
-archivos grandes y de la cadena de ámbitos contenedores viven en `performanceTest` (4 pruebas) y se ejecutan aparte con
+El build ejecuta **277 tests** (163 de plataforma/integración, 106 puros y 8 de recursos) y ktlint. Los benchmarks de
+archivos grandes, de la cadena de ámbitos contenedores y de los barridos de carets viven en `performanceTest` (7 pruebas) y se ejecutan aparte con
 `./gradlew performanceTest`. Resultado esperado de `verifyPlugin`:
 
 ```
@@ -217,8 +216,8 @@ Para incluir Android Studio (descarga un instalador de ~1,5 GB):
 ./gradlew verifyPlugin -PverifyAndroidStudio
 ```
 
-El informe de cobertura queda en `build/reports/kover/html/index.html`. La cobertura actual es del **92,1 % de líneas** y
-el **68,7 % de ramas**; `koverVerify` falla el build si baja del 80 % de líneas o del 50 % de ramas. El verificador no
+El informe de cobertura queda en `build/reports/kover/html/index.html`. La cobertura actual es del **92,5 % de líneas** y
+el **69,8 % de ramas**; `koverVerify` falla el build si baja del 80 % de líneas o del 50 % de ramas. El verificador no
 reporta usos de API obsoleta ni interna en la matriz soportada.
 
 > Esa última línea evalúa el código del plugin y no tiene en cuenta `require-restart="true"`. El IDE sí lee el atributo

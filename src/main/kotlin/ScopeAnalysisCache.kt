@@ -1,5 +1,6 @@
 package com.access
 
+import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.ex.EditorEx
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.psi.util.PsiModificationTracker
@@ -65,4 +66,24 @@ internal class ScopeAnalysisCache(
         cachedPsiStamp = if (analysis.provider.source == ScopeSource.PSI) psiStamp else 0L
         return analysis
     }
+
+    /**
+     * Delay before the scopes are refreshed. When the next request has to rebuild the
+     * analysis, the rebuild walks the whole document, so a large file waits for a
+     * typing pause instead of rebuilding after every keystroke.
+     */
+    fun updateDelayMs(document: Document, baseDelayMs: Int): Int {
+        val rebuildPending = cached == null || cachedStamp != document.modificationStamp
+        return if (rebuildPending) rebuildDelayMs(document.lineCount, baseDelayMs) else baseDelayMs
+    }
 }
+
+/**
+ * Grows the wait with the document size: one millisecond per [LINES_PER_REBUILD_DELAY_MS]
+ * lines, never shorter than [baseDelayMs] and never longer than [MAX_REBUILD_DELAY_MS].
+ */
+internal fun rebuildDelayMs(lineCount: Int, baseDelayMs: Int): Int =
+    (lineCount / LINES_PER_REBUILD_DELAY_MS).coerceIn(baseDelayMs, MAX_REBUILD_DELAY_MS)
+
+private const val LINES_PER_REBUILD_DELAY_MS = 500
+private const val MAX_REBUILD_DELAY_MS = 200

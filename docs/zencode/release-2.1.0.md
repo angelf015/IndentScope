@@ -1,15 +1,16 @@
-# Release 2.1.0 RC — ZenCode
+# Release 2.1.0 — ZenCode
 
-**Estado:** release candidate preparada localmente (2026-12-11); **no publicada, sin push y sin tag**.<br>
+**Estado:** publicada el 2026-12-11. Tag `v2.1.0` en `origin`; workflow `release` en éxito (run `48917548338`, con
+`publishPlugin` y GitHub Release).<br>
 **Versión:** `2.1.0`<br>
-**Versión pública vigente:** `2.0.0` (en revisión de Marketplace desde 2026-12-10)<br>
+**Versión pública vigente:** `2.1.0` en GitHub; la revisión de Marketplace no está verificada en este documento<br>
 **Base de features:** `6674dba`<br>
-**Commit de RC:** el commit que incluye este documento<br>
+**Commit de RC:** `f600f6e`<br>
 **Rama:** `main`<br>
-**Artefacto local:** `build/distributions/ZenCode-2.1.0.zip` (sin firmar)<br>
-**SHA-256 local:** `dc9cd937b8447d5abe55003e5091194fad2564e6873717440165ffd280879446`<br>
-**Tag:** no creado<br>
-**Firma/publicación:** no ejecutadas
+**Artefacto local de RC:** `build/distributions/ZenCode-2.1.0.zip` (sin firmar)<br>
+**SHA-256 local de RC:** `dc9cd937b8447d5abe55003e5091194fad2564e6873717440165ffd280879446`<br>
+**Tag:** `v2.1.0` (anotado, apunta a `f600f6e`)<br>
+**Firma/publicación:** ejecutadas por el workflow `release`
 
 > El agente no hace push, no crea tags y no publica. Esas acciones las ejecuta el mantenedor con los comandos de este
 > documento.
@@ -55,9 +56,9 @@ una dependencia opcional; el plugin sigue funcionando sin Java y cae al proveedo
 - La ficha de Marketplace, la comprobación legal de la marca y la aceptación de 2.0.0 siguen siendo tareas externas.
 - El ZIP local no está firmado; el workflow de release genera el ZIP firmado y su SHA-256.
 
-## 4. Publicación (no ejecutada)
+## 4. Publicación (ejecutada el 2026-12-11)
 
-Cuando el mantenedor autorice la publicación:
+Comandos ejecutados por el mantenedor:
 
 1. Confirmar que `gradle.properties` contiene `version=2.1.0`, que el árbol está limpio y que el commit de RC es el
    esperado:

@@ -2,6 +2,8 @@ package com.access
 
 import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.editor.ex.EditorEx
+import com.intellij.psi.PsiElement
+import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 
 class ScopeAnalysisCacheTest : IndentScopePlatformTestBase() {
@@ -92,5 +94,32 @@ class ScopeAnalysisCacheTest : IndentScopePlatformTestBase() {
             highlightAnalysis,
         )
         assertEquals(1, cache.analysisBuilds)
+    }
+
+    fun testCachedAnalysisDoesNotRetainPsiElements() {
+        listOf(BracketScanner::class.java, JavaScopeProvider::class.java).forEach { type ->
+            val leaking = type.declaredFields.filter { PsiElement::class.java.isAssignableFrom(it.type) }
+            assertTrue(
+                "${type.simpleName} must not retain PSI fields: ${leaking.map { it.name }}",
+                leaking.isEmpty(),
+            )
+        }
+    }
+
+    fun testUpdateDelayWaitsForPendingRebuildsOnLargeDocuments() {
+        myFixture.configureByText("Example.txt", "line\n".repeat(20_000))
+        val editor = myFixture.editor as EditorEx
+        val document = editor.document
+        val cache = ScopeAnalysisCache(editor)
+
+        assertEquals("Without an analysis the next refresh rebuilds", 40, cache.updateDelayMs(document, baseDelayMs = 20))
+
+        cache.get(tabSize = 4, openers = setOf('{'))
+        assertEquals("A fresh analysis keeps the base delay", 20, cache.updateDelayMs(document, baseDelayMs = 20))
+
+        WriteCommandAction.runWriteCommandAction(project) {
+            document.insertString(0, "x")
+        }
+        assertEquals("An edit makes the next refresh rebuild", 40, cache.updateDelayMs(document, baseDelayMs = 20))
     }
 }

@@ -416,8 +416,8 @@ Para generar el informe de cobertura:
 ```
 
 El informe HTML se escribe en `build/reports/kover/html/index.html`. `koverVerify` hace fallar la compilación si la
-cobertura de líneas baja del 80 % o la de ramas del 50 %. La cobertura actual es del **92,1 % de líneas** y el
-**68,7 % de ramas**.
+cobertura de líneas baja del 80 % o la de ramas del 50 %. La cobertura actual es del **92,5 % de líneas** y el
+**69,7 % de ramas**.
 
 ## Pruebas
 
@@ -444,17 +444,16 @@ Las pruebas puras cubren el detector de ámbitos, la visibilidad de pliegues, el
 segmentación de rutas con ajuste de línea y la geometría de la guía sin arrancar el IDE. Una prueba de recursos comprueba
 la paridad de claves, los marcadores y la ausencia de valores vacíos en inglés y español. El conjunto semántico cubre la selección y clasificación de Java PSI, la invalidación de caché, la navegación a
 método/clase/hermano semántico, la cancelación cooperativa y un fixture de estrés de 300 métodos. El conjunto tiene
-actualmente **261 pruebas** (160 de plataforma/integración, 93 puras y 8 de recursos). Los benchmarks de archivos
-grandes viven en un source set separado, `performanceTest`, con **4 pruebas**:
+actualmente **278 pruebas** (164 de plataforma/integración, 106 puras y 8 de recursos). Los benchmarks de archivos
+grandes viven en un source set separado, `performanceTest`, con **7 pruebas**:
 
 ```bash
 ./gradlew performanceTest
 ```
 
-Resuelven fixtures de 100 000 líneas en Kotlin y Python y una cadena de cinco ámbitos contenedores bajo un límite de
-3 s; la ejecución del release candidate tardó **123–364 ms en los archivos grandes, 102 ms en la cadena anidada y 237 ms
-en la reutilización del índice** en un Mac de desarrollo. Mantenerlos fuera de `./gradlew test` deja la suite normal
-rápida y determinista.
+Resuelven fixtures de 100 000 líneas en Kotlin y Python, una cadena de cinco ámbitos contenedores y barridos de carets y
+ediciones bajo un límite de 3 s; la ejecución de validación de 2.1.1 tardó **19–599 ms** en un Mac de desarrollo.
+Mantenerlos fuera de `./gradlew test` deja la suite normal rápida y determinista.
 
 ## CI y calidad
 

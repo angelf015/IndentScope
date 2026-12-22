@@ -2,6 +2,24 @@
 
 # ZenCode Changelog
 
+## [2.1.1] - 2026-12-21
+
+### Changed
+
+- On large files the guide waits longer after typing before it rebuilds the scope analysis. The base delay (20 ms for the
+  guide, 30 ms for Scope Highlight) grows with the document size, up to 200 ms from 100 000 lines, and Scope Highlight
+  uses the same delay. While it waits, the painted guide follows the lines it covers.
+- Bracket indexing is faster on large files.
+- Moving the caret inside a long block whose scope is set by indentation, such as a Python function, no longer walks the
+  block to its end again on every move. Walking back up to the line that opens the block still takes time in proportion
+  to the distance.
+- Performance coverage now includes seven benchmarks: repeated caret moves inside one block do not repeat the walk to its
+  end, and edited documents rebuild their analysis and keep their guides.
+
+### Notes
+
+- The plugin ID, settings files, action IDs and `sinceBuild=252` are unchanged.
+
 ## [2.1.0] - 2026-12-11
 
 ### Added

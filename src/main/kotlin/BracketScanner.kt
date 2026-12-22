@@ -2,6 +2,7 @@ package com.access
 
 import com.intellij.codeInsight.highlighting.BraceMatcher
 import com.intellij.codeInsight.highlighting.BraceMatchingUtil
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.editor.ex.EditorEx
 import com.intellij.openapi.fileTypes.FileType
 import com.intellij.openapi.fileTypes.PlainTextLanguage
@@ -65,22 +66,33 @@ internal class BracketScanner(
     private val chars: CharSequence,
     private val lines: LineMap = DocumentLineMap(editor.document),
 ) : BracketResolver {
-    private val psiFile: PsiFile? = editor.project?.let {
-        PsiDocumentManager.getInstance(it).getPsiFile(editor.document)
+    private val fileType: FileType?
+    private val platformMatcher: BraceMatcher?
+    private val usePlatformMatcher: Boolean
+    private val textScanner: TextBracketScanner
+
+    init {
+        // The PSI file is only needed to select the matcher and to resolve the
+        // declaration start on demand. It must not stay in the cached analysis:
+        // see ADR 0005/0006 and ZC-2109.
+        val psiFile = editor.project?.let {
+            PsiDocumentManager.getInstance(it).getPsiFile(editor.document)
+        }
+        val type = psiFile?.fileType
+        fileType = type
+        platformMatcher = if (psiFile != null && type != null && !isPlainText(psiFile)) {
+            BraceMatchingUtil.getBraceMatcher(type, psiFile.language)
+        } else {
+            null
+        }
+        usePlatformMatcher = platformMatcher != null && psiFile != null && type != null
+        textScanner = TextBracketScanner(
+            lines,
+            chars,
+            TextSyntax.forFileName(psiFile?.name),
+            CancellationChecker { ProgressManager.checkCanceled() },
+        )
     }
-    private val fileType: FileType? = psiFile?.fileType
-    private val platformMatcher: BraceMatcher? = if (psiFile != null && fileType != null && !isPlainText(psiFile)) {
-        BraceMatchingUtil.getBraceMatcher(fileType, psiFile.language)
-    } else {
-        null
-    }
-    private val usePlatformMatcher = platformMatcher != null && psiFile != null && fileType != null
-    private val textScanner = TextBracketScanner(
-        lines,
-        chars,
-        TextSyntax.forFileName(psiFile?.name),
-        CancellationChecker { ProgressManager.checkCanceled() },
-    )
 
     override fun lastUnmatchedOpenerOnLine(line: Int): BracketOpener? =
         if (usePlatformMatcher) platformLastUnmatchedOpener(line) else textScanner.lastUnmatchedOpenerOnLine(line)
@@ -111,14 +123,31 @@ internal class BracketScanner(
      */
     override fun codeConstructStart(offset: Int): Int? {
         if (!usePlatformMatcher) return null
-        val file = psiFile ?: return null
         val matcher = platformMatcher ?: return null
         return try {
+            val file = currentPsiFile() ?: return null
             matcher.getCodeConstructStart(file, offset).takeIf { it >= 0 }
         } catch (e: ProcessCanceledException) {
             throw e
         } catch (_: Exception) {
             null
+        }
+    }
+
+    /**
+     * Re-resolves the PSI file only when a platform matcher needs it. The cached
+     * analysis never keeps a `PsiFile`; uncommitted documents safely fall back.
+     */
+    private fun currentPsiFile(): PsiFile? {
+        val project = editor.project ?: return null
+        if (project.isDisposed) return null
+        return ApplicationManager.getApplication().runReadAction<PsiFile?, RuntimeException> {
+            val manager = PsiDocumentManager.getInstance(project)
+            if (manager.isUncommited(editor.document)) {
+                null
+            } else {
+                manager.getPsiFile(editor.document)
+            }
         }
     }
 

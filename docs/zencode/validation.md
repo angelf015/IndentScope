@@ -6,6 +6,12 @@
 **Objetivo:** comprobar la actualización real desde IndentScope 1.5.0 y el aspecto visual antes de iniciar la Fase 2.
 
 > Este documento es interno. No se publica en Marketplace ni sustituye al README.
+>
+> **Nota (2026-12-21):** para la validación de 2.1.1, usar el ZIP `ZenCode-2.1.1.zip`. Las secciones 2–6 conservan la
+> referencia histórica a 2.0.0; §7, §8 y §9 se actualizan para la serie 2.1.
+>
+> **Resultado:** validación manual de 2.1.1 en instancia limpia completada por el mantenedor el 2026-12-21;
+> navegación §8 y Scope Highlight/fluidez §7 correctos, incluido el retardo de hasta 200 ms en 100 000 líneas.
 
 ## 1. Preparar un entorno aislado
 
@@ -95,7 +101,7 @@ aspecto de la guía.
 
 ## 7. Scope Highlight (Fase 2)
 
-Con el candidato `2.0.0`:
+Con el candidato `2.1.1`:
 
 - [ ] **Settings → Editor → ZenCode** muestra el grupo **Scope highlight**.
 - [ ] **Highlight the current scope** está desactivado por defecto; al activarlo aparece un fondo tenue.
@@ -114,30 +120,41 @@ Con el candidato `2.0.0`:
 - [ ] En un archivo de 100 000 líneas, mover el cursor no produce tirones perceptibles.
 - [ ] Al desactivar la opción, el fondo desaparece sin recrear el editor.
 
-## 8. Scope Navigation (Fase 3)
+## 8. Scope Navigation (Fase 3 + ZC-2108)
 
-Con el candidato `2.0.0`:
+Con el candidato `2.1.1`:
 
-- [ ] **Find Action** muestra las cinco acciones: Move to Scope Start/End/Parent, Previous/Next Sibling Scope.
+- [ ] **Find Action** muestra las doce acciones: Move to Scope Start/End/Parent, Previous/Next Sibling Scope, Move to
+      Child Scope, Move to Enclosing Method/Class, Move to Previous/Next Method y Move to Previous/Next Semantic
+      Sibling.
 - [ ] **Settings → Keymap** las lista sin atajos predeterminados.
-- [ ] En un bloque con llaves, inicio lleva al primer carácter y final al cierre.
+- [ ] En un bloque con llaves, inicio lleva al primer carácter y final queda **después del `}`** (al final de la línea de
+      cierre, sin contar espacios finales); la guía termina en la línea del cierre. El comportamiento no cambia respecto a
+      2.0.0.
 - [ ] En paréntesis y corchetes multilínea, inicio y final funcionan igual.
 - [ ] En Python, inicio lleva a la línea de apertura y final al final de la última línea de cuerpo.
 - [ ] **Parent Scope** sube al ámbito contenedor y no hace nada en el nivel superior.
+- [ ] **Move to Child Scope** lleva al primer hijo directo y no hace nada si no hay hijos.
 - [ ] **Previous/Next Sibling** salta entre bloques hermanos y se salta sentencias normales.
+- [ ] Las seis acciones semánticas están habilitadas en Java con el plugin Java y deshabilitadas en Kotlin, texto plano o
+      IDE sin el plugin Java.
+- [ ] En Java, **Enclosing Method/Class**, **Previous/Next Method** y **Previous/Next Semantic Sibling** llevan al rango
+      correcto y no cruzan scopes de otra clase.
+- [ ] Las acciones textuales siguen funcionando sin Java PSI.
 - [ ] Con varios cursores, solo se mueve el primario.
 - [ ] Un cursor en una línea en blanco dentro del bloque sigue navegando al ámbito correcto.
 - [ ] Un ámbito de una sola línea no navega ni lanza errores.
 - [ ] Un pliegue contraído no impide resolver el final lógico del ámbito.
-- [ ] Los ejemplos de IdeaVim con `ZenCode.MoveToScope*` funcionan.
-- [ ] En un archivo de 100 000 líneas, una acción responde sin bloqueo perceptible.
+- [ ] Los ejemplos de IdeaVim con `ZenCode.MoveToScope*` y las nuevas mappings `<leader>z*` funcionan.
+- [ ] En un archivo de 100 000 líneas, una acción responde sin bloqueo perceptible y el caret no se desfasa al editar.
 
 ## 9. Evidencia automatizada ya disponible
 
-- 221 tests, 0 fallos.
-- 3 benchmarks en verde; sin regresión.
-- `koverVerify` y `ktlintCheck` en verde.
-- Matriz del plugin verifier 5/5: IC-252, IU-253, IU-261, IU-262 y AI-262.
+- 278 tests, 0 fallos (164 de plataforma, 106 puros y 8 de recursos).
+- 7 benchmarks en verde; sin regresión de orden de magnitud (último rango: 19–599 ms).
+- Cobertura: 92,5 % de líneas y 69,7 % de ramas; `koverVerify` y `ktlintCheck` en verde.
+- Matriz del plugin verifier 5/5: IC-252, IU-253, IU-261, IU-262 y AI-262; `verifyPlugin -PverifyAndroidStudio`
+  verificado para `2.1.1` el 2026-12-21.
 - `buildPlugin` y `verifyPluginStructure` en verde.
 
 Esto no sustituye la actualización real desde 1.5.0 ni la revisión visual.

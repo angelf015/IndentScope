@@ -403,7 +403,7 @@ To generate the coverage report:
 ```
 
 The HTML report is written to `build/reports/kover/html/index.html`. `koverVerify` fails the build if line coverage drops
-below 80 % or branch coverage below 50 %. Current coverage is **92.1 % of lines** and **68.7 % of branches**.
+below 80 % or branch coverage below 50 %. Current coverage is **92.5 % of lines** and **69.7 % of branches**.
 
 ## Tests
 
@@ -426,17 +426,17 @@ appearance presets with opacity composition, and the diagnostic environment and 
 Pure tests cover the scope detector, fold visibility, editor-kind filtering, soft-wrap path segmentation and guide
 geometry without starting the IDE. A bundle test checks English/Spanish key parity, placeholders and non-blank values.
 The semantic suite covers Java PSI selection and classification, cache invalidation, method/class/semantic-sibling
-navigation, cooperative cancellation and a 300-method stress fixture. The suite currently has **261 tests**
-(160 platform/integration, 93 pure and 8 resource tests). Large-file benchmarks live in a separate `performanceTest`
-source set with **4 tests**:
+navigation, cooperative cancellation and a 300-method stress fixture. The suite currently has **278 tests**
+(164 platform/integration, 106 pure and 8 resource tests). Large-file benchmarks live in a separate `performanceTest`
+source set with **7 tests**:
 
 ```bash
 ./gradlew performanceTest
 ```
 
-They resolve 100 000-line Kotlin and Python fixtures and a five-level enclosing-guide chain under a 3 s ceiling; the
-release-candidate run took **123–364 ms for the large-file fixtures, 102 ms for the nested chain and 237 ms for index
-reuse** on a development Mac. Keeping them out of `./gradlew test` keeps the regular suite fast and deterministic.
+They resolve 100 000-line Kotlin and Python fixtures, a five-level enclosing-guide chain, and caret and edit sweeps under a
+3 s ceiling; the 2.1.1 validation run took **19–599 ms** on a development Mac. Keeping them out of `./gradlew test` keeps
+the regular suite fast and deterministic.
 
 ## CI and quality
 

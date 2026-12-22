@@ -11,7 +11,10 @@ import org.junit.Test
  * These run in the dedicated `performanceTest` source set, not in `./gradlew test`.
  * The 3 s ceiling is intentionally generous: the baseline on a development Mac is
  * well below 1 s for 100 000 lines, and CI machines get extra margin without making
- * the assertion meaningless.
+ * the assertion meaningless. Timing ceilings are not tightened: a regression that
+ * repeats a walk for every caret still costs far less than 3 s on a development
+ * machine, so repeated work is also checked by counting line lookups, which does not
+ * depend on the clock.
  */
 class ScopePerformanceTest {
 
@@ -129,6 +132,92 @@ class ScopePerformanceTest {
         )
     }
 
+    @Test
+    fun caretMovesInsideOneIndentationBlockWalkItOnce() {
+        val bodyLines = 100_000
+        val text = indentationBlock(bodyLines)
+        val plainLines = TextLineMap(text)
+        val countingLines = CountingLineMap(plainLines)
+        val detector = ScopeDetector(
+            text,
+            countingLines,
+            TextBracketScanner(plainLines, text, TextSyntax.forFileName("Example.py")),
+            tabSize = 4,
+        )
+        detector.findGuide(caretLine = 1)
+        countingLines.lineStartCalls = 0
+
+        for (caret in 2..51) {
+            val guide = detector.findGuide(caret)
+            assertNotNull("Caret $caret must keep the block guide", guide)
+            assertEquals(0, guide!!.anchorLine)
+        }
+
+        assertTrue(
+            "Fifty caret moves must not walk the body again (lookups: ${countingLines.lineStartCalls})",
+            countingLines.lineStartCalls < bodyLines / 10,
+        )
+    }
+
+    @Test(timeout = 20_000)
+    fun caretSweepAcrossALargeIndentationBlockStaysBounded() {
+        val text = indentationBlock(bodyLines = 100_000)
+        val carets = (0 until 200).map { 1 + it * 500 }
+
+        var anchors: List<Int?> = emptyList()
+        val elapsedMs = kotlin.system.measureTimeMillis {
+            val lines = TextLineMap(text)
+            val detector = ScopeDetector(
+                text,
+                lines,
+                TextBracketScanner(lines, text, TextSyntax.forFileName("Example.py")),
+                tabSize = 4,
+            )
+            anchors = carets.map { detector.findGuide(it)?.anchorLine }
+        }
+
+        assertTrue("Every caret of the sweep must resolve the block", anchors.all { it == 0 })
+        assertTrue(
+            "A 200-caret sweep over a 100 000-line block took ${elapsedMs}ms",
+            elapsedMs < MAX_LARGE_FILE_MS,
+        )
+    }
+
+    @Test(timeout = 20_000)
+    fun documentEditsRebuildTheAnalysisAndGuidesFollowTheText() {
+        val edits = 4
+        var elapsedMs = 0L
+        for (edit in 0 until edits) {
+            val bodyLines = 100_000 + edit
+            val text = indentationBlock(bodyLines)
+            elapsedMs += kotlin.system.measureTimeMillis {
+                val lines = TextLineMap(text)
+                val detector = ScopeDetector(
+                    text,
+                    lines,
+                    TextBracketScanner(lines, text, TextSyntax.forFileName("Example.py")),
+                    tabSize = 4,
+                )
+                for (caret in listOf(1, bodyLines / 2, bodyLines)) {
+                    val guide = detector.findGuide(caret)
+                    assertNotNull("Edit $edit must keep the block guide", guide)
+                    assertEquals("Edit $edit must extend the guide to its last line", bodyLines, guide!!.endLine)
+                }
+            }
+        }
+
+        assertTrue(
+            "$edits edits with analysis rebuilds took ${elapsedMs}ms",
+            elapsedMs < MAX_LARGE_FILE_MS,
+        )
+    }
+
+    private fun indentationBlock(bodyLines: Int): String = buildString {
+        append("def main():\n")
+        repeat(bodyLines) { append("    work()\n") }
+        append("\n")
+    }
+
     private fun detect(
         text: String,
         caretLine: Int,
@@ -160,6 +249,16 @@ class ScopePerformanceTest {
         }
 
         override fun subSequence(startIndex: Int, endIndex: Int): CharSequence = text.subSequence(startIndex, endIndex)
+    }
+
+    /** Counts the detector's line lookups, so a walk that repeats for every caret shows up. */
+    private class CountingLineMap(private val delegate: LineMap) : LineMap by delegate {
+        var lineStartCalls = 0
+
+        override fun lineStartOffset(line: Int): Int {
+            lineStartCalls++
+            return delegate.lineStartOffset(line)
+        }
     }
 
     private companion object {

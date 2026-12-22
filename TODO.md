@@ -1,27 +1,41 @@
 # TODO — ZenCode
 
-Seguimiento de **ZenCode 2.0.0** y de la release candidate **2.1.0**.
+Seguimiento de **ZenCode 2.0.0**, **2.1.0** (publicada) y **2.1.1** (preparada).
 
-- **Fecha de revisión:** 2026-12-11
-- **Última actualización:** 2026-12-11
+- **Fecha de revisión:** 2026-12-21
+- **Última actualización:** 2026-12-21
 - **Commit de release 2.0.0:** `628d821`
-- **Estado de Marketplace:** 2.0.0 publicada y en revisión (2026-12-10); 1.5.0 es la versión anterior.
+- **Estado de Marketplace:** 2.1.0 subida por el workflow `release` (2026-12-11); la revisión no está verificada aquí.
 - **Artefacto principal de 2.0.0:** `ZenCode-2.0.0-signed.zip` (GitHub Release, generado por el workflow).
 - **SHA-256 firmado:** consultar la GitHub Release; no se registra aquí hasta verificarlo.
 - **Firma:** `signPlugin` + `verifyPluginSignature` en el workflow de release.
 - **Histórico 1.5.0:** commit `eac564d`, `IndentScope-1.5.0-signed.zip`, SHA-256 `205d6e906c4268df734751e9d1384e446e1ed9368b9c06a236b01185165c1f5f`.
-- **Release candidate 2.1.0:** preparada localmente (2026-12-11); `ZenCode-2.1.0.zip`, SHA-256
-  `dc9cd937b8447d5abe55003e5091194fad2564e6873717440165ffd280879446`; sin tag ni publicación.
-- **Documento de RC:** [release-2.1.0.md](docs/zencode/release-2.1.0.md).
+- **Release 2.1.0:** publicada el 2026-12-11 (tag `v2.1.0`, run `48917548338`). RC local sin firmar: `ZenCode-2.1.0.zip`,
+  SHA-256 `dc9cd937b8447d5abe55003e5091194fad2564e6873717440165ffd280879446`.
+- **Documento de release:** [release-2.1.0.md](docs/zencode/release-2.1.0.md).
 
-## ZenCode 2.1.0 (release candidate)
+## ZenCode 2.1.1 (preparada, 2026-12-21)
+
+- [x] Retardo adaptativo de la actualización con reconstrucción pendiente; la guía pintada sigue sus líneas mientras espera.
+- [x] Índice de brackets con arrays primitivos y búsqueda binaria; bucle de `build()` optimizado.
+- [x] Memo del escaneo hacia delante por snapshot y tres benchmarks nuevos (7 en total).
+- [x] Sección `[2.1.1]` en `CHANGELOG.md` y `version=2.1.1` en `gradle.properties`.
+- [x] `./gradlew test performanceTest koverVerify ktlintCheck buildPlugin verifyPluginStructure` en verde: 278 tests, 7 benchmarks (19–599 ms), cobertura 92,5 % líneas / 69,7 % ramas.
+- [x] `BracketScanner` ya no retiene `PsiFile`: resuelve el archivo solo al calcular `codeConstructStart`, con prueba de regresión.
+- [x] Umbrales de benchmark: se mantiene el techo de 3 s para los archivos grandes y los conteos de búsquedas de línea detectan trabajo repetido (decisión documentada en `docs/performance.md`).
+- [x] Verificación manual en IDE con 100 000 líneas (`docs/zencode/validation.md`, §7 y §8): confirmada por el mantenedor el 2026-12-21; fluidez y retardo de hasta 200 ms aceptables.
+- [x] `./gradlew verifyPlugin -PverifyAndroidStudio` para `2.1.1`: 5/5 compatible (IC-252, IU-253, IU-261, IU-262 y AI-262), sin APIs obsoletas ni defectos (2026-12-21).
+- [ ] Commit de release (cuando se pida), tag `v2.1.1` y publicación (mantenedor).
+
+## ZenCode 2.1.0 (publicada el 2026-12-11)
 
 - [x] ZC-2101–ZC-2109: motor semántico, Java PSI, navegación, caché/cancelación y estrés.
 - [x] ZC-2110: documentación, changelog, README, matriz de compatibilidad y release candidate 2.1.
 - [x] Versión `2.1.0` en `gradle.properties` y ZIP local generado.
 - [x] 261 tests, 4 benchmarks, cobertura 92,1 % líneas / 68,7 % ramas y verifier 5/5.
 - [x] Instancia limpia con Java PSI exacto y PyCharm Community sin Java con fallback textual.
-- [ ] Publicar 2.1.0: push de `main`, tag `v2.1.0`, firma y Marketplace (mantenedor).
+- [x] Publicar 2.1.0: push de `main`, tag `v2.1.0` y workflow `release` en éxito (2026-12-11).
+- [ ] Verificar en Marketplace la revisión, la instalación limpia y el SHA del ZIP firmado (no comprobado).
 - [ ] Probar la actualización real desde 2.0.0 en una instancia limpia.
 
 ## ZenCode 2.0.0 (publicada; en revisión)
